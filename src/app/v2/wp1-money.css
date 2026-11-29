@@ -32,3 +32,10 @@
 [data-v2] .method-option { border-radius: var(--rc); }
 [data-v2] .method-option.on { border-color: var(--jade-l); background: var(--jade-s); }
 [data-v2] .dest-missing { color: var(--red-t); }
+
+/* B12: long status pills ("Didn't go through · back in …'s earnings") wrap instead of pushing the payout page wider than the window. */
+[data-v2] .head-meta { max-width: 100%; min-width: 0; }
+[data-v2] .head-meta .pill,
+[data-v2] .kv-row dd .pill,
+[data-v2] .plain-list .pill { white-space: normal; max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
+[data-v2] .kv-row dd { min-width: 0; }
