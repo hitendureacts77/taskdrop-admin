@@ -112,6 +112,10 @@ returns nothing. Decide: give the unused part back (to what, now that Plan B has
 pushes the page 10 px wider than the window (1290 > 1280), for every role. Pass 1 looked at a waiting payout, so it did
 not show.
 - Likely file: `src/components/v2/money/` payout detail header (the status pill needs `white-space: normal` / wrap).
+- **Status: Fixed (29 Nov, branch `fix/admin-v2-b12`).** `[data-v2]` rules in `src/app/v2/wp1-money.css` let the pills in the
+  page header, the Details rows and the other-withdrawals list wrap (gate off unchanged). Re-run of `01-money -g render`:
+  5 of 5 role rows PASS at 1280 and 375 px, light and dark, no sideways scroll; the same matrix on two given-back payouts
+  (`f3cbd72a-…`, `a29d68ff-…`) also passes for every role.
 
 ### The flaky Sales `/disputes` check: harness timing, not an app race
 
