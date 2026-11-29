@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { AppEnvironment } from '@/lib/environment';
 import type { StaffRole } from '@/lib/staff-roles';
+import { Toast, type ToastMsg } from './Toast';
 
 /**
  * The client side of the v2 shell: who is signed in (role), which
@@ -18,6 +19,8 @@ export type V2State = {
   setDrawer: (open: boolean) => void;
   collapsed: boolean;
   toggleCollapsed: () => void;
+  /** Shows a toast from the shell, so it survives the button's row leaving the page (B5). Missing outside the shell. */
+  showToast?: (t: ToastMsg | null) => void;
 };
 
 const V2Context = createContext<V2State | null>(null);
@@ -72,12 +75,21 @@ export function V2Frame({ role, env, hideTest, children }: { role: StaffRole; en
     });
   }, []);
 
-  const value = useMemo(() => ({ role, env, hideTest, drawer, setDrawer, collapsed, toggleCollapsed }), [role, env, hideTest, drawer, collapsed, toggleCollapsed]);
+  // A new toast gets a new key, so its 6-second timer starts again.
+  const [toast, setToast] = useState<{ id: number; t: ToastMsg } | null>(null);
+  const showToast = useCallback((t: ToastMsg | null) => setToast((old) => (t ? { id: (old?.id ?? 0) + 1, t } : null)), []);
+  const closeToast = useCallback(() => setToast(null), []);
+
+  const value = useMemo(
+    () => ({ role, env, hideTest, drawer, setDrawer, collapsed, toggleCollapsed, showToast }),
+    [role, env, hideTest, drawer, collapsed, toggleCollapsed, showToast],
+  );
   return (
     <V2Context.Provider value={value}>
       <div className={`v2-shell${collapsed ? ' collapsed' : ''}${drawer ? ' drawer' : ''}`}>
         {children}
         <button type="button" className="v2-drawer-scrim" aria-label="Close menu" tabIndex={-1} onClick={() => setDrawer(false)} />
+        {toast ? <Toast key={toast.id} result={toast.t} onClose={closeToast} /> : null}
       </div>
     </V2Context.Provider>
   );

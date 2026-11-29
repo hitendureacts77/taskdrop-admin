@@ -1,9 +1,10 @@
 'use client';
 
-import { useActionState, useEffect, useId, useRef, useState, useTransition, type ReactNode } from 'react';
+import { startTransition, useActionState, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { ActionResult, FormAction } from '@/components/ConfirmAction';
 import { Icon } from '@/components/Icon';
 import { lockReason, wordMatches, type V2Area } from './roles';
+import { Toast, type ToastMsg } from './Toast';
 import { useV2 } from './V2Frame';
 
 /**
@@ -48,34 +49,41 @@ export type ConfirmProps = {
 
 const TONE_CLASS = { pri: 'v2-btn pri', danger: 'v2-btn danger', warn: 'v2-btn warn', earn: 'v2-btn earn', plain: 'v2-btn' } as const;
 
-function Toast({ result, onUndo, onClose }: { result: { ok: boolean; message: string }; onUndo?: () => void; onClose: () => void }) {
-  useEffect(() => {
-    const t = window.setTimeout(onClose, 6000);
-    return () => window.clearTimeout(t);
-  }, [onClose]);
-  return (
-    <div className={`v2-toast${result.ok ? '' : ' bad'}`} role="status" aria-live="polite">
-      <span>{result.message}</span>
-      {result.ok && onUndo ? (
-        <button type="button" onClick={onUndo}>
-          Undo
-        </button>
-      ) : null}
-      <button type="button" onClick={onClose} aria-label="Close">
-        ×
-      </button>
-    </div>
-  );
+/**
+ * The toast's Undo. It does not belong to the Confirm, so it still works when the Confirm has left the page; a second
+ * click while the first is running does nothing.
+ */
+function undoOnce(undo: NonNullable<ConfirmProps['undo']>, show: (t: ToastMsg | null) => void): () => void {
+  let started = false;
+  return () => {
+    if (started) return;
+    started = true;
+    const fd = new FormData();
+    for (const [k, v] of Object.entries(undo.hidden ?? {})) fd.set(k, v);
+    startTransition(async () => {
+      const r = await undo.action(null, fd);
+      show(r ? { ok: r.ok, message: r.message } : { ok: true, message: 'Undone.' });
+    });
+  };
 }
 
 export function Confirm(p: ConfirmProps) {
-  const { role, env } = useV2();
+  const { role, env, showToast } = useV2();
   const locked = lockReason(role, p.area);
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState('');
-  const [toast, setToast] = useState<{ ok: boolean; message: string } | null>(null);
-  const [state, formAction, pending] = useActionState<ActionResult, FormData>(p.action, null);
-  const [undoPending, startUndo] = useTransition();
+  // Inside the shell the toast is shown by V2Frame, so it stays after this button's row leaves the page (B5).
+  const [localToast, setLocalToast] = useState<ToastMsg | null>(null);
+  const setToast = showToast ?? setLocalToast;
+  // The toast is asked for when the action answers, not in an effect: the page refresh that comes with the answer can
+  // remove this Confirm in the same render, and then its effects never run.
+  const run: FormAction = async (prev, form) => {
+    const r = await p.action(prev, form);
+    if (r?.ok) setToast({ ok: true, message: r.message, onUndo: p.undo ? undoOnce(p.undo, setToast) : undefined });
+    else if (r && p.tier === 1) setToast({ ok: false, message: r.message });
+    return r;
+  };
+  const [state, formAction, pending] = useActionState<ActionResult, FormData>(run, null);
   const firstField = useRef<HTMLTextAreaElement | HTMLInputElement | null>(null);
   const titleId = useId();
   const lastState = useRef<ActionResult>(null);
@@ -86,11 +94,8 @@ export function Confirm(p: ConfirmProps) {
     if (state.ok) {
       setOpen(false);
       setTyped('');
-      setToast(state);
-    } else if (p.tier === 1) {
-      setToast(state);
     }
-  }, [state, p.tier]);
+  }, [state]);
 
   useEffect(() => {
     if (!open) return;
@@ -103,17 +108,6 @@ export function Confirm(p: ConfirmProps) {
   const btnClass = `${TONE_CLASS[p.tone ?? (p.tier === 1 ? 'plain' : 'pri')]}${p.small ? ' sm' : ''}`;
   const hiddenInputs = Object.entries(p.hidden ?? {}).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />);
   const wordOk = p.tier !== 3 || (p.word ? wordMatches(typed, p.word) : false);
-
-  const runUndo = () => {
-    const undo = p.undo;
-    if (!undo) return;
-    const fd = new FormData();
-    for (const [k, v] of Object.entries(undo.hidden ?? {})) fd.set(k, v);
-    startUndo(async () => {
-      const r = await undo.action(null, fd);
-      setToast(r ?? { ok: true, message: 'Undone.' });
-    });
-  };
 
   const trigger = p.asSwitch ? (
     <button
@@ -220,7 +214,7 @@ export function Confirm(p: ConfirmProps) {
         </div>
       ) : null}
 
-      {toast ? <Toast result={toast} onUndo={p.undo && !undoPending ? runUndo : undefined} onClose={() => setToast(null)} /> : null}
+      {localToast ? <Toast result={localToast} onClose={() => setLocalToast(null)} /> : null}
     </>
   );
 }

@@ -3,6 +3,8 @@
  * so nothing here may import server-only modules.
  */
 
+import { inr } from './format.ts';
+
 export type Tone = 'green' | 'gold' | 'blue' | 'red' | 'grey';
 
 export const TASK_STATUS: Record<string, { label: string; tone: Tone; hint: string }> = {
@@ -20,6 +22,53 @@ export const TASK_STATUS: Record<string, { label: string; tone: Tone; hint: stri
 
 export function taskStatus(status: string) {
   return TASK_STATUS[status] ?? { label: status, tone: 'grey' as Tone, hint: '' };
+}
+
+/**
+ * When an admin decided a dispute (the Plan B hold's release key starts "dispute:"), what the job header should say
+ * instead of the plain "Finished" hint, and the pill beside the money card (test report B6). null when no admin
+ * decided, so the header keeps taskStatus(...).hint.
+ */
+export function disputeOutcome(
+  hold: { status: string; releaseKey: string | null; releaseMinor: number | null; refundMinor: number | null; workerShareMinor: number; chargedMinor: number } | null,
+  names: { worker: string | null; poster: string },
+  job?: { status: string; disputed: boolean },
+): { pill: string; hint: string } | null {
+  const worker = names.worker ?? 'The worker';
+  const poster = names.poster;
+  if (!hold?.releaseKey?.startsWith('dispute:')) {
+    // "Pay the worker" and "Refund" reuse the normal release and refund keys: a job that had a dispute and has left
+    // the Disputed state got there by an admin's decision (only an admin moves a disputed job on).
+    if (!job?.disputed) return null;
+    if (job.status === 'COMPLETED' || job.status === 'AUTO_COMPLETED') {
+      const asked = hold?.status === 'release_asked';
+      const paid = hold ? ` ${asked ? 'is being paid' : 'was paid'} ${inr(hold.releaseMinor ?? hold.workerShareMinor)}` : ' was paid';
+      return { pill: 'Decided by an admin', hint: `An admin decided the work stands: ${worker}${paid}. ${poster} ${asked ? 'gets' : 'got'} nothing back.` };
+    }
+    if (job.status === 'CANCELLED' && hold && (hold.status === 'refunded' || hold.status === 'refund_asked')) {
+      const asked = hold.status === 'refund_asked';
+      return { pill: 'Refunded by an admin', hint: `An admin refunded ${poster}: ${inr(hold.refundMinor ?? hold.chargedMinor)} ${asked ? 'is going' : 'went'} back. ${worker} ${asked ? 'gets' : 'got'} nothing.` };
+    }
+    return null;
+  }
+  const toWorker = inr(hold.releaseMinor ?? hold.workerShareMinor);
+  const toPoster = inr(hold.refundMinor ?? hold.chargedMinor);
+  switch (hold.status) {
+    case 'split':
+      return { pill: 'Split by an admin', hint: `An admin split the money: ${worker} got ${inr(hold.releaseMinor ?? 0)}, ${poster} got ${inr(hold.refundMinor ?? 0)} back.` };
+    case 'split_asked':
+      return { pill: 'Split by an admin', hint: `An admin split the money: ${worker} gets ${inr(hold.releaseMinor ?? 0)}, ${poster} gets ${inr(hold.refundMinor ?? 0)} back (being sent).` };
+    case 'released':
+      return { pill: 'Decided by an admin', hint: `An admin decided the work stands: ${worker} was paid ${toWorker}. ${poster} got nothing back.` };
+    case 'release_asked':
+      return { pill: 'Decided by an admin', hint: `An admin decided the work stands: ${worker} is being paid ${toWorker}. ${poster} gets nothing back.` };
+    case 'refunded':
+      return { pill: 'Refunded by an admin', hint: `An admin refunded ${poster}: ${toPoster} went back. ${worker} got nothing.` };
+    case 'refund_asked':
+      return { pill: 'Refunded by an admin', hint: `An admin refunded ${poster}: ${toPoster} is going back. ${worker} gets nothing.` };
+    default:
+      return { pill: 'Decided by an admin', hint: 'An admin decided the dispute.' };
+  }
 }
 
 /**

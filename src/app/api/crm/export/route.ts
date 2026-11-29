@@ -31,11 +31,12 @@ export async function GET(req: Request) {
 
   const sp = new URL(req.url).searchParams;
   const noWallet = !staffCanSee(who.user.staffRole, 'money');
+  // Admin v2 "Hide test data" (only ever on with the v2 gate): the spreadsheet matches the list on screen.
+  const hideTest = await getHideTestData();
   let ids: string[];
   if (sp.get('segment') === '1') {
     ids = await applyOwnerFilter(await idsForCriteria(noWallet ? withoutWallet(parseCriteria(Object.fromEntries(sp))) : parseCriteria(Object.fromEntries(sp))), parseOwnerFilter(sp.get('owner') ?? undefined), who.user.id);
-    // Admin v2 "Hide test data" (only ever on with the v2 gate): the spreadsheet matches the Segments list on screen.
-    if (await getHideTestData()) ids = ids.filter((id) => !isTestUserId(id));
+    if (hideTest) ids = ids.filter((id) => !isTestUserId(id));
   } else {
     const parsedFilter = parseUserFilter(sp.get('filter') ?? undefined);
     // Same clamp as the People page: Sales gets Everyone, not the people with money (S7-13).
@@ -49,11 +50,14 @@ export async function GET(req: Request) {
     }
     ids = [];
     for (let page = 0; page < 40; page++) {
-      const { rows, total } = await getUsers(filter, (sp.get('q') ?? '').slice(0, 80), page, 500, restrict);
+      const { rows, total } = await getUsers(filter, (sp.get('q') ?? '').slice(0, 80), page, 500, restrict, hideTest);
       ids.push(...rows.map((r) => r.id));
       if (ids.length >= total || !rows.length) break;
     }
   }
+
+  // Test people are dropped while the file is built (their phone is only known then), so the record counts the file's rows.
+  const file = await exportCsv(ids, { role: who.user.staffRole, hideMoney: noWallet, hideTest });
 
   // Every export of people's details is recorded: who, which view, how many.
   // A failure to record it stops the export -- an unaudited download of personal
@@ -65,12 +69,12 @@ export async function GET(req: Request) {
     {
       p_action: 'crm.export',
       p_target: sp.get('segment') === '1' ? 'segment' : `people:${sp.get('filter') ?? 'all'}`,
-      p_detail: `${ids.length} people; filters: ${filterNames(sp)}`.slice(0, 480),
+      p_detail: `${file.count} people; filters: ${filterNames(sp)}`.slice(0, 480),
     } as never,
   );
   if (auditError) {
     return NextResponse.json({ error: 'Could not record this export, so it was not produced' }, { status: 500 });
   }
 
-  return csvResponse(await exportCsv(ids, { role: who.user.staffRole, hideMoney: !staffCanSee(who.user.staffRole, 'money') }), 'taskdrop-people');
+  return csvResponse(file.csv, 'taskdrop-people');
 }

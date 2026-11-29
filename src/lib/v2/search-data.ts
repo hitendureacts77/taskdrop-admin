@@ -1,6 +1,6 @@
 import 'server-only';
 import { namesFor } from '../data/people';
-import { searchPlan } from '../data/search';
+import { OPEN_PAYOUT_STATUSES, openFirst, searchPlan } from '../data/search';
 import { createClient as createSessionClient } from '../supabase/server';
 import { isTestRow, isTestTitle, isTestUserId, notTestIdFilter } from '../test-data';
 
@@ -82,11 +82,19 @@ export async function searchEverything(q: string, opts: { limit: number; money: 
     if (plan.amountMinor !== null) parts.push(`amount_minor.eq.${plan.amountMinor}`);
     if (people.ids.length) parts.push(`user_id.in.(${people.ids.join(',')})`);
     if (!parts.length) return none();
-    let pq = supabase.from('payouts').select('id, user_id, amount_minor, status', { count: 'exact' }).or(parts.join(','));
-    if (opts.hide) pq = pq.or(notTestIdFilter('user_id'));
-    const { data, error, count } = await pq.order('created_at', { ascending: false }).order('id', { ascending: false }).limit(limit);
-    if (error) return none(true);
-    const rows = (data ?? []) as { id: string; user_id: string; amount_minor: number; status: string }[];
+    type Row = { id: string; user_id: string; amount_minor: number; status: string };
+    // Two reads of the same match: the withdrawals still waiting on staff, and the newest of all (with the count).
+    // Waiting ones are listed first, so a person's many old withdrawals cannot hide the one to act on (B7).
+    const read = (open: boolean) => {
+      let pq = supabase.from('payouts').select('id, user_id, amount_minor, status', open ? undefined : { count: 'exact' }).or(parts.join(','));
+      if (opts.hide) pq = pq.or(notTestIdFilter('user_id'));
+      if (open) pq = pq.in('status', [...OPEN_PAYOUT_STATUSES]);
+      return pq.order('created_at', { ascending: false }).order('id', { ascending: false }).limit(limit);
+    };
+    const [waiting, newest] = await Promise.all([read(true), read(false)]);
+    if (waiting.error || newest.error) return none(true);
+    const count = newest.count;
+    const rows = openFirst((waiting.data ?? []) as Row[], (newest.data ?? []) as Row[], limit);
     const names = await namesFor(rows.map((r) => r.user_id));
     return {
       rows: rows.map((r) => ({ id: r.id, userId: r.user_id, name: names.get(r.user_id) ?? 'Worker', amountMinor: Number(r.amount_minor), status: r.status, test: isTestUserId(r.user_id) })),

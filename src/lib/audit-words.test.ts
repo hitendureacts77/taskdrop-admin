@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { inr } from './format.ts';
-import { auditChanges, auditReason, auditSentence, cleanSearch, diffMaps, parseDetailChanges, readableValue, searchKeys, settingLabel } from './audit-words.ts';
+import { auditChanges, auditEventText, auditReason, auditSentence, cleanSearch, diffMaps, parseDetailChanges, readableValue, searchKeys, settingLabel } from './audit-words.ts';
 
 const EVENTS = { 'user.warn': 'Warned a person' };
 const row = (o: Partial<Parameters<typeof auditSentence>[0]>) => ({ action: 'UPDATE x', table: null, targetId: null, before: null, after: null, detail: null, ...o });
@@ -71,4 +71,24 @@ test('cleanSearch strips filter syntax', () => {
   assert.equal(cleanSearch('a,b(c)*"d"\\e'), 'a b c d e');
   assert.equal(cleanSearch(42), '');
   assert.equal(cleanSearch('x'.repeat(80)).length, 60);
+});
+
+test('event rows read their before -> after from the logged text (B8)', () => {
+  const ev = (action: string, detail: string | null) => row({ action, table: 'event', detail });
+  assert.deepEqual(auditChanges(ev('launch_areas_changed', 'reason: restore; launch areas: on -> off')), [{ label: 'Launch areas', before: 'on', after: 'off' }]);
+  assert.deepEqual(auditChanges(ev('feedback.status', 'open to planned')), [{ label: 'Status', before: 'open', after: 'planned' }]);
+  assert.deepEqual(auditChanges(ev('catalog.rename', 'Tap fix -> Tap repair')), [{ label: 'Name', before: 'Tap fix', after: 'Tap repair' }]);
+  const link = ev('walkthrough_link_changed', 'reason: restore; https://www.youtube.com/watch?v=x -> none');
+  assert.deepEqual(auditChanges(link), [{ label: 'Walkthrough link', before: 'https://www.youtube.com/watch?v=x', after: 'none' }]);
+  assert.equal(auditReason(link), 'restore');
+  assert.deepEqual(auditChanges(ev('money_paused', 'reason: test')), [{ label: 'Pause all money', before: 'off', after: 'on' }]);
+});
+
+test('event text with no before -> after is still shown as text (B8)', () => {
+  const warn = row({ action: 'user.warn', table: 'event', detail: 'please keep payments inside the app.' });
+  assert.deepEqual(auditChanges(warn), []);
+  assert.equal(auditEventText(warn), 'please keep payments inside the app.');
+  const area = row({ action: 'launch_area_saved', table: 'event', detail: 'reason: test; added: Hyderabad (40.0 km, on)' });
+  assert.equal(auditEventText(area), 'added: Hyderabad (40.0 km, on)');
+  assert.equal(auditEventText(row({ action: 'UPDATE settings', table: 'settings', detail: 'x' })), null);
 });

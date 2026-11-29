@@ -2,7 +2,7 @@ import Link from 'next/link';
 import * as v2 from '@/components/v2/ui';
 import { EVENT_WORDS, type AuditRow } from '@/lib/admin-config';
 import type { AuditScope } from '@/lib/audit-scope';
-import { auditArea, auditChanges, auditReason, auditSentence, diffMaps, V2_AUDIT_AREAS } from '@/lib/audit-words';
+import { auditArea, auditChanges, auditEventText, auditReason, auditSentence, diffMaps, V2_AUDIT_AREAS } from '@/lib/audit-words';
 import { istDateTime, timeAgo } from '@/lib/format';
 import type { StaffRole } from '@/lib/staff-roles';
 import { isTestUserId } from '@/lib/test-data';
@@ -53,6 +53,8 @@ function What({ r }: { r: AuditRow }) {
   const why = auditReason(r);
   const maps = diffMaps(changes);
   const showDetail = r.detail && r.table !== 'event' && !why;
+  // A staff action logged as an event keeps no before/after in the database, only words (B8): show those words.
+  const eventText = auditEventText(r);
   return (
     <div className="wp8b-what">
       <div>{href ? <Link href={href}>{sentence}</Link> : sentence}</div>
@@ -60,6 +62,7 @@ function What({ r }: { r: AuditRow }) {
       {changes.length ? <v2.DiffList before={maps.before} after={maps.after} /> : null}
       {why ? <div className="wp8b-sm">Why: “{why}”</div> : null}
       {showDetail ? <div className="v2-muted wp8b-sm">{r.detail}</div> : null}
+      {eventText ? <div className="wp8b-sm">Logged: “{eventText}”</div> : null}
       <details className="wp8b-raw">
         <summary>Technical details (for the developer)</summary>
         <pre className="v2-mono">{JSON.stringify({ action: r.action, table: r.table, target: r.targetId, before: r.before, after: r.after, detail: r.detail }, null, 2)}</pre>

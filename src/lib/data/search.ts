@@ -52,3 +52,23 @@ export const TYPEAHEAD_MIN = 2;
 export function typeaheadReady(q: string | null | undefined): boolean {
   return (q ?? '').trim().length >= TYPEAHEAD_MIN;
 }
+
+/** Withdrawals still waiting on staff: a search shows these before finished ones (test report B7). */
+export const OPEN_PAYOUT_STATUSES = ['requested', 'processing'] as const;
+
+/**
+ * One list from two reads of the same search: the open withdrawals first, then the newest of the rest, no repeats,
+ * at most `limit`. A person with many old (paid, cancelled) withdrawals no longer pushes the one waiting on staff
+ * off the list.
+ */
+export function openFirst<T extends { id: string }>(open: T[], newest: T[], limit: number): T[] {
+  const out: T[] = [];
+  const seen = new Set<string>();
+  for (const r of [...open, ...newest]) {
+    if (out.length >= limit) break;
+    if (seen.has(r.id)) continue;
+    seen.add(r.id);
+    out.push(r);
+  }
+  return out;
+}

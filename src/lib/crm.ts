@@ -11,7 +11,7 @@ import { withoutDeleted, type OwnerFilter } from './crm-calc';
 import { getStaffList } from './growth';
 import { readAll } from './data/paging';
 import { mapLimit } from './concurrency';
-import { isTestUserId, notTestIdFilter } from './test-data';
+import { isTestPerson, isTestUserId, notTestIdFilter } from './test-data';
 
 /**
  * Reads for the CRM screens: notes, tags, suspensions, segments and messages.
@@ -467,7 +467,11 @@ export async function getAudiences(extra?: Criteria, opts?: { hideMoney?: boolea
  * in full only for the roles that may see them (contact-mask.ts); the other roles get masked values. `role` is
  * required so no caller can forget it.
  */
-export async function exportCsv(ids: string[], opts: { role: StaffRole; hideMoney?: boolean }): Promise<string> {
+/**
+ * `hideTest` (admin v2 "Hide test data"): people the lists hide, and people whose sign-in phone is a fake seed number,
+ * are left out. `count` is the number of people in the file, for the export record.
+ */
+export async function exportCsv(ids: string[], opts: { role: StaffRole; hideMoney?: boolean; hideTest?: boolean }): Promise<{ csv: string; count: number }> {
   const rows: MemberRow[] = [];
   for (let i = 0; i < ids.length; i += 150) rows.push(...(await memberRows(ids.slice(i, i + 150))));
   let service: ReturnType<typeof createServiceClient> | null = null;
@@ -493,9 +497,10 @@ export async function exportCsv(ids: string[], opts: { role: StaffRole; hideMone
   for (const [i, r] of rows.entries()) {
     const email = contacts[i]?.email ?? '';
     const phone = contacts[i]?.phone ?? '';
+    if (opts.hideTest && isTestPerson({ id: r.id, name: r.name, phone })) continue;
     lines.push([r.name, r.isWorker ? 'Worker' : 'Poster', r.place ?? '', csvDay(r.joinedAt), csvDay(r.lastSeenAt), ...(money ? [(r.walletMinor / 100).toFixed(2), (r.clearingMinor / 100).toFixed(2)] : []), r.tags.map((t) => t.name).join('; '), r.suspended ? 'Yes' : 'No', r.owner?.name ?? '', ...(service ? exportContactCells(opts.role, email, phone) : []), r.id]);
   }
-  return toCsv(head, lines);
+  return { csv: toCsv(head, lines), count: lines.length };
 }
 
 export async function idsForCriteria(c: Criteria): Promise<string[]> {
