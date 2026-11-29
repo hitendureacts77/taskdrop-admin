@@ -1,6 +1,7 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { describeActivity, isBackgroundRequest } from './lib/idle-activity';
+import { sessionFromClaims } from './lib/middleware-scope';
 import { sentryIngestOrigin } from './lib/sentry-dsn';
 import { adminAuthCookieBase, adminCookieWrite } from './lib/supabase/cookie-options';
 
@@ -92,16 +93,6 @@ function same(a: string, b: string): boolean {
   return diff === 0;
 }
 
-/** The claims of a token getUser() has already verified with Supabase Auth. */
-function claims(token: string): { session_id?: string; amr?: { method: string; timestamp: number }[] } {
-  try {
-    const part = (token.split('.')[1] ?? '').replace(/-/g, '+').replace(/_/g, '/');
-    return JSON.parse(atob(part.padEnd(part.length + ((4 - (part.length % 4)) % 4), '=')));
-  } catch {
-    return {};
-  }
-}
-
 /** When this session last did something, if the cookie is genuine and belongs to it. */
 async function lastActive(cookie: string | undefined, sessionId: string, key: CryptoKey): Promise<number | null> {
   const [sid, at, sig] = (cookie ?? '').split('.');
@@ -187,21 +178,25 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return response;
-
-  // getUser() above verified the token, so its claims can be read directly.
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  const c = claims(session?.access_token ?? '');
-  const sessionId = c.session_id;
-  if (!sessionId) return response;
+  // B180: getClaims() refreshes the session the same way getUser() did (it reads
+  // it through getSession(), which renews an expiring token and writes the
+  // cookies via setAll), then verifies the access token's signature and expiry
+  // locally against the project's published signing keys (ES256 on staging,
+  // cached for 10 minutes) instead of asking Supabase Auth on every request. A
+  // legacy HS256 token still falls back to the network check inside getClaims.
+  //
+  // This middleware is not the access gate: checkAdmin() (lib/auth.ts) still
+  // calls getUser() against Supabase Auth in front of every protected page and
+  // every /api route, so a revoked session or a "sign out everywhere" is still
+  // refused on the very next request, exactly as before. Here the claims only
+  // feed the idle and 12-hour limits, and they are signature-checked.
+  const { data: verified, error: claimsError } = await supabase.auth.getClaims();
+  if (claimsError || !verified?.claims) return response;
 
   const now = Date.now();
-  const signedInAt = Math.min(...(c.amr ?? []).map((m) => m.timestamp * 1000).filter(Number.isFinite), now);
+  const current = sessionFromClaims(verified.claims as Record<string, unknown>, now);
+  if (!current) return response;
+  const { sessionId, signedInAt } = current;
 
   let expired: 'idle' | 'max' | null = now - signedInAt > MAX_MS ? 'max' : null;
   const key = await signingKey();
@@ -262,7 +257,8 @@ export const config = {
   matcher: [
     // Skip static assets and Next internals -- nothing there needs a
     // refreshed session, and running this on every asset request is wasted
-    // work.
-    '/((?!_next/static|_next/image|fonts/|favicon.ico).*)',
+    // work (B180). Must equal MIDDLEWARE_MATCHER in lib/middleware-scope.ts;
+    // Next reads this literal statically, so it cannot be imported.
+    '/((?!_next/static|_next/image|_next/webpack-hmr|fonts/|favicon\\.ico$|robots\\.txt$|.*\\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico|woff2?|ttf|otf|css|js|map|txt)$).*)',
   ],
 };
