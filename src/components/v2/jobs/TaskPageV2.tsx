@@ -170,7 +170,7 @@ export function TaskPageV2({
   // ---- earnings lines: Plan B books first, else the older platform ledger ---------------
   const books = hold?.ledger.filter((l) => l.mine === 'taskdrop') ?? [];
   // An admin's dispute decision says what happened to the money, not the plain "worker was paid" hint (B6).
-  const outcome = disputeOutcome(hold, { worker: a?.worker ?? null, poster: t.poster });
+  const outcome = disputeOutcome(hold, { worker: a?.worker ?? null, poster: t.poster }, { status: t.status, disputed: Boolean(dispute) });
   const decision = outcome ? <v2.Pill tone="wait">{outcome.pill}</v2.Pill> : null;
 
   return (

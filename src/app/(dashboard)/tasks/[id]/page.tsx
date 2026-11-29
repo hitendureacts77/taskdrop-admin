@@ -23,7 +23,8 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
   // Three independent reads, made together.
   // Pictures are a nicety: if they cannot be read (no service key, ImageKit down) the job page still opens.
   const [disputes, moderation, photos, hold] = await Promise.all([
-    task.status === 'DISPUTED' ? getDisputeReasons([task.id]) : null,
+    // v2 also reads it after the decision: a job that had a dispute says how an admin decided it (B6).
+    task.status === 'DISPUTED' || v2 ? getDisputeReasons([task.id]) : null,
     isTaskHidden(task.id),
     getTaskPhotos(task.id).catch(() => null),
     // v2 only, and never for a role that may not see money (Sales).

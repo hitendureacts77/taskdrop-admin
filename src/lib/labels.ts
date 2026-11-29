@@ -32,10 +32,25 @@ export function taskStatus(status: string) {
 export function disputeOutcome(
   hold: { status: string; releaseKey: string | null; releaseMinor: number | null; refundMinor: number | null; workerShareMinor: number; chargedMinor: number } | null,
   names: { worker: string | null; poster: string },
+  job?: { status: string; disputed: boolean },
 ): { pill: string; hint: string } | null {
-  if (!hold?.releaseKey?.startsWith('dispute:')) return null;
   const worker = names.worker ?? 'The worker';
   const poster = names.poster;
+  if (!hold?.releaseKey?.startsWith('dispute:')) {
+    // "Pay the worker" and "Refund" reuse the normal release and refund keys: a job that had a dispute and has left
+    // the Disputed state got there by an admin's decision (only an admin moves a disputed job on).
+    if (!job?.disputed) return null;
+    if (job.status === 'COMPLETED' || job.status === 'AUTO_COMPLETED') {
+      const asked = hold?.status === 'release_asked';
+      const paid = hold ? ` ${asked ? 'is being paid' : 'was paid'} ${inr(hold.releaseMinor ?? hold.workerShareMinor)}` : ' was paid';
+      return { pill: 'Decided by an admin', hint: `An admin decided the work stands: ${worker}${paid}. ${poster} ${asked ? 'gets' : 'got'} nothing back.` };
+    }
+    if (job.status === 'CANCELLED' && hold && (hold.status === 'refunded' || hold.status === 'refund_asked')) {
+      const asked = hold.status === 'refund_asked';
+      return { pill: 'Refunded by an admin', hint: `An admin refunded ${poster}: ${inr(hold.refundMinor ?? hold.chargedMinor)} ${asked ? 'is going' : 'went'} back. ${worker} ${asked ? 'gets' : 'got'} nothing.` };
+    }
+    return null;
+  }
   const toWorker = inr(hold.releaseMinor ?? hold.workerShareMinor);
   const toPoster = inr(hold.refundMinor ?? hold.chargedMinor);
   switch (hold.status) {

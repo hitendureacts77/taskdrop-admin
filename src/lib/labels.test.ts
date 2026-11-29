@@ -26,3 +26,13 @@ test('an admin "pay the worker" and a refund say so', () => {
   const back = disputeOutcome({ ...base, status: 'refunded', releaseKey: 'dispute:1', refundMinor: 100000 }, names);
   assert.match(back!.hint, /Lakshmi: ₹1,000/);
 });
+
+test('"pay the worker" and "refund" reuse normal keys, so the opened dispute tells them apart (B6)', () => {
+  const pay = disputeOutcome({ ...base, status: 'release_asked', releaseKey: 'release:1', releaseMinor: 9000 }, names, { status: 'COMPLETED', disputed: true });
+  assert.equal(pay?.pill, 'Decided by an admin');
+  assert.match(pay!.hint, /Ravi is being paid ₹90/);
+  const back = disputeOutcome({ ...base, status: 'refunded', releaseKey: null, refundMinor: 10000 }, names, { status: 'CANCELLED', disputed: true });
+  assert.equal(back?.pill, 'Refunded by an admin');
+  assert.equal(disputeOutcome({ ...base, status: 'released', releaseKey: 'release:1' }, names, { status: 'COMPLETED', disputed: false }), null);
+  assert.equal(disputeOutcome(null, names, { status: 'DISPUTED', disputed: true }), null);
+});
