@@ -8,8 +8,8 @@ import { isTestRow } from '@/lib/test-data';
 
 /**
  * Admin v2 Promotions (WP9, F166–F169). Same data (getPromotions) and the same
- * stopPromotion server action as today. Owner decision 6: stopping keeps
- * "stop and give back the unused part".
+ * stopPromotion server action as today. Owner decision 6: stopping refunds
+ * the unused part to the payment it came from (user repo migration 257); a failed refund gets a Send refund button.
  */
 
 const STATUS: Record<string, { label: string; tone: v2.Tone }> = {
@@ -24,7 +24,24 @@ function runs(r: PromotionRow): string {
   return `${istDate(r.startsAt)} – ${r.endsAt ? istDate(r.endsAt) : '…'}`;
 }
 
-export function PromotionsV2({ rows, stop, hideTest }: { rows: PromotionRow[]; stop: FormAction; hideTest: boolean }) {
+/** What a stopped promotion still owes back; null when it could not be read. */
+function stillOwed(r: PromotionRow): number | null {
+  if (r.refundDueMinor <= 0) return 0;
+  if (r.refundedMinor === null) return null;
+  return Math.max(r.refundDueMinor - r.refundedMinor, 0);
+}
+
+export function PromotionsV2({
+  rows,
+  stop,
+  refund,
+  hideTest,
+}: {
+  rows: PromotionRow[];
+  stop: FormAction;
+  refund?: FormAction;
+  hideTest: boolean;
+}) {
   const active = rows.filter((r) => r.status === 'active');
   const paid = rows.filter((r) => r.status === 'active' || r.status === 'expired');
   return (
@@ -53,7 +70,7 @@ export function PromotionsV2({ rows, stop, hideTest }: { rows: PromotionRow[]; s
         />
       </v2.Grid>
       <div className="wp9-mt" id="promo-list">
-        <v2.Card title="Latest promotions" sub="The latest 100, newest first. Stopping one gives the unused part back to the poster’s wallet.">
+        <v2.Card title="Latest promotions" sub="The latest 100, newest first. Stopping one refunds the unused part to the card or UPI the poster paid with.">
           <v2.DataTable
             caption="Latest promotions"
             columns={[{ label: 'Job' }, { label: 'Paid by' }, { label: 'Amount', right: true }, { label: 'For' }, { label: 'Status' }, { label: 'Runs' }, { label: '' }]}
@@ -61,6 +78,7 @@ export function PromotionsV2({ rows, stop, hideTest }: { rows: PromotionRow[]; s
             rows={rows.map((r) => {
               const st = STATUS[r.status] ?? { label: 'Other', tone: 'mut' as const };
               const canStop = r.status === 'active' || r.status === 'pending';
+              const owed = stillOwed(r);
               return {
                 key: r.id,
                 href: `/tasks/${r.taskId}`,
@@ -72,9 +90,18 @@ export function PromotionsV2({ rows, stop, hideTest }: { rows: PromotionRow[]; s
                   </Link>,
                   inr(r.amountMinor),
                   `${r.days} day${r.days === 1 ? '' : 's'}`,
-                  <v2.Pill key="s" tone={st.tone}>
-                    {st.label}
-                  </v2.Pill>,
+                  <span key="s">
+                    <v2.Pill tone={st.tone}>{st.label}</v2.Pill>
+                    {r.refundDueMinor > 0 ? (
+                      <span className="wp9-small" style={{ display: 'block' }}>
+                        {owed === 0
+                          ? `${inr(r.refundDueMinor)} refunded`
+                          : owed === null
+                            ? `${inr(r.refundDueMinor)} owed back`
+                            : `${inr(owed)} refund not sent yet`}
+                      </span>
+                    ) : null}
+                  </span>,
                   <span key="d" className="wp9-small wp9-nowrap">
                     {runs(r)}
                   </span>,
@@ -92,7 +119,7 @@ export function PromotionsV2({ rows, stop, hideTest }: { rows: PromotionRow[]; s
                       body={
                         <ul>
                           <li>The job stops showing higher straight away.</li>
-                          <li>What it had not used goes back to {r.user}’s TaskDrop wallet; what it already delivered stays as TaskDrop’s earnings.</li>
+                          <li>What it had not used is refunded through Razorpay to the card or UPI {r.user} paid with (5–7 working days); what it already delivered stays as TaskDrop’s earnings.</li>
                           <li>{r.user} is told, and sees the reason you write.</li>
                           <li>This cannot be undone.</li>
                         </ul>
@@ -100,6 +127,24 @@ export function PromotionsV2({ rows, stop, hideTest }: { rows: PromotionRow[]; s
                       reason={{ label: 'Reason (the advertiser sees it)', placeholder: 'e.g. misleading picture' }}
                       word="STOP"
                       confirmLabel="Stop promotion"
+                    />
+                  ) : refund && owed !== null && owed > 0 ? (
+                    <Confirm
+                      key="x"
+                      action={refund}
+                      hidden={{ promotionId: r.id }}
+                      label="Send refund"
+                      tier={2}
+                      area="money"
+                      small
+                      title={`Send ${inr(owed)} back to ${r.user}?`}
+                      body={
+                        <ul>
+                          <li>The unused part of the stopped promotion on “{r.title}” goes back through Razorpay to the card or UPI {r.user} paid with.</li>
+                          <li>{r.user} is told when Razorpay accepts it.</li>
+                        </ul>
+                      }
+                      confirmLabel="Send refund"
                     />
                   ) : (
                     <span key="x" />

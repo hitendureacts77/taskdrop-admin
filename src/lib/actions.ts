@@ -253,7 +253,40 @@ export async function cancelTaskWithRefund(_prev: ActionResult, form: FormData):
   };
 }
 
-/** Stop a promotion early; what it had not used goes back to the advertiser's wallet (migration 098). */
+const rupeesOf = (minor: number) =>
+  `₹${(minor / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+/**
+ * Ask the razorpay function to send a stopped promotion's unused part back to the advertiser's payment
+ * (user repo migration 257, action refund-promotion). The amount is decided by the database and the
+ * refund is only written down after Razorpay accepts it; a repeat sends nothing more.
+ */
+async function sendPromotionRefundNow(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  promotionId: string,
+): Promise<{ ok: true; refundedMinor: number; refundRef: string | null; reason?: string } | { ok: false; detail: string }> {
+  const { data, error } = await supabase.functions.invoke('razorpay', { body: { action: 'refund-promotion', promotionId } });
+  if (error) {
+    let detail = error.message;
+    const ctx = (error as { context?: { json?: () => Promise<unknown> } }).context;
+    if (ctx?.json) {
+      try {
+        const body = (await ctx.json()) as { error?: string };
+        if (body?.error) detail = body.error;
+      } catch {
+        /* keep the generic message */
+      }
+    }
+    return { ok: false, detail };
+  }
+  const res = (data ?? {}) as { refundedMinor?: number; refundRef?: string | null; reason?: string };
+  return { ok: true, refundedMinor: Number(res.refundedMinor ?? 0), refundRef: res.refundRef ?? null, reason: res.reason };
+}
+
+/**
+ * Stop a promotion early (migration 098). What it had not used is refunded to the payment it came from
+ * (migration 257, owner decision 6); what it delivered stays as TaskDrop's earnings.
+ */
 export async function stopPromotion(_prev: ActionResult, form: FormData): Promise<ActionResult> {
   await requireAdmin();
   const denied = await staffGate('money');
@@ -266,12 +299,49 @@ export async function stopPromotion(_prev: ActionResult, form: FormData): Promis
   if (!reason) return { ok: false, message: 'Say why you are stopping this promotion.' };
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc('admin_pause_promotion', { p_promotion_id: id, p_reason: reason });
+  const { data: stopped, error } = await supabase.rpc('admin_pause_promotion', { p_promotion_id: id, p_reason: reason });
   if (error) return { ok: false, message: friendly(error.message) };
 
   revalidatePath('/promotions');
   revalidatePath('/money');
-  return { ok: true, message: 'The promotion is stopped. What it had not used is back in the advertiser’s wallet.' };
+  const owed = Number((stopped as { refund_due_minor?: number } | null)?.refund_due_minor ?? 0);
+  if (owed <= 0) {
+    return { ok: true, message: 'The promotion is stopped. It had used all of its budget (or was never paid), so nothing is owed back.' };
+  }
+  const sent = await sendPromotionRefundNow(supabase, id);
+  if (!sent.ok) {
+    return {
+      ok: false,
+      message: `The promotion is stopped, but Razorpay didn’t take the ${rupeesOf(owed)} refund yet: ${sent.detail}. Press “Send refund” on its row to try again.`,
+    };
+  }
+  if (!sent.refundedMinor) return { ok: true, message: `The promotion is stopped. ${sent.reason ?? 'Nothing more was owed.'}` };
+  return {
+    ok: true,
+    message: `The promotion is stopped. Razorpay accepted ${rupeesOf(sent.refundedMinor)} back to the advertiser’s payment${sent.refundRef ? ` (ref ${sent.refundRef})` : ''}; it usually arrives in 5–7 working days.`,
+  };
+}
+
+/** Retry the refund of a stopped promotion's unused part when the first try did not go through (migration 257). */
+export async function sendPromotionRefund(_prev: ActionResult, form: FormData): Promise<ActionResult> {
+  await requireAdmin();
+  const denied = await staffGate('money');
+  if (denied) return { ok: false, message: denied };
+  const mfa = await moneyMfaGate();
+  if (mfa) return { ok: false, message: mfa };
+  const id = String(form.get('promotionId') ?? '');
+  if (!isUuid(id)) return { ok: false, message: 'That promotion id looks wrong. Refresh the page.' };
+
+  const supabase = await createClient();
+  const sent = await sendPromotionRefundNow(supabase, id);
+  revalidatePath('/promotions');
+  revalidatePath('/money');
+  if (!sent.ok) return { ok: false, message: `Razorpay didn’t take the refund: ${sent.detail}` };
+  if (!sent.refundedMinor) return { ok: false, message: sent.reason ?? 'Nothing was owed, so nothing was sent.' };
+  return {
+    ok: true,
+    message: `Razorpay accepted ${rupeesOf(sent.refundedMinor)} back to the advertiser’s payment${sent.refundRef ? ` (ref ${sent.refundRef})` : ''}. It usually arrives in 5–7 working days.`,
+  };
 }
 
 /**
