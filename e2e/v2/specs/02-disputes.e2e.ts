@@ -4,6 +4,7 @@ import { renderTests } from '../lib/render';
 import { AREAS } from '../lib/routes';
 import { Blocked, assert, auditSince, check, confirmAct, customerReady, shot } from '../lib/act';
 import { api, customer, moneyFn, must, service, until } from '../lib/supa';
+import { CUSTOMER_URL } from '../lib/env';
 
 const AREA = 'disputes';
 const POSTER = '5eed0000-0000-4000-8000-000000000001'; // e2e seed poster (Plan B test pair)
@@ -38,6 +39,7 @@ async function decide(browser: any, taskId: string, outcome: 'worker' | 'poster'
   const ev = await shot(w.page, AREA, `decided-${outcome}`);
   await w.context.close();
   assert(r.ok, `decision refused: ${r.message}`);
+  assert(!/no toast/.test(r.message), `no confirmation toast after the decision (${r.message})`);
   return { message: r.message, shot: ev };
 }
 
@@ -56,6 +58,38 @@ async function afterDecision(taskId: string, want: string[], since = Date.now() 
   return { hold, task, pn, wn };
 }
 
+/**
+ * B2 (pass 2): after "pay the worker" or "refund", both people have a "The problem was decided" notice that
+ * carries the admin's reason, and nobody got the plain "approved your work" notice. Returns the evidence.
+ */
+/** B6 (pass 2): the job page says the admin's decision, not "The worker was paid and TaskDrop took its share". */
+async function jobWording(browser: any, taskId: string, want: RegExp, name: string): Promise<string> {
+  const w = await adminAs(browser, 'admin');
+  await w.page.goto(`/tasks/${taskId}`);
+  await settle(w.page);
+  const text = await w.page.locator('main').innerText();
+  const ev = await shot(w.page, AREA, `job-after-${name}`);
+  await w.context.close();
+  assert(!/The worker was paid and TaskDrop took its share/.test(text), `job page still says "The worker was paid and TaskDrop took its share"; ${ev}`);
+  const hit = text.split('\n').find((l) => want.test(l));
+  assert(hit, `job page does not say ${want}; ${ev}`);
+  return `job page: "${hit.trim().slice(0, 110)}"; ${ev}`;
+}
+
+function decidedNotices(a: { pn: any[]; wn: any[] }, outcome: 'worker' | 'poster'): string {
+  const decided = (l: any[]) => l.filter((n: any) => /^The problem was decided/.test(String(n.title)));
+  const why = `e2e v2 ${outcome} decision on a test job`;
+  const pd = decided(a.pn);
+  const wd = decided(a.wn);
+  assert(pd.length > 0, `poster has no "The problem was decided" notice (titles: ${a.pn.map((n: any) => n.title).join(' | ')})`);
+  assert(wd.length > 0, `worker has no "The problem was decided" notice (titles: ${a.wn.map((n: any) => n.title).join(' | ')})`);
+  assert(pd.some((n: any) => String(n.body).includes(why)), `poster notice has no reason: "${pd[0]?.body}"`);
+  assert(wd.some((n: any) => String(n.body).includes(why)), `worker notice has no reason: "${wd[0]?.body}"`);
+  const approved = [...a.pn, ...a.wn].filter((n: any) => /approved your work/i.test(String(n.title)));
+  assert(!approved.length, `someone was told "${approved[0]?.title}" after an admin decision`);
+  return `poster "${pd[0].title}", worker "${wd[0].title}", both with the reason; no "approved your work"`;
+}
+
 /** A fresh [e2e] Plan B dispute by the test pair (simulated hold), for when the pool runs out. */
 async function makeDispute(): Promise<string> {
   const p = await customer(POSTER);
@@ -63,7 +97,7 @@ async function makeDispute(): Promise<string> {
   const task = await must<{ id: string }>(p, 'tasks/createTask', { pillar: 'services', title: '[e2e] planb dispute', description: 'End-to-end test of the admin v2 dispute decision. Safe to ignore.', benchmarkMinor: 10000, timeLimitMinutes: 60, kind: 'request', assignmentMode: 'bids' });
   const bid = await must<{ id: string }>(wk, 'bids/placeBid', { taskId: task.id, priceMinor: 10000, timeLimitMinutes: 60, message: 'I can do this today.' });
   await must(p, 'bids/lockBid', { bidId: bid.id });
-  const co = await moneyFn(p, { action: 'checkout', taskId: task.id, returnUrl: 'http://localhost:8131/' });
+  const co = await moneyFn(p, { action: 'checkout', taskId: task.id, returnUrl: `${CUSTOMER_URL}/` });
   if (co.error) throw new Blocked(`simulated checkout refused: ${String(co.error)}`);
   const sy = await moneyFn(p, { action: 'sync', taskId: task.id, simulate: true });
   if (sy.status !== 'held') throw new Blocked(`simulated hold not held: ${JSON.stringify(sy).slice(0, 120)}`);
@@ -90,12 +124,13 @@ test.describe('disputes: (b) admin → customer and (c) customer → admin', () 
       assert(a.pn.length > 0, 'poster got no notification for the job');
       assert(a.wn.length > 0, 'worker got no notification for the job');
       assert(a.task && a.task.status !== 'DISPUTED', `job still ${a.task?.status}`);
+      const b6 = await jobWording(browser, id, /An admin split the money/, 'split');
       const c = await customerAs(browser, POSTER);
       await c.page.goto('/wallet');
       await customerReady(c.page);
       const cs = await shot(c.page, AREA, 'split-poster-wallet');
       await c.context.close();
-      return `task ${id}: toast "${d.message}"; hold split release ${a.hold.release_minor} / refund ${a.hold.refund_minor}; job ${a.task.status}; notices poster ${a.pn.length}, worker ${a.wn.length}; ${d.shot}; ${cs}`;
+      return `task ${id}: toast "${d.message}"; hold split release ${a.hold.release_minor} / refund ${a.hold.refund_minor}; job ${a.task.status}; notices poster ${a.pn.length}, worker ${a.wn.length}; ${b6}; ${d.shot}; ${cs}`;
     });
   });
 
@@ -107,7 +142,10 @@ test.describe('disputes: (b) admin → customer and (c) customer → admin', () 
       const a = await afterDecision(id, ['released', 'release_asked'], t0);
       assert(a.wn.length > 0, 'worker got no notification');
       assert(a.pn.length > 0, 'the poster got no notification about the decision (the box says both people are told)');
-      return `task ${id}: toast "${d.message}"; hold ${a.hold.status}; job ${a.task?.status}; notices worker ${a.wn.length}, poster ${a.pn.length}`;
+      // B2 (pass 2): both get "The problem was decided…" with the reason; the worker is not told the poster approved.
+      const b2 = decidedNotices(a, 'worker');
+      const b6 = await jobWording(browser, id, /An admin decided the work stands/, 'pay-worker');
+      return `task ${id}: toast "${d.message}"; hold ${a.hold.status}; job ${a.task?.status}; ${b2}; ${b6}; ${d.shot}`;
     });
   });
 
@@ -123,7 +161,9 @@ test.describe('disputes: (b) admin → customer and (c) customer → admin', () 
       const ledger: any[] = Array.isArray(raw) ? raw : ((Object.values(raw ?? {}).find((v) => Array.isArray(v)) as any[]) ?? []);
       const line = ledger.find((l: any) => (l.task_id ?? l.taskId) === id && /refund/i.test(JSON.stringify(l)));
       assert(line, `no refund line for the job in the poster money ledger (${ledger.length} lines, keys ${Object.keys(raw ?? {}).join(',')})`);
-      return `task ${id}: toast "${d.message}"; hold refunded ${a.hold.refund_minor}; job CANCELLED; ledger line ${JSON.stringify(line).slice(0, 120)}`;
+      const b2 = decidedNotices(a, 'poster');
+      const b6 = await jobWording(browser, id, /An admin refunded/, 'refund');
+      return `task ${id}: toast "${d.message}"; hold refunded ${a.hold.refund_minor}; job CANCELLED; ${b2}; ${b6}; ledger line ${JSON.stringify(line).slice(0, 120)}`;
     });
   });
 
@@ -144,7 +184,7 @@ test.describe('disputes: (b) admin → customer and (c) customer → admin', () 
       });
       const bid = await must<{ id: string }>(wk, 'bids/placeBid', { taskId: task.id, priceMinor: 10000, timeLimitMinutes: 60, message: 'I can do this today.' });
       await must(p, 'bids/lockBid', { bidId: bid.id });
-      const co = await moneyFn(p, { action: 'checkout', taskId: task.id, returnUrl: 'http://localhost:8131/' });
+      const co = await moneyFn(p, { action: 'checkout', taskId: task.id, returnUrl: `${CUSTOMER_URL}/` });
       if (co.error) throw new Blocked(`simulated checkout refused: ${String(co.error)}`);
       const sy = await moneyFn(p, { action: 'sync', taskId: task.id, simulate: true });
       if (sy.status !== 'held') throw new Blocked(`simulated hold not held: ${JSON.stringify(sy).slice(0, 120)}`);

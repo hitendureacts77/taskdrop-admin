@@ -11,7 +11,7 @@
  */
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
 import { createServerClient } from '@supabase/ssr';
-import { anonKey, serviceKey, supabaseUrl, STAGING_REF } from './env';
+import { anonKey, serviceKey, supabaseUrl, STAGING_REF, CUSTOMER_URL } from './env';
 
 let svc: SupabaseClient | null = null;
 /** Service-role client: setup, checks and clean-up only. */
@@ -117,7 +117,7 @@ export async function api<T = any>(session: Session | string, groupOp: string, a
         'content-type': 'application/json',
         'x-taskdrop-platform': platform,
         'x-taskdrop-app-version': version,
-        origin: 'http://localhost:8131',
+        origin: CUSTOMER_URL,
       },
       body: JSON.stringify({ op: groupOp.split('/')[1], args }),
     });
@@ -144,6 +144,16 @@ export async function moneyFn(session: Session, body: Record<string, unknown>): 
     body: JSON.stringify(body),
   });
   return ((await res.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
+}
+
+/** Any other Edge Function (e.g. `razorpay`) as a signed-in person: the HTTP status and the JSON body. */
+export async function supabaseFn(session: Session, name: string, body: Record<string, unknown>): Promise<{ status: number; body: any }> {
+  const res = await fetch(`${supabaseUrl()}/functions/v1/${name}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${session.access_token}`, apikey: anonKey(), 'content-type': 'application/json', 'x-taskdrop-platform': 'web', 'x-taskdrop-app-version': '1.1.0', origin: CUSTOMER_URL },
+    body: JSON.stringify(body),
+  });
+  return { status: res.status, body: await res.json().catch(() => null) };
 }
 
 /** Customer sessions are cached per user for the run (each is good for an hour). */

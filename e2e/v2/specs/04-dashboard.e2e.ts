@@ -4,6 +4,7 @@ import { renderTests } from '../lib/render';
 import { AREAS } from '../lib/routes';
 import { Blocked, assert, check, confirmAct, shot } from '../lib/act';
 import { SEED, api, customer, moneyFn, must, service, until, dropTask } from '../lib/supa';
+import { CUSTOMER_URL } from '../lib/env';
 
 const AREA = 'dashboard';
 const POSTER = '5eed0000-0000-4000-8000-000000000001';
@@ -78,7 +79,7 @@ test.describe('dashboard: (b) admin → customer and (c) customer → admin', ()
       try {
         const bid = await must<{ id: string }>(wk, 'bids/placeBid', { taskId: task.id, priceMinor: 10000, timeLimitMinutes: 60, message: 'I can do this today.' });
         await must(p, 'bids/lockBid', { bidId: bid.id });
-        const co = await moneyFn(p, { action: 'checkout', taskId: task.id, returnUrl: 'http://localhost:8131/' });
+        const co = await moneyFn(p, { action: 'checkout', taskId: task.id, returnUrl: `${CUSTOMER_URL}/` });
         if (co.error) throw new Blocked(`simulated checkout refused: ${String(co.error)}`);
         const sy = await moneyFn(p, { action: 'sync', taskId: task.id, simulate: true });
         if (sy.status !== 'held') throw new Blocked(`hold not held: ${JSON.stringify(sy).slice(0, 100)}`);

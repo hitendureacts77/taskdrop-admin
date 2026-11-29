@@ -106,10 +106,14 @@ test.describe('safety: (b) admin → customer and (c) customer → admin', () =>
         if (task?.poster_id && task.poster_id !== cand.sender_id && String(task.poster_id).startsWith('fa4e0001-')) { m = cand; other = task.poster_id; break; }
       }
       if (!m || !other) throw new Blocked('no worker message to a fake seed poster');
-      const reason = `e2e v2 flagged message ${Date.now() % 100000}`;
+      let reason = `e2e v2 flagged message ${Date.now() % 100000}`;
       const os = await customer(other);
       const rep = await api(os, 'safety/reportContent', { targetType: 'message', targetId: m.id, reason });
       assert(rep.ok, `reportContent refused: ${rep.error?.message}`);
+      // A second report of the same message by the same person is not a new row (pass 2): the open one from an
+      // earlier run stays, with its own words, so look for those.
+      const { data: open } = await service().from('reports').select('reason').eq('target_id', m.id).eq('status', 'open').order('created_at', { ascending: true }).limit(1);
+      if (open?.[0]?.reason) reason = String(open[0].reason);
       const seen = async () => ((await api<any[]>(os, 'messages/listMessages', { taskId: m.task_id, limit: 50 })).data ?? []).some((x: any) => x.id === m.id && !x.hidden && !/hidden|removed/i.test(String(x.body)));
       const before = await seen();
       const w = await adminAs(browser, 'support');

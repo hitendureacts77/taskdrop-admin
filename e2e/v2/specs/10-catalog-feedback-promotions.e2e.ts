@@ -4,6 +4,7 @@ import { renderTests } from '../lib/render';
 import { AREAS } from '../lib/routes';
 import { Blocked, assert, buttonNear, check, confirmAct, customerReady, shot } from '../lib/act';
 import { SEED, api, customer, service, until } from '../lib/supa';
+import { PAIR, makeActivePromotion } from '../lib/make';
 
 const AREA = 'catalog-feedback-promotions';
 
@@ -120,20 +121,43 @@ test.describe('catalog-feedback-promotions: (b) and (c)', () => {
 
   test('Promotions: a promotion shows in the admin; Stop removes the badge and returns the unused part', async ({ browser }) => {
     await check({ area: AREA, feature: 'Promotions: new + Stop', fid: 'F310/F312', direction: 'admin→customer' }, async () => {
-      const { data: active } = await service().from('task_promotions').select('id, task_id, user_id, status').eq('status', 'active');
-      const test = (active ?? []).find((p: any) => String(p.user_id).startsWith('fa4e0001-') || String(p.user_id).startsWith('5eed'));
+      // Pass 2: an active promotion of the test poster on an [e2e] post, paid on the current Razorpay test
+      // account (made here when none is running; see lib/make.ts).
+      const db = service();
+      const { data: running } = await db.from('task_promotions').select('id, task_id, user_id, amount_minor, task:tasks(title)').eq('status', 'active').eq('user_id', PAIR.poster);
+      let promo = (running ?? []).find((p: any) => /^\[e2e\]/.test(String(p.task?.title))) as any;
+      if (!promo) {
+        const m = await makeActivePromotion(browser);
+        promo = { id: m.promotionId, task_id: m.taskId, user_id: PAIR.poster, amount_minor: m.amountMinor };
+      }
+      const s = await customer(PAIR.poster);
+      const live = async () => ((await api<any[]>(s, 'promotions/listPromotions', {})).data ?? []).find((x: any) => x.id === promo.id);
+      const before = await live();
+      assert(before?.status === 'active', `the app does not show the promotion as running (${before?.status})`);
+      const w0 = (await db.from('wallets').select('balance_minor, credits_minor').eq('user_id', PAIR.poster).single()).data as any;
       const w = await adminAs(browser, 'finance');
       await w.page.goto('/promotions');
       await settle(w.page);
-      const ev = await shot(w.page, AREA, 'promotions');
+      const row = w.page.locator('tr').filter({ has: w.page.locator(`a[href="/tasks/${promo.task_id}"]`) }).filter({ has: w.page.getByRole('button', { name: 'Stop' }) });
+      assert(await row.count(), `no Stop button on the row of ${promo.task_id}`);
+      const ev1 = await shot(w.page, AREA, 'promotion-running');
+      const r = await confirmAct(w.page, row.first().getByRole('button', { name: 'Stop' }), { reason: 'e2e v2: stop a test promotion' });
+      const ev2 = await shot(w.page, AREA, 'promotion-stopped');
       await w.context.close();
-      if (!test) {
-        // Starting one needs a paid promotion (start_promotion + a payment); with Plan B there is no wallet to pay from.
-        const s = await customer(SEED(28));
-        const promo = await api<any>(s, 'promotions/promotableTasks', {});
-        throw new Blocked(`no active promotion by a fake seed person (the only active one belongs to a non-test account, left alone); starting one needs a payment (promotableTasks ok=${promo.ok}); ${ev}`);
-      }
-      throw new Blocked(`active test promotion ${test.id} found, Stop not run automatically; ${ev}`);
+      assert(r.ok, `stop refused: ${r.message}`);
+      const after = await until(async () => {
+        const x = await live();
+        return x && x.status !== 'active' ? x : null;
+      }, 30_000);
+      const { data: p2 } = await db.from('task_promotions').select('status, spent_minor, settled_at').eq('id', promo.id).single();
+      const w1 = (await db.from('wallets').select('balance_minor, credits_minor').eq('user_id', PAIR.poster).single()).data as any;
+      const back = Number(w1.balance_minor) + Number(w1.credits_minor) - Number(w0.balance_minor) - Number(w0.credits_minor);
+      const unused = Number(promo.amount_minor) - Number(p2?.spent_minor ?? 0);
+      assert(back === unused, `unused part ₹${unused / 100} expected back in the wallet, saw ₹${back / 100}`);
+      const n = ((await api<any[]>(s, 'notifications/listNotifications', { limit: 20 })).data ?? []).find((x: any) => x.kind === 'admin_promo_stopped' && x.task_id === promo.task_id);
+      assert(n, 'the poster was not told the promotion was stopped');
+      return `promotion ${promo.id} (₹${promo.amount_minor / 100}, Razorpay test payment): app ${before.status} → ${after.status}; toast "${r.message}"; ₹${back / 100} unused back in the wallet (spent ₹${Number(p2?.spent_minor ?? 0) / 100}); poster told "${n.title}"; ${ev1}; ${ev2}`;
+
     });
   });
 });

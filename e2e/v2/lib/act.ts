@@ -40,6 +40,19 @@ export async function confirmAct(
       const want = opts.word ?? (await modal.locator('label:has(input.word), label').filter({ hasText: 'to confirm' }).locator('b').first().innerText().catch(() => ''));
       await word.fill(want);
     }
+    // Keep every toast that shows, even one that is gone again before the box has closed (pass 2).
+    await page.evaluate(() => {
+      const w = window as unknown as { __toasts?: string[]; __toastObs?: MutationObserver };
+      w.__toasts = [];
+      w.__toastObs?.disconnect();
+      w.__toastObs = new MutationObserver(() => {
+        for (const el of Array.from(document.querySelectorAll('.v2-toast'))) {
+          const t = `${el.classList.contains('bad') ? 'BAD:' : ''}${(el as HTMLElement).innerText}`;
+          if (!w.__toasts!.includes(t)) w.__toasts!.push(t);
+        }
+      });
+      w.__toastObs.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }).catch(() => {});
     await modal.locator('.mf button[type="submit"]').click();
     // Wait for the box to close (success) or show an error.
     const done = await Promise.race([
@@ -54,7 +67,14 @@ export async function confirmAct(
   }
   const toast = page.locator('.v2-toast').last();
   const seen = await toast.waitFor({ timeout: 30_000 }).then(() => true, () => false);
-  if (!seen) return { ok: opened, message: opened ? 'box closed, no toast' : 'no box and no toast' };
+  if (!seen) {
+    const caught = await page.evaluate(() => (window as unknown as { __toasts?: string[] }).__toasts ?? []).catch(() => [] as string[]);
+    if (caught.length) {
+      const last = caught[caught.length - 1]!.replace(/\s*(Undo|×)\s*/g, ' ').trim();
+      return { ok: !last.startsWith('BAD:'), message: `${last.replace(/^BAD:/, '')} (toast seen briefly)` };
+    }
+    return { ok: opened, message: opened ? 'box closed, no toast' : 'no box and no toast' };
+  }
   const text = (await toast.innerText()).replace(/\s*(Undo|×)\s*/g, ' ').trim();
   const bad = await toast.evaluate((el) => el.classList.contains('bad'));
   return { ok: !bad, message: text };
@@ -126,6 +146,8 @@ export function assert(cond: unknown, msg: string): asserts cond {
  */
 export async function buttonNear(page: Page, text: string, button: string | RegExp): Promise<Locator> {
   const btn = page.getByRole('button', { name: button });
+  // A row that streams in after network-idle (busy staging) is waited for, not missed (pass 2).
+  await page.getByText(text).first().waitFor({ timeout: 20_000 }).catch(() => {});
   const blocks = page.locator('li, tr, article, section, div, form').filter({ hasText: text }).filter({ has: btn });
   const n = await blocks.count();
   if (!n) throw new Error(`no "${String(button)}" button near "${text}"`);

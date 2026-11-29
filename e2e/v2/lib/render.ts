@@ -66,8 +66,15 @@ export async function renderRoutes(browser: Browser, area: string, role: StaffRo
         } catch (e) {
           problems.push(`navigation failed: ${String(e).slice(0, 160)}`);
         }
-        const finalPath = new URL(w.page.url()).pathname;
         const blocked = role === 'sales' && (r.money || r.settings);
+        if (blocked) {
+          // The server refuses at once, but behind the (dashboard) loading boundary the refusal is a streamed
+          // redirect: HTTP 200 with the "Loading…" shell and <meta http-equiv="refresh" content="1;url=/">, no page
+          // data. The address changes only once the client acts on it (4-10 s under load), which made this check
+          // flaky in pass 1. Wait for the bounce to land instead of reading the address after network-idle.
+          await w.page.waitForURL((u) => u.pathname === '/', { timeout: 20_000 }).catch(() => {});
+        }
+        const finalPath = new URL(w.page.url()).pathname;
         if (blocked && finalPath !== '/') problems.push(`Sales was not bounced from ${r.path} (ended on ${finalPath})`);
         if (!blocked && (finalPath === '/login' || finalPath.startsWith('/not-authorized'))) problems.push(`sent to ${finalPath}`);
         const body = (await w.page.locator('body').innerText().catch(() => '')) || '';
