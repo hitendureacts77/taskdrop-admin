@@ -68,7 +68,7 @@ export type ReportRow = {
   review: { rating: number; comment: string; hidden: boolean } | null;
 };
 
-/** Reported reviews, with whether staff have removed them (review_moderation is newer than the generated types). */
+/** Reported reviews, with whether staff have removed them (content_hidden is newer than the generated types). */
 async function reportedReviews(ids: string[]): Promise<Map<string, { rating: number; comment: string; hidden: boolean }>> {
   const out = new Map<string, { rating: number; comment: string; hidden: boolean }>();
   if (!ids.length) return out;
@@ -76,7 +76,7 @@ async function reportedReviews(ids: string[]): Promise<Map<string, { rating: num
     const supabase = (await db()) as unknown as SupabaseClient;
     const [revs, mods] = await Promise.all([
       supabase.from('reviews').select('id, rating, comment').in('id', ids),
-      supabase.from('review_moderation').select('review_id').in('review_id', ids),
+      supabase.from('content_hidden').select('review_id').in('review_id', ids),
     ]);
     const hidden = new Set(((mods.data ?? []) as { review_id: string }[]).map((m) => m.review_id));
     for (const r of (revs.data ?? []) as { id: string; rating: number; comment: string | null }[]) {
@@ -93,11 +93,11 @@ async function reportedMessages(ids: string[]): Promise<Map<string, { body: stri
   const out = new Map<string, { body: string; hidden: boolean }>();
   if (!ids.length) return out;
   try {
-    // message_moderation is newer than the generated types.
+    // content_hidden is newer than the generated types.
     const service = createServiceClient() as unknown as SupabaseClient;
     const [msgs, mods] = await Promise.all([
       service.from('messages').select('id, body').in('id', ids),
-      service.from('message_moderation').select('message_id').in('message_id', ids),
+      service.from('content_hidden').select('message_id').in('message_id', ids),
     ]);
     const hidden = new Set(((mods.data ?? []) as { message_id: string }[]).map((m) => m.message_id));
     for (const m of (msgs.data ?? []) as { id: string; body: string }[]) out.set(m.id, { body: m.body.startsWith('::media::') ? '(a photo)' : m.body.slice(0, 1000), hidden: hidden.has(m.id) });
@@ -125,7 +125,7 @@ export async function getReports(status: 'open' | 'done'): Promise<Read<ReportRo
       if (taskIds.length) {
         const { data: t } = await supabase.from('tasks').select('id, title').in('id', taskIds);
         for (const x of (t ?? []) as { id: string; title: string }[]) titles.set(x.id, x.title);
-        const { data: h } = await supabase.from('task_moderation').select('task_id').in('task_id', taskIds);
+        const { data: h } = await supabase.from('content_hidden').select('task_id').in('task_id', taskIds);
         for (const x of (h ?? []) as { task_id: string }[]) hidden.add(x.task_id);
       }
       const messages = await reportedMessages(rows.filter((x) => x.target_type === 'message').map((x) => str(x.target_id)));
@@ -163,7 +163,7 @@ export async function countOpenReports(): Promise<number> {
 
 export async function isTaskHidden(taskId: string): Promise<{ hidden: boolean; reason: string | null; setup: boolean }> {
   const supabase = await db();
-  const { data, error } = await supabase.from('task_moderation').select('reason').eq('task_id', taskId).maybeSingle();
+  const { data, error } = await supabase.from('content_hidden').select('reason').eq('task_id', taskId).maybeSingle();
   if (error) return { hidden: false, reason: null, setup: NOT_THERE.test(`${error.code ?? ''} ${error.message}`) };
   return { hidden: Boolean(data), reason: data ? str((data as { reason: unknown }).reason) : null, setup: false };
 }
