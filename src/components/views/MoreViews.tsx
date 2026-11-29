@@ -82,7 +82,7 @@ export function PromotionsView({ rows, stop }: { rows: PromotionRow[]; /** Only 
                               trigger="Stop"
                               tone="danger"
                               title={`Stop the promotion on “${r.title}”?`}
-                              consequence={<>It stops showing now. What it had not used is back in {r.user}’s TaskDrop wallet; what it already delivered stays as TaskDrop’s earnings. {r.user} is told. This cannot be undone.</>}
+                              consequence={<>It stops showing now. What it had not used is refunded through Razorpay to the card or UPI {r.user} paid with; what it already delivered stays as TaskDrop’s earnings. {r.user} is told. This cannot be undone.</>}
                               field={{ name: 'reason', label: 'Why (the advertiser sees this)', placeholder: 'e.g. misleading picture', required: true }}
                               confirmLabel="Stop the promotion"
                             />

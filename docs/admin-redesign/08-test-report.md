@@ -98,6 +98,11 @@ After **Send refund** (Razorpay accepted, payment marked refunded), the poster h
 the poster presses refund themselves. Only jobs paid by a Razorpay escrow link before Plan B can reach this page.
 - Likely files: user repo `supabase/functions/razorpay/index.ts` (`refund-escrow`, no notice when staff send it) and
   `supabase/functions/api/reads.ts` `listWalletActivity` (escrow payments with `refunded_minor` are skipped).
+- **Status: Fixed 29 Nov** (user PR 653, migration 257). Any rise of `payments.refunded_minor` now sends the payer a
+  "Refund sent" notice (amount, back to the account they paid from) and adds one `refunded` line to their money record;
+  `listWalletActivity` lists it as "Refunded". Re-test (`-g "Send refund"`): **PASS** both checks: Razorpay test refund
+  ₹103 accepted, and the poster sees it ("activity shows it; notifications 1"). The refund poster `…000a` had been given
+  ₹5,000 by a later reseed, so its wallet was set to 0 for this run and put back (₹5,000 + ₹200 credits) right after.
 
 #### B11 (Medium, money promise). Stopping a promotion promises the unused part back, but nothing comes back
 The Stop box, the toast ("What it had not used is back in the advertiser's wallet") and the poster's notice ("Whatever it
@@ -106,6 +111,14 @@ had not used is back in your wallet") all promise a refund. The test promotion w
 returns nothing. Decide: give the unused part back (to what, now that Plan B has no wallet?) or change the words.
 - Likely files: user repo `private.settle_campaign` / `admin_pause_promotion` (latest migration that defines them); admin
   `src/lib/actions.ts` `stopPromotion` message and `src/components/v2/catalog/PromotionsV2.tsx` card text.
+- **Status: Fixed 29 Nov** (user PR 653, migration 257; this admin PR). Decision 6 kept: Stop owes back paid minus spent
+  (`task_promotions.refund_due_minor`), only the used part is ad revenue, and the razorpay function's staff-only
+  `refund-promotion` sends it as a partial Razorpay refund of the promotion's own payment (Plan B holds no balance, so no
+  wallet credit), once only. A natural end still keeps what is left, as the Promote screen says. Words now match: Stop box,
+  toast and notice say "refunded to the card or UPI they paid with"; a refund that did not go through gets **Send refund**
+  on its row. Re-test: **PASS**: ₹20 promotion, ₹0 spent, Stop → toast "Razorpay accepted ₹20.00 back to the advertiser's
+  payment (ref rfnd_U5wk…)", payment refunded ₹20, wallet unchanged, notices "Your promotion was stopped" and "Promotion
+  refund sent", one ledger line.
 
 #### B12 (Low, layout). A given-back payout's page scrolls sideways at 1280 px
 `/payouts/<id>` of a withdrawal that was given back: the pill "Didn't go through · back in …'s earnings" does not wrap and

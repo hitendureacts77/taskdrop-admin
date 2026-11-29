@@ -180,7 +180,8 @@ test.describe('money: (b) admin → customer and (c) customer → admin', () => 
         return now !== sent!.before && /refund|returned|back to you/i.test((now + ledger).split(sent!.title).join('')) ? now : null;
       }, 30_000).catch(() => null);
       const told = ((await api<any[]>(s, 'notifications/listNotifications', { limit: 20 })).data ?? []).filter((n: any) => n.task_id === sent!.taskId && /refund|money back|back to you/i.test(`${n.title} ${n.body}`.split(sent!.title).join('')));
-      assert(after || told.length, `the poster of "${sent.title}" sees nothing: no line in wallet activity or the money ledger, and no notification about the refund`);
+      // B10 (user repo migration 257): both a notice and a history line.
+      assert(after && told.length, `the poster of "${sent.title}" misses it: activity ${after ? 'shows it' : 'no line'}, notifications ${told.length}`);
       return `activity ${after ? 'shows it' : 'no line'}; notifications ${told.length}`;
     });
   });
