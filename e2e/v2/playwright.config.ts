@@ -8,6 +8,11 @@ import { defineConfig, devices } from '@playwright/test';
  * See e2e/v2/README.md.
  */
 const exportDir = process.env.CUSTOMER_EXPORT_DIR;
+/** Ports: set ADMIN_V2_URL / CUSTOMER_V2_URL (e.g. http://localhost:3041) when 3001 / 8131 are taken. */
+const adminUrl = process.env.ADMIN_V2_URL || 'http://localhost:3001';
+const customerUrl = process.env.CUSTOMER_V2_URL || 'http://localhost:8131';
+const adminPort = new URL(adminUrl).port || '3001';
+const customerPort = new URL(customerUrl).port || '8131';
 
 export default defineConfig({
   testDir: path.join(__dirname, 'specs'),
@@ -24,14 +29,14 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
     {
-      command: 'npx next start --port 3001',
+      command: `npx next start --port ${adminPort}`,
       cwd: path.join(__dirname, '..', '..'),
-      url: 'http://localhost:3001/login',
+      url: `${adminUrl}/login`,
       reuseExistingServer: true,
       timeout: 120_000,
     },
     ...(exportDir
-      ? [{ command: `node e2e/v2/serve-customer.mjs "${exportDir}" 8131`, cwd: path.join(__dirname, '..', '..'), url: 'http://localhost:8131', reuseExistingServer: true, timeout: 30_000 }]
+      ? [{ command: `node e2e/v2/serve-customer.mjs "${exportDir}" ${customerPort}`, cwd: path.join(__dirname, '..', '..'), url: customerUrl, reuseExistingServer: true, timeout: 30_000 }]
       : []),
   ],
 });

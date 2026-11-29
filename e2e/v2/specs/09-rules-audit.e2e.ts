@@ -2,7 +2,7 @@
 import { test, adminAs, settle } from '../lib/fixtures';
 import { renderTests } from '../lib/render';
 import { AREAS } from '../lib/routes';
-import { assert, auditSince, check, confirmAct, shot } from '../lib/act';
+import { Blocked, assert, auditSince, check, confirmAct, shot } from '../lib/act';
 import { service } from '../lib/supa';
 
 const AREA = 'rules-audit';
@@ -66,6 +66,26 @@ test.describe('rules-audit: (b) and (c)', () => {
       assert(withDiff.length > 0, 'no recent audit row by staff with before and after (run the settings spec first)');
       assert(arrows > 0, 'the audit log page shows no before → after');
       return `${withDiff.length} recent staff rows with before/after (e.g. ${withDiff[0]!.action}); page shows ${arrows} "→"; ${ev}`;
+    });
+  });
+
+  test('Event rows (pause money, launch areas, feedback status) read as before → after (B8)', async ({ browser }) => {
+    await check({ area: AREA, feature: 'Audit: event rows read as before → after', fid: 'F440', direction: 'admin' }, async () => {
+      // admin_log_event rows carry the change only in their text; since PR 95 the page reads it back (B8).
+      const { data: events0 } = await service().from('admin_audit_log').select('action, detail').eq('target_table', 'event').in('action', ['money_paused', 'money_resumed', 'launch_areas_changed', 'feedback.status']).gte('at', new Date(Date.now() - 12 * 3_600_000).toISOString()).order('at', { ascending: false }).limit(10);
+      const events = (events0 ?? []) as { action: string; detail: string }[];
+      if (!events.length) throw new Blocked('no pause-money, launch-areas or feedback-status event in the last 12 hours (run the money or settings spec first)');
+      const w = await adminAs(browser, 'admin');
+      await w.page.goto('/settings/audit');
+      await settle(w.page);
+      const text = await w.page.locator('main').innerText();
+      const ev = await shot(w.page, AREA, 'audit-events');
+      await w.context.close();
+      const lines = text.split('\n').filter((l) => /Pause all money|Launch areas|Status/i.test(l));
+      // e.g. "launch areas: on -> off" and "open to planned" are shown as "on → off" and "open → planned".
+      const pause = /\b(off|on|open|planned)\s*→\s*(on|off|planned|open|done)\b/i.test(text);
+      assert(pause, `no event row shown as before → after (lines: ${lines.slice(0, 3).join(' | ')}); ${ev}`);
+      return `${events.length} event row(s) (e.g. ${events[0]!.action}); the page shows them as before → after; ${ev}`;
     });
   });
 });

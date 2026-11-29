@@ -5,7 +5,7 @@
   "fid": "F120",
   "direction": "admin→customer",
   "verdict": "PASS",
-  "evidence": "toast \"box closed, no toast\"; listPayouts → paid with reference 695925301045; shots/money/flows/record-paid-admin.png; shots/money/flows/record-paid-customer-wallet.png"
+  "evidence": "toast \"Recorded: ₹100.00 sent to Nandini Singh by upi.\"; listPayouts → paid with reference 695940106217; Money screen Withdrawals shows Paid + 695940106217; shots/money/flows/record-paid-admin.png; shots/money/flows/record-paid-customer-wallet.png"
  },
  {
   "area": "money",
@@ -13,7 +13,7 @@
   "fid": "F121",
   "direction": "admin→customer",
   "verdict": "PASS",
-  "evidence": "toast \"box closed, no toast\"; listPayouts → failed; shots/money/flows/give-back-admin.png"
+  "evidence": "toast \"₹100.00 is back in Nandini Singh's TaskDrop wallet. They can withdraw it again.\"; listPayouts → failed; Money screen shows Returned/Given back; shots/money/flows/give-back-admin.png; shots/money/flows/give-back-customer-wallet.png"
  },
  {
   "area": "money",
@@ -21,15 +21,31 @@
   "fid": "F090/F040",
   "direction": "customer→admin",
   "verdict": "PASS",
-  "evidence": "payout 83674f15-daf1-4c6e-bc22-1e3cdb38754e: on /payouts, on /needs-you; sidebar Payouts \"Payouts 17\"; shots/money/flows/withdrawal-in-needs-you.png"
+  "evidence": "payout 9cbc1dd2-5aea-419b-b91a-1b7df1712178: on /payouts, on /needs-you; sidebar Payouts \"Payouts 17\"; shots/money/flows/withdrawal-in-needs-you.png"
+ },
+ {
+  "area": "money",
+  "feature": "Send refund",
+  "fid": "F130",
+  "direction": "admin→customer",
+  "verdict": "PASS",
+  "evidence": "job \"[e2e] admin v2 refund mx1kegf1\" ₹103: toast \"Razorpay accepted ₹103.00 back to Sandeep Sharma (ref rfnd_U5vDQN6STMn1F3). It usually reaches them in 5–7 working days.\"; Razorpay test refund rfnd_U5vD… for ₹103; off the refunds list; 1 escrow_refund audit row; shots/money/flows/refund-sent.png"
+ },
+ {
+  "area": "money",
+  "feature": "Sent refund shows for the poster",
+  "fid": "F130",
+  "direction": "admin→customer",
+  "verdict": "FAIL",
+  "evidence": "the poster of \"[e2e] admin v2 refund mx1kegf1\" sees nothing: no line in wallet activity or the money ledger, and no notification about the refund"
  },
  {
   "area": "money",
   "feature": "Retry a stuck Plan B move",
   "fid": "F104",
   "direction": "admin→customer",
-  "verdict": "BLOCKED",
-  "evidence": "no stuck move on an [e2e] test job (0 Retry buttons on other holds left alone); shots/money/flows/planb-moves.png"
+  "verdict": "PASS",
+  "evidence": "job \"[e2e] admin v2 stuck move mx1kfvp1\": hold failed → toast \"Sent again: the release goes out on the next run. It stays in the list if it fails again.\" → 1 money_move_retry audit row → hold released; shots/money/flows/planb-move-failed.png"
  },
  {
   "area": "money",
@@ -37,15 +53,23 @@
   "fid": "F140",
   "direction": "admin",
   "verdict": "PASS",
-  "evidence": "toast \"box closed, no toast\"; audit row money_check_explained target finished_without_commission:task:fa4e0002-0000-4000-8000-000000000121; shots/money/flows/reconcile-explained.png"
+  "evidence": "toast \"Marked explained. The note is in the audit log.\"; audit row money_check_explained target paid_not_credited:payment:fa4e0006-0007-4000-8000-000000000006; shots/money/flows/reconcile-explained.png"
+ },
+ {
+  "area": "money",
+  "feature": "Sales refused by the server on money pages",
+  "fid": "F010",
+  "direction": "role",
+  "verdict": "PASS",
+  "evidence": "streamed redirect to /, no page content: /money 200, /money/entries 200, /money/reconcile 200, /payouts 200, /refunds 200, /disputes 200, /settings 200"
  },
  {
   "area": "money",
   "feature": "Pause all money",
   "fid": "F402",
   "direction": "admin→customer",
-  "verdict": "FAIL",
-  "evidence": "a withdrawal went through while money was paused"
+  "verdict": "PASS",
+  "evidence": "getMoneyMode.paused=true; requestWithdrawal → 200 MONEY_PAUSED \"Withdrawals are paused for a few minutes. Nothing was taken from your earnings. Please try again soon.\"; payouts 8→8; wallet 17000→17000; create-link → 409 MONEY_PAUSED; confirmRelease → \"Task not found\"; wallet page says paused: false; after Resume the same withdrawal works (payout 1924ee57-ee67-44ee-b7b4-9727d60008b8, kept for Record paid); shots/money/flows/paused-customer-wallet.png"
  },
  {
   "area": "disputes",
@@ -53,7 +77,15 @@
   "fid": "F157",
   "direction": "admin→customer",
   "verdict": "PASS",
-  "evidence": "task c99e3d6a-9a49-4e8f-b5db-91d66adde901: toast \"box closed, no toast\"; hold split release 4500 / refund 5300; job COMPLETED; notices poster 2, worker 3; shots/disputes/flows/decided-split.png; shots/disputes/flows/split-poster-wallet.png"
+  "evidence": "task f7e67634-06a9-454b-b0c2-2c55a6ed0dc4: toast \"Split decided. ₹50.00 of the price counts as done; the rest goes back to the poster. Both people were told.\"; hold split release 4500 / refund 5300; job COMPLETED; notices poster 2, worker 2; job page: \"An admin split the money: Ravi (seed worker) got ₹45.00, Lakshmi got ₹53.00 back.\"; shots/disputes/flows/job-after-split.png; shots/disputes/flows/decided-split.png; shots/disputes/flows/split-poster-wallet.png"
+ },
+ {
+  "area": "disputes",
+  "feature": "Decide dispute: pay the worker",
+  "fid": "F156",
+  "direction": "admin→customer",
+  "verdict": "PASS",
+  "evidence": "task 344f25c5-1bab-4431-aef4-77803b35575b: toast \"Decided for the worker. Their share is released to them and the job is finished.\"; hold release_asked; job COMPLETED; poster \"The problem was decided: the worker is paid\", worker \"The problem was decided: you are paid\", both with the reason; no \"approved your work\"; job page: \"An admin decided the work stands: Ravi (seed worker) is being paid ₹90.00. Lakshmi gets nothing back.\"; shots/disputes/flows/job-after-pay-worker.png; shots/disputes/flows/decided-worker.png"
  },
  {
   "area": "disputes",
@@ -61,7 +93,7 @@
   "fid": "F156",
   "direction": "admin→customer",
   "verdict": "PASS",
-  "evidence": "task f9a2244d-e21b-4085-8d52-91fef8b4d8ea: toast \"box closed, no toast\"; hold refunded 10300; job CANCELLED; ledger line {\"kind\":\"refunded\",\"task_id\":\"f9a2244d-e21b-4085-8d52-91fef8b4d8ea\",\"created_at\":\"2026-11-29T04:21:12.595522+00:00\",\"tas"
+  "evidence": "task 38e9be6c-c617-4333-bcef-aaf5186b1523: toast \"Decided for the poster. What they paid, service fee included, goes back to them and the job is cancelled.\"; hold refunded 10300; job CANCELLED; poster \"The problem was decided: refund\", worker \"The problem was decided: refund\", both with the reason; no \"approved your work\"; job page: \"An admin refunded Lakshmi: ₹103.00 went back. Ravi (seed worker) got nothing.\"; shots/disputes/flows/job-after-refund.png; ledger line {\"kind\":\"refunded\",\"task_id\":\"38e9be6c-c617-4333-bcef-aaf5186b1523\",\"created_at\":\"2026-11-29T08:21:29.238675+00:00\",\"tas"
  },
  {
   "area": "disputes",
@@ -69,7 +101,15 @@
   "fid": "F155",
   "direction": "customer→admin",
   "verdict": "PASS",
-  "evidence": "task 116dcde4-a5a7-4f3c-867e-614586d2cc79: on /disputes, decision box on the job page, Needs you NO; shots/disputes/flows/dispute-in-list.png; shots/disputes/flows/dispute-job-page.png"
+  "evidence": "task 91528d62-de63-419d-a735-737c04952d41: on /disputes, decision box on the job page, Needs you yes; shots/disputes/flows/dispute-in-list.png; shots/disputes/flows/dispute-job-page.png"
+ },
+ {
+  "area": "disputes",
+  "feature": "Viewer cannot hide a job",
+  "fid": "F210",
+  "direction": "role",
+  "verdict": "PASS",
+  "evidence": "button enabled for Viewer: false; result \"button not enabled\"; nothing written; shots/disputes/flows/viewer-hide-job.png"
  },
  {
   "area": "people",
@@ -81,11 +121,27 @@
  },
  {
   "area": "people",
+  "feature": "Suspend and let back in",
+  "fid": "F242/F243",
+  "direction": "admin→customer",
+  "verdict": "PASS",
+  "evidence": "suspended: API answered 401 \"Your session has expired. Please sign in again.\"; let back in: a new session works (true); shots/people/flows/suspended-person.png"
+ },
+ {
+  "area": "people",
+  "feature": "Message a person",
+  "fid": "F250",
+  "direction": "admin→customer",
+  "verdict": "PASS",
+  "evidence": "notification \"e2e v2 note 1795940731394\" (announcement); shots/people/flows/message-sent.png"
+ },
+ {
+  "area": "people",
   "feature": "New device appears in Devices",
   "fid": "F260",
   "direction": "customer→admin",
   "verdict": "PASS",
-  "evidence": "app_devices row 6768fac3-a7e3-4807-9038-b78abe631308 android; on person page; /devices rendered (true); shots/people/flows/device-person.png; shots/people/flows/devices.png"
+  "evidence": "app_devices row 7bdaf72f-b814-4e09-a2dc-056e2aebeb55 android; on person page; /devices rendered (true); shots/people/flows/device-person.png; shots/people/flows/devices.png"
  },
  {
   "area": "people",
@@ -93,7 +149,15 @@
   "fid": "F255",
   "direction": "admin→customer",
   "verdict": "PASS",
-  "evidence": "throwaway fa4e0001-0000-4000-8000-0000b6429515: banner shown; its old session now gets 401 UNAUTHENTICATED; shots/people/flows/deleted-banner.png"
+  "evidence": "throwaway fa4e0001-0000-4000-8000-0000b0750048: banner shown; its old session now gets 401 UNAUTHENTICATED; shots/people/flows/deleted-banner.png"
+ },
+ {
+  "area": "people",
+  "feature": "Viewer cannot save a customer note",
+  "fid": "F245",
+  "direction": "role",
+  "verdict": "PASS",
+  "evidence": "note box enabled for Viewer: false; server refused (no row), message \"Live \"; shots/people/flows/viewer-note.png"
  },
  {
   "area": "dashboard",
@@ -101,7 +165,7 @@
   "fid": "F060",
   "direction": "customer→admin",
   "verdict": "PASS",
-  "evidence": "kinds {\"Withdrawal\":true,\"Dispute\":true,\"Help request\":true,\"Copyright\":false} (no copyright notice is open on staging if false); promises {\"24 h\":true,\"48 h\":true}; new help ticket d8cd278f-4315-43f7-b5e0-a2c897a49d6a; shots/dashboard/flows/needs-you.png"
+  "evidence": "kinds {\"Withdrawal\":true,\"Dispute\":true,\"Help request\":true,\"Copyright\":false} (no copyright notice is open on staging if false); promises {\"24 h\":true,\"48 h\":true}; new help ticket 6984a785-6093-4cb2-a58e-8d2bfff17336; shots/dashboard/flows/needs-you.png"
  },
  {
   "area": "dashboard",
@@ -109,7 +173,7 @@
   "fid": "F045/F050",
   "direction": "customer→admin",
   "verdict": "PASS",
-  "evidence": "job bb8de67d-faf2-4332-98bb-1b4fb4afeddd: arrived live without reload; shots/dashboard/flows/live-feed-post.png"
+  "evidence": "job 46faa3de-b4f3-4bbb-82fe-e446c4fa290c: arrived live without reload; shots/dashboard/flows/live-feed-post.png"
  },
  {
   "area": "dashboard",
@@ -117,7 +181,7 @@
   "fid": "F041",
   "direction": "customer→admin",
   "verdict": "PASS",
-  "evidence": "escrow Held in escrow now ₹57,371.00 91 jobs. Worker gets 90%, TaskDrop keeps 10% + the 3% service fee. + 2 hired jobs not paid for yet (₹2,266.00) See the 91 jobs → Held in escrow now ₹57,474.00 92 jobs. Worker gets 90%, TaskDrop keeps 10% + the 3% service fee. + 2 hired jobs not paid for yet (₹2,266.00) See the 92 jobs after a ₹100 simulated hold; shots/dashboard/flows/escrow-tile-113.png"
+  "evidence": "escrow Held in escrow now ₹57,371.00 91 jobs. Worker gets 90%, TaskDrop keeps 10% + the 3% service fee. + 2 hired jobs not paid for yet (₹2,266.00) See the 91 jobs → Held in escrow now ₹57,474.00 92 jobs. Worker gets 90%, TaskDrop keeps 10% + the 3% service fee. + 2 hired jobs not paid for yet (₹2,266.00) See the 92 jobs after a ₹100 simulated hold; shots/dashboard/flows/escrow-tile-164.png"
  },
  {
   "area": "dashboard",
@@ -133,7 +197,23 @@
   "fid": "F270/F272",
   "direction": "admin→customer",
   "verdict": "PASS",
-  "evidence": "ticket 42aef190-45a3-4395-8d72-9d09cc3f4e58: reply in getTicket messages, status resolved; reply on the customer screen: false; shots/safety/flows/help-replied-resolved.png; shots/safety/flows/help-thread-customer.png"
+  "evidence": "ticket db3d83b0-14dd-446a-a914-47b55c34267b: reply in getTicket messages, status resolved; reply on the customer screen: true; shots/safety/flows/help-replied-resolved.png; shots/safety/flows/help-thread-customer.png"
+ },
+ {
+  "area": "safety",
+  "feature": "Report review → Flagged; hide/show review",
+  "fid": "F280/F284",
+  "direction": "customer→admin",
+  "verdict": "PASS",
+  "evidence": "review fa4e0006-0002-4000-8000-00000000002a: flagged; profile list 1 → 0 → 1; shots/safety/flows/flagged-review.png"
+ },
+ {
+  "area": "safety",
+  "feature": "Hide / show a chat message",
+  "fid": "F283",
+  "direction": "admin→customer",
+  "verdict": "PASS",
+  "evidence": "message fa4e0006-0001-4000-8000-000000000169: in chat → hidden → shown; shots/safety/flows/flagged-message.png"
  },
  {
   "area": "safety",
@@ -141,7 +221,7 @@
   "fid": "F290/F295",
   "direction": "admin→customer",
   "verdict": "PASS",
-  "evidence": "notice 13626724-68fb-46ac-aa85-2cc22cbce979 on job 1d0e3a74-6a21-45cf-a4e8-1c42620280d8: visible → gone → back; shots/safety/flows/copyright-taken-down.png; shots/safety/flows/copyright-restored.png"
+  "evidence": "notice 1fe115d5-0aec-4603-ac28-8ca93f35a8d5 on job b1ef7a1c-68a9-48a2-9bfc-9fbeeb06916d: visible → gone → back; shots/safety/flows/copyright-taken-down.png; shots/safety/flows/copyright-restored.png"
  },
  {
   "area": "safety",
@@ -149,7 +229,15 @@
   "fid": "F280/F298",
   "direction": "customer→admin",
   "verdict": "PASS",
-  "evidence": "report on job fa4e0002-0000-4000-8000-00000000000d listed; newest report alert: none written; 83 alert links to reports/jobs; shots/safety/flows/alerts.png"
+  "evidence": "report on job fa4e0002-0000-4000-8000-000000000003 listed; newest report alert: none written; 85 alert links to reports/jobs; shots/safety/flows/alerts.png"
+ },
+ {
+  "area": "crm",
+  "feature": "Broadcast to a segment",
+  "fid": "F330",
+  "direction": "admin→customer",
+  "verdict": "PASS",
+  "evidence": "segment of 3 fake people (\"e2e v2 fake segment 94612 (3)\" → \"Send to 3 people\"); all 3 have the notification; shots/crm/flows/broadcast-sent.png"
  },
  {
   "area": "crm",
@@ -157,15 +245,15 @@
   "fid": "F320",
   "direction": "customer→admin",
   "verdict": "PASS",
-  "evidence": "new person Signup E2e 7154216: hub NO, People yes; shots/crm/flows/hub-signup.png"
+  "evidence": "new person Signup E2e 1507064: hub NO, People yes; shots/crm/flows/hub-signup.png"
  },
  {
   "area": "crm",
   "feature": "CSV export respects Hide test data",
   "fid": "F340",
   "direction": "admin",
-  "verdict": "FAIL",
-  "evidence": "/api/crm/export?filter=all still has 249 test markers with Hide test data on; /api/crm/export?segment=1&role=any still has 2 test markers with Hide test data on"
+  "verdict": "PASS",
+  "evidence": "/api/crm/export?filter=all: test rows shown 251 / hidden 0; /api/crm/export?segment=1&role=any: test rows shown 251 / hidden 0; /api/crm/leads/export: test rows shown 0 / hidden 0"
  },
  {
   "area": "reports",
@@ -173,7 +261,7 @@
   "fid": "F170",
   "direction": "customer→admin",
   "verdict": "PASS",
-  "evidence": "\"Jobs posted 503\" → \"Jobs posted 504\"; shots/reports/flows/reports-after-job.png"
+  "evidence": "\"Jobs posted 531\" → \"Jobs posted 532\"; shots/reports/flows/reports-after-job.png"
  },
  {
   "area": "reports",
@@ -193,11 +281,27 @@
  },
  {
   "area": "settings",
+  "feature": "Launch areas",
+  "fid": "F405",
+  "direction": "admin→customer",
+  "verdict": "PASS",
+  "evidence": "app controls launchAreas on with 1 area(s); post in Delhi refused: \"TaskDrop is coming to your area soon. You can look around, but posting jobs opens here later.\"; Explore note shown: true; shots/settings/flows/launch-areas-explore.png"
+ },
+ {
+  "area": "settings",
   "feature": "Walkthrough link",
   "fid": "F406",
   "direction": "admin→customer",
   "verdict": "PASS",
   "evidence": "get_app_controls carries https://www.youtube.com/watch?v=e2eV2test01 (the app's How TaskDrop works reads cfg.walkthroughUrl)"
+ },
+ {
+  "area": "settings",
+  "feature": "Per-platform switches, wording and banner",
+  "fid": "F380/F385",
+  "direction": "admin→customer",
+  "verdict": "PASS",
+  "evidence": "{\"maintenanceMessage\":true,\"minVersion\":true,\"updateLink\":true,\"banner\":true,\"postingRefusedOnIos\":true,\"webUntouched\":true,\"historyShows\":true,\"auditRows\":2}; iOS post → \"Posting new tasks is switched off for now. Please try again later.\"; shots/settings/flows/switch-history.png"
  },
  {
   "area": "settings",
@@ -213,7 +317,15 @@
   "fid": "F415",
   "direction": "admin",
   "verdict": "PASS",
-  "evidence": "audit UPDATE admin_staff: {\"staff_role\":\"viewer\",\"updated_by\":null} → {\"staff_role\":\"support\",\"updated_by\":\"fa4e0001-0000-4000-8000-00000000a001\"}; shots/settings/flows/team-role-changed.png"
+  "evidence": "audit UPDATE admin_staff: {\"staff_role\":\"viewer\"} → {\"staff_role\":\"support\"}; shots/settings/flows/team-role-changed.png"
+ },
+ {
+  "area": "rules-audit",
+  "feature": "Rule creates a follow-up",
+  "fid": "F420",
+  "direction": "customer→admin",
+  "verdict": "PASS",
+  "evidence": "28 follow-up(s) made, e.g. \"Dispute opened: follow up with the person\"; on /crm/tasks: true; shots/rules-audit/flows/rule-follow-ups.png"
  },
  {
   "area": "rules-audit",
@@ -221,15 +333,31 @@
   "fid": "F440",
   "direction": "admin",
   "verdict": "PASS",
-  "evidence": "13 recent staff rows with before/after (e.g. UPDATE admin_staff); page shows 37 \"→\"; shots/rules-audit/flows/audit-log.png"
+  "evidence": "13 recent staff rows with before/after (e.g. UPDATE admin_staff); page shows 47 \"→\"; shots/rules-audit/flows/audit-log.png"
+ },
+ {
+  "area": "catalog-feedback-promotions",
+  "feature": "Catalog: new term, rename, merge, hide",
+  "fid": "F166/F168",
+  "direction": "admin→customer",
+  "verdict": "PASS",
+  "evidence": "customer addCatalogTerm ok=true (kept as own skill); test terms \"Zeppelin polishing yhbfj\" + \"Airship waxing yhbfj\" → in admin; rename → app shows \"Zeppelin polishing yhbfj pro\"; merge → \"Airship waxing yhbfj\" gone; hide → gone; shots/catalog-feedback-promotions/flows/catalog-new-terms.png; shots/catalog-feedback-promotions/flows/catalog-after.png"
+ },
+ {
+  "area": "catalog-feedback-promotions",
+  "feature": "Feedback: new post, status, reply, hide",
+  "fid": "F300/F305",
+  "direction": "admin→customer",
+  "verdict": "PASS",
+  "evidence": "idea 4e508ab0-1461-472d-bc6b-8516e141f2c9: in admin; status planned, team reply and hide all reach the app; shots/catalog-feedback-promotions/flows/feedback-new.png; shots/catalog-feedback-promotions/flows/ideas-board-customer.png"
  },
  {
   "area": "catalog-feedback-promotions",
   "feature": "Promotions: new + Stop",
   "fid": "F310/F312",
   "direction": "admin→customer",
-  "verdict": "BLOCKED",
-  "evidence": "no active promotion by a fake seed person (the only active one belongs to a non-test account, left alone); starting one needs a payment (promotableTasks ok=true); shots/catalog-feedback-promotions/flows/promotions.png"
+  "verdict": "FAIL",
+  "evidence": "unused part ₹20 expected back in the wallet, saw ₹0"
  },
  {
   "area": "search-badges-signin",
@@ -237,15 +365,15 @@
   "fid": "F030",
   "direction": "customer→admin",
   "verdict": "PASS",
-  "evidence": "Help requests badge 3 → 4; shots/search-badges-signin/flows/badge-after.png"
+  "evidence": "Help requests badge 7 → 8; shots/search-badges-signin/flows/badge-after.png"
  },
  {
   "area": "search-badges-signin",
   "feature": "Search finds withdrawals by name / amount",
   "fid": "F193",
   "direction": "admin",
-  "verdict": "FAIL",
-  "evidence": "found by name false, by amount true"
+  "verdict": "PASS",
+  "evidence": "withdrawal 1924ee57-ee67-44ee-b7b4-9727d60008b8: by name \"Nandini\" true, by amount \"100\" true; shots/search-badges-signin/flows/search-amount.png"
  },
  {
   "area": "search-badges-signin",
@@ -253,7 +381,7 @@
   "fid": "F194",
   "direction": "role",
   "verdict": "PASS",
-  "evidence": "\"heloooo\": admin People(1), Payouts(5); sales People(1)"
+  "evidence": "\"Nandini\": admin People(2), Payouts(5); sales People(2)"
  },
  {
   "area": "search-badges-signin",
@@ -272,115 +400,11 @@
   "evidence": "data-v2=\"on\"; signed-out /payouts → /login; console errors 0; shots/search-badges-signin/flows/login.png"
  },
  {
-  "area": "money",
-  "feature": "Send refund",
-  "fid": "F130",
-  "direction": "admin→customer",
-  "verdict": "BLOCKED",
-  "evidence": "The only refund row on staging is for a fake seed poster (job \"Paint one bedroom wall\", ₹1,470), but its payment was made on the old Razorpay test account (staging switched accounts on 21 Nov), so Razorpay refused: \"Razorpay didn’t take the refund: Could not find the Razorpay payment behind this escrow. Refund it from the dashboard.\". The admin showed the refusal clearly and nothing moved. shots/money/flows/refund-sent.png"
- },
- {
-  "area": "disputes",
-  "feature": "Decide dispute: pay the worker",
-  "fid": "F156",
-  "direction": "admin→customer",
-  "verdict": "FAIL",
-  "evidence": "the poster got no notification about the decision (the box says both people are told)"
- },
- {
-  "area": "people",
-  "feature": "Suspend and let back in",
-  "fid": "F242/F243",
-  "direction": "admin→customer",
-  "verdict": "PASS",
-  "evidence": "suspended: API answered 401 \"Your session has expired. Please sign in again.\"; let back in: a new session works (true); shots/people/flows/suspended-person.png"
- },
- {
-  "area": "people",
-  "feature": "Message a person",
-  "fid": "F250",
-  "direction": "admin→customer",
-  "verdict": "PASS",
-  "evidence": "notification \"e2e v2 note 1795928079367\" (announcement); shots/people/flows/message-sent.png"
- },
- {
-  "area": "safety",
-  "feature": "Hide / show a chat message",
-  "fid": "F283",
-  "direction": "admin→customer",
-  "verdict": "PASS",
-  "evidence": "message fa4e0006-0001-4000-8000-000000000169: in chat → hidden → shown; shots/safety/flows/flagged-message.png"
- },
- {
-  "area": "crm",
-  "feature": "Broadcast to a segment",
-  "fid": "F330",
-  "direction": "admin→customer",
-  "verdict": "PASS",
-  "evidence": "segment of 3 fake people (\"e2e v2 fake segment 59570 (3)\" → \"Send to 3 people\"); all 3 have the notification; shots/crm/flows/broadcast-sent.png"
- },
- {
-  "area": "settings",
-  "feature": "Launch areas",
-  "fid": "F405",
-  "direction": "admin→customer",
-  "verdict": "PASS",
-  "evidence": "app controls launchAreas on with 1 area(s); post in Delhi refused: \"TaskDrop is coming to your area soon. You can look around, but posting jobs opens here later.\"; the refusal is the launch-areas message; the Explore note itself was not seen because the test person sits inside Hyderabad (inside the area); shots/settings/flows/launch-areas-explore.png"
- },
- {
-  "area": "settings",
-  "feature": "Per-platform switches, wording and banner",
-  "fid": "F380/F385",
-  "direction": "admin→customer",
-  "verdict": "PASS",
-  "evidence": "{\"maintenanceMessage\":true,\"minVersion\":true,\"updateLink\":true,\"banner\":true,\"postingRefusedOnIos\":true,\"webUntouched\":true,\"historyShows\":true,\"auditRows\":2}; iOS post → \"Posting new tasks is switched off for now. Please try again later.\"; shots/settings/flows/switch-history.png"
- },
- {
-  "area": "catalog-feedback-promotions",
-  "feature": "Feedback: new post, status, reply, hide",
-  "fid": "F300/F305",
-  "direction": "admin→customer",
-  "verdict": "PASS",
-  "evidence": "idea 11efcdbf-6b2e-4c54-8f8b-e0b778c95618: in admin; status planned, team reply and hide all reach the app; shots/catalog-feedback-promotions/flows/feedback-new.png; shots/catalog-feedback-promotions/flows/ideas-board-customer.png"
- },
- {
-  "area": "safety",
-  "feature": "Report review → Flagged; hide/show review",
-  "fid": "F280/F284",
-  "direction": "customer→admin",
-  "verdict": "PASS",
-  "evidence": "review fa4e0006-0002-4000-8000-000000000030: flagged; profile list 1 → 0 → 1; shots/safety/flows/flagged-review.png"
- },
- {
-  "area": "people",
-  "feature": "Viewer cannot save a customer note",
-  "fid": "F245",
-  "direction": "role",
-  "verdict": "PASS",
-  "evidence": "note box enabled for Viewer: false; server refused (no row), message \"Live \"; shots/people/flows/viewer-note.png"
- },
- {
   "area": "rules-audit",
-  "feature": "Rule creates a follow-up",
-  "fid": "F420",
-  "direction": "customer→admin",
+  "feature": "Audit: event rows read as before → after",
+  "fid": "F440",
+  "direction": "admin",
   "verdict": "PASS",
-  "evidence": "16 follow-up(s) made, e.g. \"Dispute opened: follow up with the person\"; on /crm/tasks: true; shots/rules-audit/flows/rule-follow-ups.png"
- },
- {
-  "area": "disputes",
-  "feature": "Viewer cannot hide a job",
-  "fid": "F210",
-  "direction": "role",
-  "verdict": "PASS",
-  "evidence": "button enabled for Viewer: true; result \"no box and no toast\"; nothing written; shots/disputes/flows/viewer-hide-job.png"
- },
- {
-  "area": "catalog-feedback-promotions",
-  "feature": "Catalog: new term, rename, merge, hide",
-  "fid": "F166/F168",
-  "direction": "admin→customer",
-  "verdict": "PASS",
-  "evidence": "customer addCatalogTerm ok=true (kept as own skill); test terms \"Zeppelin polishing xkprh\" + \"Airship waxing xkprh\" → in admin; rename → app shows \"Zeppelin polishing xkprh pro\"; merge → \"Airship waxing xkprh\" gone; hide → gone; shots/catalog-feedback-promotions/flows/catalog-new-terms.png; shots/catalog-feedback-promotions/flows/catalog-after.png"
+  "evidence": "10 event row(s) (e.g. feedback.status); the page shows them as before → after; shots/rules-audit/flows/audit-events.png"
  }
 ]
