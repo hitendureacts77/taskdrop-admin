@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { hideTestFromCookie, isTestPhone, isTestRow, isTestTitle, isTestUserId, notTestIdFilter } from './test-data.ts';
+import { hideTestFromCookie, isTestPerson, isTestPhone, isTestRow, isTestTitle, isTestUserId, notTestIdFilter } from './test-data.ts';
 
 test('fake seed ids, e2e titles and 98880 phones are test data', () => {
   assert.equal(isTestUserId('fa4e0001-0000-4000-8000-000000000001'), true);
@@ -25,4 +25,11 @@ test('only cookie value "1" hides', () => {
 test('the id filter keeps nulls and refuses odd column names', () => {
   assert.equal(notTestIdFilter('poster_id'), 'poster_id.is.null,poster_id.lt.fa4e0001-0000-0000-0000-000000000000,poster_id.gt.fa4e0001-ffff-ffff-ffff-ffffffffffff');
   assert.throws(() => notTestIdFilter('id),or(x'));
+});
+
+test('the People export drops fake ids, e2e names and 98880 phones (B3)', () => {
+  assert.equal(isTestPerson({ id: 'fa4e0001-0000-4000-8000-000000000001', name: 'Asha', phone: '' }), true);
+  assert.equal(isTestPerson({ id: '11111111-1111-4111-8111-111111111111', name: 'Ravi', phone: '+91 98880 12345' }), true);
+  assert.equal(isTestPerson({ id: '11111111-1111-4111-8111-111111111111', name: 'e2e worker', phone: '' }), true);
+  assert.equal(isTestPerson({ id: '11111111-1111-4111-8111-111111111111', name: 'Ravi', phone: '+91 98765 43210' }), false);
 });

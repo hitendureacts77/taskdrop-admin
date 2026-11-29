@@ -120,22 +120,63 @@ const kindOf = (key: string): 'plain' | 'minor' | 'bps' => (key.endsWith('_minor
 const obj = (v: unknown): Record<string, unknown> | null => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
 const verbOf = (action: string) => action.split(' ')[0]?.toUpperCase() ?? '';
 
-/** "reason: x; banner_text: a -> b" (app switch log lines) → reason + changes. */
-export function parseDetailChanges(detail: string | null): { reason: string | null; changes: Change[] } {
-  const out: { reason: string | null; changes: Change[] } = { reason: null, changes: [] };
+/**
+ * Staff actions logged through admin_log_event are stored as "event" rows with no before/after columns: the change
+ * is only in the detail text (test report B8). These read that text back into before → after.
+ *
+ *   label     the change's name when a part has no "key:" (e.g. catalog.rename "Old -> New")
+ *   wordTo    the part reads "a to b" (feedback.status "open to planned")
+ *   fixed     the action itself is the change (money_paused: off -> on)
+ */
+const EVENT_CHANGES: Record<string, { label?: string; wordTo?: boolean; fixed?: Change }> = {
+  'catalog.rename': { label: 'Name' },
+  'catalog.merge': { label: 'Merged into' },
+  walkthrough_link_changed: { label: 'Walkthrough link' },
+  'feedback.status': { label: 'Status', wordTo: true },
+  money_paused: { fixed: { label: 'Pause all money', before: 'off', after: 'on' } },
+  money_resumed: { fixed: { label: 'Pause all money', before: 'on', after: 'off' } },
+};
+
+/**
+ * "reason: x; banner_text: a -> b" (app switch log lines) → reason + changes. `rest` keeps the parts that are
+ * neither, so the audit page can still show them as text. `action` adds the per-action readings above.
+ */
+export function parseDetailChanges(detail: string | null, action?: string): { reason: string | null; changes: Change[]; rest: string[] } {
+  const out: { reason: string | null; changes: Change[]; rest: string[] } = { reason: null, changes: [], rest: [] };
+  const how = action ? EVENT_CHANGES[action] : undefined;
+  if (how?.fixed) out.changes.push(how.fixed);
   if (!detail) return out;
-  for (const part of detail.split(/;\s*/)) {
-    const m = /^([a-z0-9_]+):\s*([\s\S]*)$/i.exec(part.trim());
-    if (!m) continue;
-    const [, key, rest] = m as unknown as [string, string, string];
-    if (key === 'reason') {
-      out.reason = rest.trim() || null;
-      continue;
+  const clean = (v: string) => (v.trim() === 'null' ? '' : v.trim());
+  for (const raw of detail.split(/;\s*/)) {
+    const part = raw.trim();
+    if (!part) continue;
+    // A key is words and spaces before a colon ("banner_text:", "launch areas:"), never a link's "https://".
+    const m = /^([a-z0-9_][a-z0-9_ ]*):(?!\/\/)\s*([\s\S]*)$/i.exec(part);
+    if (m) {
+      const [, key, rest] = m as unknown as [string, string, string];
+      if (key.trim() === 'reason') {
+        out.reason = rest.trim() || null;
+        continue;
+      }
+      const arrow = rest.split(/\s*->\s*/);
+      if (arrow.length === 2) {
+        out.changes.push({ label: humanKey(key.trim()), before: clean(arrow[0]!), after: clean(arrow[1]!) });
+        continue;
+      }
     }
-    const arrow = rest.split(/\s*->\s*/);
-    if (arrow.length !== 2) continue;
-    const clean = (s: string) => (s.trim() === 'null' ? '' : s.trim());
-    out.changes.push({ label: humanKey(key), before: clean(arrow[0]!), after: clean(arrow[1]!) });
+    if (how?.label) {
+      const arrow = part.split(/\s*->\s*/);
+      const to = how.wordTo ? /^(\S+) to (\S+)$/.exec(part) : null;
+      if (arrow.length === 2) {
+        out.changes.push({ label: how.label, before: clean(arrow[0]!), after: clean(arrow[1]!) });
+        continue;
+      }
+      if (to) {
+        out.changes.push({ label: how.label, before: to[1]!, after: to[2]! });
+        continue;
+      }
+    }
+    out.rest.push(part);
   }
   return out;
 }
@@ -183,7 +224,7 @@ export function auditSentence(r: AuditWordsRow, events: Record<string, string>):
 
 /** Before → after, field by field, in plain words. At most `max` lines. */
 export function auditChanges(r: AuditWordsRow, max = 8): Change[] {
-  if (r.table === 'event') return parseDetailChanges(r.detail).changes.slice(0, max);
+  if (r.table === 'event') return parseDetailChanges(r.detail, r.action).changes.slice(0, max);
   const b = obj(r.before);
   const a = obj(r.after);
   if (r.table === 'settings') {
@@ -207,7 +248,7 @@ export function auditChanges(r: AuditWordsRow, max = 8): Change[] {
 /** The reason staff gave, when the row carries one. */
 export function auditReason(r: AuditWordsRow): string | null {
   if (r.table === 'event') {
-    const fromDetail = parseDetailChanges(r.detail).reason;
+    const fromDetail = parseDetailChanges(r.detail, r.action).reason;
     if (fromDetail) return fromDetail;
   }
   for (const side of [obj(r.after), obj(r.before)]) {
@@ -217,6 +258,13 @@ export function auditReason(r: AuditWordsRow): string | null {
     }
   }
   return null;
+}
+
+/** An event row's words that are neither its reason nor a before → after, shown as plain text (B8). */
+export function auditEventText(r: AuditWordsRow): string | null {
+  if (r.table !== 'event') return null;
+  const rest = parseDetailChanges(r.detail, r.action).rest.join('; ');
+  return rest || null;
 }
 
 /** Turns the change list into the two objects DiffList takes (label → value). */

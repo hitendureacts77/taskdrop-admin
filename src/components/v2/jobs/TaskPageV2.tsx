@@ -4,11 +4,11 @@ import * as v2 from '@/components/v2/ui';
 import { Confirm } from '@/components/v2/Confirm';
 import type { FormAction } from '@/components/ConfirmAction';
 import { PhotoStrip } from '@/components/PhotoStrip';
-import { HideTaskCard, TaskCategoryCard } from '@/components/views/ModerationViews';
+import { HideTaskCardV2, TaskCategoryCardV2 } from './ModerationCardsV2';
 import type { DisputeReason, MoneySettings, TaskDetail } from '@/lib/data';
 import type { TaskHold } from '@/lib/data/tasks';
 import { inr, istDateTime, pct } from '@/lib/format';
-import { ledgerKind, taskStatus, type Tone as OldTone } from '@/lib/labels';
+import { disputeOutcome, ledgerKind, taskStatus, type Tone as OldTone } from '@/lib/labels';
 import type { TaskPhotos } from '@/lib/photos';
 import { buildTimeline } from '@/lib/task-timeline';
 import { isTestRow } from '@/lib/test-data';
@@ -169,7 +169,9 @@ export function TaskPageV2({
 
   // ---- earnings lines: Plan B books first, else the older platform ledger ---------------
   const books = hold?.ledger.filter((l) => l.mine === 'taskdrop') ?? [];
-  const decision = hold?.releaseKey?.startsWith('dispute:') ? <v2.Pill tone="wait">Split by an admin</v2.Pill> : null;
+  // An admin's dispute decision says what happened to the money, not the plain "worker was paid" hint (B6).
+  const outcome = disputeOutcome(hold, { worker: a?.worker ?? null, poster: t.poster });
+  const decision = outcome ? <v2.Pill tone="wait">{outcome.pill}</v2.Pill> : null;
 
   return (
     <>
@@ -180,7 +182,7 @@ export function TaskPageV2({
             {t.title} <v2.TestTag show={test} /> <v2.Pill tone={PILL[st.tone]}>{st.label}</v2.Pill>
           </>
         }
-        sub={st.hint}
+        sub={outcome?.hint ?? st.hint}
       />
 
       {moderation?.hidden ? (
@@ -334,8 +336,8 @@ export function TaskPageV2({
               ]}
             />
           </v2.Card>
-          {moderation ? <HideTaskCard taskId={t.id} state={moderation} /> : null}
-          {moderation ? <TaskCategoryCard taskId={t.id} category={t.category} /> : null}
+          {moderation ? <HideTaskCardV2 taskId={t.id} state={moderation} /> : null}
+          {moderation ? <TaskCategoryCardV2 taskId={t.id} category={t.category} /> : null}
           {cancelTask && (t.status === 'OPEN' || t.status === 'LOCKED') ? (
             <v2.Card title="Cancel this job" sub="For a job where work has not started.">
               <Confirm

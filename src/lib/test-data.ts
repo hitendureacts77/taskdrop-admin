@@ -35,6 +35,14 @@ export function isTestRow(row: { id?: string | null; userId?: string | null; pos
   return isTestUserId(row.userId) || isTestUserId(row.posterId) || isTestTitle(row.title) || isTestPhone(row.phone) || isTestUserId(row.id);
 }
 
+/**
+ * A person in the People spreadsheet is test data when the lists would hide them (a fake seed id, or a name that
+ * starts "e2e", as in getUsers) or when their sign-in phone is in the fake seed's 98880 range.
+ */
+export function isTestPerson(p: { id?: string | null; name?: string | null; phone?: string | null }): boolean {
+  return isTestUserId(p.id) || isTestPhone(p.phone) || (typeof p.name === 'string' && /^\s*e2e/i.test(p.name));
+}
+
 /** The cookie value means "hide" only when it is exactly "1". */
 export function hideTestFromCookie(value: string | undefined | null): boolean {
   return value === '1';
