@@ -41,6 +41,9 @@ export const ALERT_KIND: Record<string, { label: string; tone: AlertTone; money?
   support: { label: 'Help request', tone: 'earn' },
   dispute: { label: 'Dispute', tone: 'bad' },
   reconcile: { label: 'Money check', tone: 'wait', money: true },
+  ai_cap_80: { label: 'AI free limit 80% used', tone: 'wait' },
+  ai_cap_reached: { label: 'AI free limit used up', tone: 'bad' },
+  ai_provider_refused: { label: 'AI provider refused calls', tone: 'bad' },
 };
 
 export function alertKind(kind: string): { label: string; tone: AlertTone; money: boolean; grouped: boolean } {

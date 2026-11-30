@@ -7,6 +7,8 @@ import type { HistoryRow } from '@/lib/controls-history';
 import type { SettingValue } from '@/lib/data/settings';
 import type { StaffRole } from '@/lib/staff-roles';
 import { v2SetDevOtp, v2SetMoneyPaused } from '@/lib/v2/settings-actions';
+import type { AiUsageRead } from '@/lib/data/ai-helper';
+import { AiHelperNotice, AiHelperV2 } from './AiHelperV2';
 import { SettingsHead } from './SettingsHead';
 import { SwitchHistory } from './SwitchHistory';
 
@@ -21,6 +23,7 @@ export function SwitchesV2({
   team,
   money,
   history,
+  ai,
 }: {
   role: StaffRole;
   switches: Record<SwitchKey, Switch>;
@@ -29,6 +32,7 @@ export function SwitchesV2({
   team: number;
   money: Record<'money_paused' | 'money_flow' | 'money_provider', SettingValue>;
   history: { rows: HistoryRow[]; error: string | null };
+  ai: AiUsageRead;
 }) {
   const dev = switches.dev_otp_for_all;
   const paused = money.money_paused?.value === true;
@@ -41,6 +45,7 @@ export function SwitchesV2({
       {dev.on ? (
         <v2.Blocker title="Developer sign-in is ON.">Anyone can sign in to any phone number’s account. Switch it off before real people use TaskDrop.</v2.Blocker>
       ) : null}
+      <AiHelperNotice read={ai} />
       <v2.Grid cols="main">
         <div className="wp8a-stack">
           <v2.Card title="App switches">
@@ -86,6 +91,7 @@ export function SwitchesV2({
               </Link>
             </div>
           </v2.Card>
+          <AiHelperV2 read={ai} />
           <v2.Card
             title={
               <>

@@ -3,6 +3,7 @@ import { SwitchesV2 } from '@/components/v2/settings/SwitchesV2';
 import { setSwitch } from '@/lib/admin-actions';
 import { getSwitches, getTeam } from '@/lib/admin-config';
 import { requireSeeing } from '@/lib/data';
+import { getAiUsage } from '@/lib/data/ai-helper';
 import { getSettingValues, getSwitchHistory } from '@/lib/data/settings';
 import { mfaState } from '@/lib/mfa';
 import { mfaSwitchCheck } from '@/lib/mfa-switch';
@@ -17,7 +18,7 @@ export default async function SwitchesPage() {
   // Who has an authenticator, so turning the money code on can warn or refuse first (B112).
   const known = team.every((m) => m.authenticator !== null);
   if (v2) {
-    const [money, history] = await Promise.all([getSettingValues(['money_paused', 'money_flow', 'money_provider']), getSwitchHistory()]);
+    const [money, history, ai] = await Promise.all([getSettingValues(['money_paused', 'money_flow', 'money_provider']), getSwitchHistory(), getAiUsage()]);
     return (
       <SwitchesV2
         role={me.staffRole}
@@ -27,6 +28,7 @@ export default async function SwitchesPage() {
         team={team.length}
         money={{ money_paused: money.money_paused ?? null, money_flow: money.money_flow ?? null, money_provider: money.money_provider ?? null }}
         history={history}
+        ai={ai}
       />
     );
   }
