@@ -27,7 +27,7 @@ export type HistoryRow = { at: string; who: string; place: string | null; change
 export const HISTORY_SETTING_KEYS = ['dev_otp_for_all', 'admin_require_mfa', 'money_flow', 'money_provider', 'money_paused', 'launch_areas_on', 'walkthrough_video_url', 'admin_session_idle_minutes'] as const;
 
 /** The admin events that count as switch changes. */
-export const HISTORY_EVENTS = ['app_control_changed', 'money_paused', 'money_resumed', 'launch_area_saved', 'launch_area_removed', 'launch_areas_changed', 'walkthrough_link_changed', 'switch_reason'] as const;
+export const HISTORY_EVENTS = ['app_control_changed', 'money_paused', 'money_resumed', 'launch_area_saved', 'launch_area_removed', 'launch_areas_changed', 'walkthrough_link_changed', 'switch_reason', 'ai_helper_on', 'ai_helper_off', 'ai_limits_changed', 'ai_user_blocked', 'ai_user_allowed'] as const;
 
 const LABEL: Record<string, string> = {
   maintenance: 'Maintenance mode',
@@ -109,6 +109,16 @@ export function toHistoryRow(r: HistoryRaw): HistoryRow {
   if (r.action === 'walkthrough_link_changed') {
     const m = /^(.*) -> (.*)$/.exec(changes[0]?.what ?? '');
     return { at: r.at, who: r.actorName, place: null, changes: [{ what: 'Walkthrough video', from: historyValue(m?.[1]), to: historyValue(m?.[2]) }], why };
+  }
+  if (r.action === 'ai_helper_on' || r.action === 'ai_helper_off') {
+    const on = r.action === 'ai_helper_on';
+    return { at: r.at, who: r.actorName, place: null, changes: [{ what: 'AI helper', from: on ? 'Off' : 'On', to: on ? 'On' : 'Off' }], why };
+  }
+  if (r.action === 'ai_limits_changed') {
+    return { at: r.at, who: r.actorName, place: null, changes: [{ what: 'AI limits changed', from: '', to: '' }, ...changes], why };
+  }
+  if (r.action === 'ai_user_blocked' || r.action === 'ai_user_allowed') {
+    return { at: r.at, who: r.actorName, place: null, changes: [{ what: r.action === 'ai_user_blocked' ? 'AI stopped for a person' : 'AI allowed again for a person', from: '', to: '' }], why };
   }
   if (r.action.startsWith('launch_area')) {
     return { at: r.at, who: r.actorName, place: null, changes: [{ what: `Launch areas: ${changes[0]?.what ?? 'changed'}`, from: '', to: '' }], why };

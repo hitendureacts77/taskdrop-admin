@@ -136,3 +136,47 @@ export async function v2SetWalkthroughUrl(_prev: ActionResult, form: FormData): 
   refresh();
   return { ok: true, message: url ? 'Walkthrough video saved. The apps show it within a minute.' : 'Walkthrough video removed.' };
 }
+
+/** AI helper on/off (admin_set_ai_helper). Fields: on ("true" | "false"), reason. */
+export async function v2SetAiHelper(_prev: ActionResult, form: FormData): Promise<ActionResult> {
+  const denied = await gate();
+  if (denied) return { ok: false, message: denied };
+  const on = str(form, 'on') === 'true';
+  const reason = str(form, 'reason').slice(0, 200);
+  if (!reason) return { ok: false, message: 'Say why, so the switch history explains it.' };
+  const { error } = await rpc('admin_set_ai_helper', { p_on: on, p_reason: reason });
+  if (error) return { ok: false, message: friendly(error.message) };
+  refresh();
+  return { ok: true, message: on ? 'The AI helper is on.' : 'The AI helper is off. The app uses its own rules.' };
+}
+
+/** AI limits (admin_set_ai_limits). Fields: user_cap (1 to 100), total_cap (1 to 100000), reason. */
+export async function v2SetAiLimits(_prev: ActionResult, form: FormData): Promise<ActionResult> {
+  const denied = await gate();
+  if (denied) return { ok: false, message: denied };
+  const userCap = Number(str(form, 'user_cap'));
+  const totalCap = Number(str(form, 'total_cap'));
+  const reason = str(form, 'reason').slice(0, 200);
+  if (!Number.isInteger(userCap) || userCap < 1 || userCap > 100) return { ok: false, message: 'The limit for one person is a whole number from 1 to 100.' };
+  if (!Number.isInteger(totalCap) || totalCap < 1 || totalCap > 100000) return { ok: false, message: 'The free calls a day for the whole app is a whole number from 1 to 100,000.' };
+  if (!reason) return { ok: false, message: 'Say why, so the switch history explains it.' };
+  const { error } = await rpc('admin_set_ai_limits', { p_user_cap: userCap, p_total_cap: totalCap, p_reason: reason });
+  if (error) return { ok: false, message: friendly(error.message) };
+  refresh();
+  return { ok: true, message: `Limits saved: ${userCap} a person, ${totalCap} a day for the app.` };
+}
+
+/** Stop or allow AI for one person (admin_set_ai_blocked). Fields: user, blocked ("true" | "false"), reason. */
+export async function v2SetAiBlocked(_prev: ActionResult, form: FormData): Promise<ActionResult> {
+  const denied = await gate();
+  if (denied) return { ok: false, message: denied };
+  const user = str(form, 'user');
+  const blocked = str(form, 'blocked') === 'true';
+  const reason = str(form, 'reason').slice(0, 200);
+  if (!isUuid(user)) return { ok: false, message: 'That person was not found.' };
+  if (!reason) return { ok: false, message: 'Say why, so the switch history explains it.' };
+  const { error } = await rpc('admin_set_ai_blocked', { p_user: user, p_blocked: blocked, p_reason: reason });
+  if (error) return { ok: false, message: friendly(error.message) };
+  refresh();
+  return { ok: true, message: blocked ? 'AI is stopped for this person.' : 'AI is allowed again for this person.' };
+}

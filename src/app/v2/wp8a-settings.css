@@ -53,3 +53,7 @@
   [data-v2] .wp8a-matrix td:first-child { min-width: 0; }
   [data-v2] .wp8a-swrow .tx { min-width: 0; flex-basis: 100%; }
 }
+[data-v2] .wp8a-meter { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 6px 0; max-width: 360px; }
+[data-v2] .wp8a-meter > i { display: block; height: 100%; background: var(--jade); }
+[data-v2] .wp8a-meter.hot > i { background: var(--red); }
+[data-v2] .wp8a-num { width: 110px; }
