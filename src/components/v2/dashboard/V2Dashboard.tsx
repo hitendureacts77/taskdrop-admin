@@ -12,14 +12,14 @@ import { isTestRow, isTestTitle, isTestUserId } from '@/lib/test-data';
 import * as v2 from '../ui';
 import { DevSignInBlocker, greeting, longDate, TodayStats } from './parts';
 import { V2LiveFeed } from './V2LiveFeed';
-import { V2NeedsCard } from './V2NeedsList';
+import { V2LateBanner, V2NeedsCard } from './V2NeedsList';
 import { V2RightNow } from './V2RightNow';
 import { V2WhoseMoney } from './V2WhoseMoney';
 
 /**
  * Admin v2 dashboard (07-build-plan-v2.md, WP4). Same reads as today's
- * DashboardView (page.tsx), laid out as the approved design: launch blocker,
- * Right now, Needs you + Things to do + System health, the money tiles, today's
+ * DashboardView (page.tsx), laid out as the approved design: launch blocker, how
+ * many items are late, Right now, Needs you + System health, the money tiles, today's
  * counts, earnings with ranges, where today's money came from, live feed,
  * devices and tools, whose money, latest money movements.
  */
@@ -67,13 +67,6 @@ export function V2Dashboard({
   const since = e.firstEarningDay ? prettyDayKey(e.firstEarningDay) : null;
   const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString('en-IN')} ${n === 1 ? one : many}`;
 
-  const todo: { label: string; n: number | null; href: string; cta: string }[] = [
-    { label: 'withdrawals need you', n: needsYou.length, href: '/needs-you?kind=withdrawal', cta: 'Open' },
-    { label: 'disputes need your decision', n: d.disputes, href: '/needs-you?kind=dispute', cta: 'Decide' },
-    { label: 'refunds owed to posters', n: d.held.refundsCount, href: '/needs-you?kind=refund', cta: 'Review' },
-    { label: 'people asked for help', n: d.support, href: '/needs-you?kind=help', cta: 'Reply' },
-  ];
-
   const split = [
     { k: 'worker_commission', label: 'Commission', hint: `${commissionPct} of each job price`, v: e.today.commission },
     { k: 'poster_fee', label: 'Service fee', hint: `${feePct} extra posters pay`, v: e.today.fee },
@@ -100,33 +93,13 @@ export function V2Dashboard({
 
       <DevSignInBlocker on={devSignIn} />
 
+      <V2LateBanner refundsUnknown={d.held.refundsCount === null} />
+
       <V2RightNow />
 
       <v2.Grid cols="main" className="wp4-mt">
         <V2NeedsCard limit={6} />
         <div className="wp4-side">
-          <v2.Card title="Things to do" sub="Each line opens the matching part of Needs you." right={<v2.NewTag />}>
-            <ul className="wp4-todo">
-              {todo.map((t) => (
-                <li key={t.href}>
-                  {t.n === null ? (
-                    <span className="v2-muted">Refunds owed can’t be counted right now</span>
-                  ) : (
-                    <span>
-                      <b>{t.n.toLocaleString('en-IN')}</b> {t.label}
-                    </span>
-                  )}
-                  {t.n ? (
-                    <Link className="v2-btn sm" href={t.href}>
-                      {t.cta}
-                    </Link>
-                  ) : t.n === 0 ? (
-                    <v2.Pill tone="ok">All clear</v2.Pill>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          </v2.Card>
           {health}
         </div>
       </v2.Grid>

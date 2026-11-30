@@ -5,6 +5,7 @@ import {
   describeSla,
   disputeNeed,
   helpNeed,
+  lateHeadline,
   needsFilterHref,
   needsSummary,
   parseNeedsFilter,
@@ -172,4 +173,13 @@ test('visibleNeeds hides test rows before counting and filtering', () => {
   assert.deepEqual(pay.rows.map((r) => r.id), ['p1', 'p2']);
   assert.equal(pay.hidden, 0);
   assert.equal(pay.all.length, 4);
+});
+
+test('the dashboard headline counts late items, else says when the next promise is due', () => {
+  assert.deepEqual(lateHeadline([]), { late: 0, line: 'Nothing late. Nothing is waiting.' });
+  // A help request has 24 hours: 21 waited, 3 left. The dispute has more time.
+  assert.deepEqual(lateHeadline(rankNeeds([item('dispute', 1), item('help', 21)], NOW)), { late: 0, line: 'Nothing late. Next promise due in 3 h.' });
+  assert.deepEqual(lateHeadline(rankNeeds([item('help', 30)], NOW)), { late: 1, line: 'item is past the promised time.' });
+  assert.deepEqual(lateHeadline(rankNeeds([item('help', 30), item('payout', 26), item('dispute', 1)], NOW)), { late: 2, line: 'items are past the promised time, 1 more waiting.' });
+  assert.equal(lateHeadline(rankNeeds([item('help', 24)], NOW)).line, 'Nothing late. The next promise is due now.');
 });

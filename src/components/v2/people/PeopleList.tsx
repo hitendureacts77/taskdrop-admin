@@ -5,6 +5,7 @@ import { USER_FILTERS, isTestName } from '@/lib/data';
 import { inr, istDate, timeAgo } from '@/lib/format';
 import { initials } from '@/lib/labels';
 import { isTestUserId } from '@/lib/test-data';
+import { FindByContact } from './FindByContact';
 
 /**
  * Admin v2 People list (/users). Same data and links as today's UsersView; v2 table, tabs and chips.
@@ -119,6 +120,7 @@ export function PeopleList({ d, hideTest, contactsInExport }: { d: UsersData; hi
           </div>
         }
       />
+      <FindByContact />
       <v2.Tabs
         label="Show"
         items={USER_FILTERS.filter((f) => !(d.hideMoney && f.key === 'money')).map((f) => ({ href: href({ filter: f.key, page: 0 }), label: f.label, active: f.key === d.filter, hot: f.key === 'suspended' }))}

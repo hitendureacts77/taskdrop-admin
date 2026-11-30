@@ -2,8 +2,9 @@ import Link from 'next/link';
 import type { AdminAlertV2, AlertsReadV2 } from '@/lib/alerts';
 import { ALERT_KIND, alertJobKey, alertKind, alertLink, groupAlerts, plainAlertBody, singularDigest } from '@/lib/alerts-text';
 import { istDateTime, timeAgo } from '@/lib/format';
-import { markAlertsReadV2 } from '@/lib/v2/safety-actions';
+import { markAlertsReadV2, markAlertsUnreadV2 } from '@/lib/v2/safety-actions';
 import { Icon } from '@/components/Icon';
+import { BulkSelect, BulkTick } from '../BulkSelect';
 import { Confirm } from '../Confirm';
 import * as v2 from '../ui';
 
@@ -32,6 +33,7 @@ export function AlertsV2({ view, read, now: nowIso, canMark, seesMoney }: { view
   const digest = seesMoney ? read.alerts.find((a) => a.kind === 'digest') : undefined;
   const noisy = groups.filter((g) => g.rest.length >= 2);
   const shown = read.alerts.length;
+  const bulk = canMark && read.alerts.some((a) => !a.readAt);
   const title = view === 'unread' ? (read.unread > shown ? `Showing the latest ${shown} of ${read.unread.toLocaleString('en-IN')} unread` : `${shown} unread alert${shown === 1 ? '' : 's'}`) : shown >= CAP ? `Showing the latest ${shown} alerts` : `${shown} alert${shown === 1 ? '' : 's'}`;
   const sub =
     view === 'unread'
@@ -59,6 +61,7 @@ export function AlertsV2({ view, read, now: nowIso, canMark, seesMoney }: { view
               title={`Mark all ${read.unread.toLocaleString('en-IN')} alerts as read?`}
               body={<p>They are marked read for the whole team, not only for you. They stay under “All”. Nothing else changes.</p>}
               confirmLabel="Mark all read"
+              undo={{ action: markAlertsUnreadV2 }}
             />
           ) : null
         }
@@ -76,81 +79,96 @@ export function AlertsV2({ view, read, now: nowIso, canMark, seesMoney }: { view
         <v2.Grid cols="main">
           <div>
             <v2.Card title={title} sub={sub}>
-              {groups.length ? (
-                <ul className="wp5-list">
-                  {groups.map(({ head: a, rest }) => {
-                    const k = alertKind(a.kind);
-                    const link = alertLink(a.kind, a.data, seesMoney);
-                    const key = alertJobKey(a.kind, a.data);
-                    const text = bodyText(a);
-                    const unreadIds = [a, ...rest].filter((x) => !x.readAt).map((x) => x.id);
-                    return (
-                      <li key={a.id} className={`wp5-item${a.readAt ? ' read' : ''}`}>
-                        <span className={`wp5-ic ${k.tone}`} aria-hidden="true">
-                          <Icon name={iconFor(a.kind)} size={16} />
-                        </span>
-                        <div className="wp5-body">
-                          <div className="v2-row wp5-gap">
-                            <v2.Pill tone={k.tone}>{k.label}</v2.Pill>
-                            {rest.length ? <span className="v2-tag-role">{rest.length + 1} ×</span> : null}
-                            {a.readAt ? <v2.Pill tone="mut">Read</v2.Pill> : null}
-                          </div>
-                          <div className="wp5-t">{a.title}</div>
-                          {text ? <div className="wp5-text">{text}</div> : null}
-                          {link ? (
-                            <Link className="wp5-go" href={link.href}>
-                              {link.label} →
-                            </Link>
-                          ) : null}
-                          {rest.length ? (
-                            <details className="wp5-more">
-                              <summary>Show all {rest.length + 1} (same kind, grouped)</summary>
-                              <ul>
-                                {rest.map((r) => {
-                                  const l = alertLink(r.kind, r.data, seesMoney);
-                                  return (
-                                    <li key={r.id}>
-                                      <span title={istDateTime(r.createdAt)}>{timeAgo(r.createdAt, now)}</span>
-                                      {' · '}
-                                      {l ? <Link href={l.href}>{l.label}</Link> : r.title}
-                                      {r.readAt ? ' · read' : ''}
-                                    </li>
-                                  );
-                                })}
-                              </ul>
-                            </details>
-                          ) : null}
-                          <div className="wp5-meta">
-                            <span title={istDateTime(a.createdAt)}>{timeAgo(a.createdAt, now)}</span>
-                            {key ? (
-                              <>
-                                {' · '}
-                                <span className="v2-mono">{key}</span>
-                              </>
+              <BulkSelect
+                enabled={bulk}
+                action={markAlertsReadV2}
+                undo={markAlertsUnreadV2}
+                area="any"
+                label="Mark"
+                suffix=" as read"
+                title="Mark the selected alerts as read?"
+                body={<p>They are marked read for the whole team, not only for you. They stay under “All”.</p>}
+                confirmLabel="Mark read"
+                max={100}
+              >
+                {groups.length ? (
+                  <ul className="wp5-list">
+                    {groups.map(({ head: a, rest }) => {
+                      const k = alertKind(a.kind);
+                      const link = alertLink(a.kind, a.data, seesMoney);
+                      const key = alertJobKey(a.kind, a.data);
+                      const text = bodyText(a);
+                      const unreadIds = [a, ...rest].filter((x) => !x.readAt).map((x) => x.id);
+                      return (
+                        <li key={a.id} className={`wp5-item${a.readAt ? ' read' : ''}`}>
+                          {bulk && unreadIds.length ? <BulkTick value={unreadIds.join(',')} what={a.title} /> : null}
+                          <span className={`wp5-ic ${k.tone}`} aria-hidden="true">
+                            <Icon name={iconFor(a.kind)} size={16} />
+                          </span>
+                          <div className="wp5-body">
+                            <div className="v2-row wp5-gap">
+                              <v2.Pill tone={k.tone}>{k.label}</v2.Pill>
+                              {rest.length ? <span className="v2-tag-role">{rest.length + 1} ×</span> : null}
+                              {a.readAt ? <v2.Pill tone="mut">Read</v2.Pill> : null}
+                            </div>
+                            <div className="wp5-t">{a.title}</div>
+                            {text ? <div className="wp5-text">{text}</div> : null}
+                            {link ? (
+                              <Link className="wp5-go" href={link.href}>
+                                {link.label} →
+                              </Link>
                             ) : null}
+                            {rest.length ? (
+                              <details className="wp5-more">
+                                <summary>Show all {rest.length + 1} (same kind, grouped)</summary>
+                                <ul>
+                                  {rest.map((r) => {
+                                    const l = alertLink(r.kind, r.data, seesMoney);
+                                    return (
+                                      <li key={r.id}>
+                                        <span title={istDateTime(r.createdAt)}>{timeAgo(r.createdAt, now)}</span>
+                                        {' · '}
+                                        {l ? <Link href={l.href}>{l.label}</Link> : r.title}
+                                        {r.readAt ? ' · read' : ''}
+                                      </li>
+                                    );
+                                  })}
+                                </ul>
+                              </details>
+                            ) : null}
+                            <div className="wp5-meta">
+                              <span title={istDateTime(a.createdAt)}>{timeAgo(a.createdAt, now)}</span>
+                              {key ? (
+                                <>
+                                  {' · '}
+                                  <span className="v2-mono">{key}</span>
+                                </>
+                              ) : null}
+                            </div>
                           </div>
-                        </div>
-                        {canMark && unreadIds.length ? (
-                          <div className="wp5-acts">
-                            <Confirm
-                              action={markAlertsReadV2}
-                              hidden={{ ids: unreadIds.join(',') }}
-                              label={unreadIds.length > 1 ? `Mark ${unreadIds.length} read` : 'Mark read'}
-                              tier={1}
-                              area="any"
-                              small
-                            />
-                          </div>
-                        ) : null}
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : (
-                <v2.Empty title={view === 'unread' ? 'All read' : 'No alerts yet'} icon="check">
-                  <p className="v2-muted">New alerts show up here.</p>
-                </v2.Empty>
-              )}
+                          {canMark && unreadIds.length ? (
+                            <div className="wp5-acts">
+                              <Confirm
+                                action={markAlertsReadV2}
+                                hidden={{ ids: unreadIds.join(',') }}
+                                label={unreadIds.length > 1 ? `Mark ${unreadIds.length} read` : 'Mark read'}
+                                tier={1}
+                                area="any"
+                                small
+                                undo={{ action: markAlertsUnreadV2 }}
+                              />
+                            </div>
+                          ) : null}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <v2.Empty title={view === 'unread' ? 'All read' : 'No alerts yet'} icon="check">
+                    <p className="v2-muted">New alerts show up here.</p>
+                  </v2.Empty>
+                )}
+              </BulkSelect>
             </v2.Card>
             {!canMark ? (
               <v2.Note tone="blue" title="View only">

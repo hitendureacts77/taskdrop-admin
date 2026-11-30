@@ -299,6 +299,8 @@ export type Row = {
   test?: boolean;
   /** Red row: past its promise (e.g. a withdrawal older than 7 days). */
   late?: boolean;
+  /** A tick box in a column of its own, before the row link (bulk actions). Only when the table has `selectable`. */
+  select?: ReactNode;
 };
 
 /**
@@ -306,7 +308,7 @@ export type Row = {
  * column label beside each value (data-l), so there is never sideways scroll.
  * Put it inside <Card> with no padding tricks: it bleeds to the card edges.
  */
-export function DataTable({ columns, rows, empty, caption }: { columns: Column[]; rows: Row[]; empty?: ReactNode; caption?: string }) {
+export function DataTable({ columns, rows, empty, caption, selectable }: { columns: Column[]; rows: Row[]; empty?: ReactNode; caption?: string; selectable?: boolean }) {
   if (!rows.length) return <Empty title={empty ?? 'Nothing here'} />;
   return (
     <div className="v2-tblwrap">
@@ -314,6 +316,11 @@ export function DataTable({ columns, rows, empty, caption }: { columns: Column[]
         {caption ? <caption className="sr-only">{caption}</caption> : null}
         <thead>
           <tr>
+            {selectable ? (
+              <th scope="col" className="v2-selcol">
+                <span className="sr-only">Select</span>
+              </th>
+            ) : null}
             {columns.map((c) => (
               <th key={c.label} scope="col" className={c.right ? 'r' : undefined}>
                 {c.label}
@@ -324,6 +331,11 @@ export function DataTable({ columns, rows, empty, caption }: { columns: Column[]
         <tbody>
           {rows.map((r) => (
             <tr key={r.key} className={[r.href ? 'go' : '', r.late ? 'late' : ''].filter(Boolean).join(' ') || undefined}>
+              {selectable ? (
+                <td data-l={r.select ? 'Select' : ''} className="v2-selcol">
+                  {r.select}
+                </td>
+              ) : null}
               {r.cells.map((cell, i) => (
                 <td key={i} data-l={columns[i]?.label ?? ''} className={columns[i]?.right ? 'r' : undefined}>
                   {i === 0 && r.href ? (

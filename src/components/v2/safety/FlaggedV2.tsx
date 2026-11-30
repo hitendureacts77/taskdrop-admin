@@ -5,6 +5,9 @@ import { istDateTime, timeAgo } from '@/lib/format';
 import { isTestRow } from '@/lib/test-data';
 import { resolveReportV2 } from '@/lib/v2/safety-actions';
 import { Icon } from '@/components/Icon';
+import { MAX_BULK } from '@/lib/bulk';
+import { dismissReportsV2, reopenReportsV2 } from '@/lib/v2/bulk-actions';
+import { BulkSelect, BulkTick } from '../BulkSelect';
 import { Confirm } from '../Confirm';
 import * as v2 from '../ui';
 
@@ -39,6 +42,7 @@ function target(r: ReportRow) {
  */
 export function FlaggedV2({ view, reports, now, canAct, openCount }: { view: 'open' | 'done'; reports: Read<ReportRow[]>; now: string; canAct: boolean; openCount: number | null }) {
   const at = new Date(now);
+  const bulk = canAct && view === 'open';
   return (
     <>
       <v2.PageHeader
@@ -69,59 +73,73 @@ export function FlaggedV2({ view, reports, now, canAct, openCount }: { view: 'op
           title={view === 'open' ? `${reports.data.length} open` : 'Handled'}
           sub={view === 'open' ? 'Oldest first. Hiding a message or removing a review can be undone from Handled.' : 'Who handled each one, and their note. Newest first.'}
         >
-          {reports.data.length ? (
-            <ul className="wp5-list">
-              {reports.data.map((r) => {
-                const k = KIND[r.targetType] ?? { label: 'Other', icon: 'flag', tone: 'mut' };
-                return (
-                  <li key={r.id} className="wp5-item">
-                    <span className={`wp5-ic ${k.tone}`} aria-hidden="true">
-                      <Icon name={k.icon} size={16} />
-                    </span>
-                    <div className="wp5-body">
-                      <div className="v2-row wp5-gap">
-                        <v2.Pill tone="mut">{k.label}</v2.Pill>
-                        <span className="wp5-t">{target(r)}</span>
-                        <v2.TestTag show={isTestReport(r)} />
-                        {statusPill(r)}
-                      </div>
-                      <div className="wp5-meta">
-                        Reported by <Link href={`/users/${r.reporterId}`}>{r.reporter}</Link> · <span title={istDateTime(r.createdAt)}>{timeAgo(r.createdAt, at)}</span>
-                      </div>
-                      <p className="wp5-quote">“{r.reason}”</p>
-                      {r.message ? (
-                        <div className="wp5-msg">
-                          {r.message.body}
-                          {r.message.hidden ? <small>Hidden from the chat</small> : null}
+          <BulkSelect
+            enabled={bulk}
+            action={dismissReportsV2}
+            undo={reopenReportsV2}
+            area="people"
+            label="Dismiss"
+            title="Dismiss the selected reports?"
+            body={<p>Nothing changes for anyone, and the people who reported are not told. Undo puts them back in Open.</p>}
+            reason={{ label: 'Why (optional)', optional: true }}
+            confirmLabel="Dismiss"
+            max={MAX_BULK}
+          >
+            {reports.data.length ? (
+              <ul className="wp5-list">
+                {reports.data.map((r) => {
+                  const k = KIND[r.targetType] ?? { label: 'Other', icon: 'flag', tone: 'mut' };
+                  return (
+                    <li key={r.id} className="wp5-item">
+                      {bulk ? <BulkTick value={r.id} what={`the report about ${r.targetLabel}`} /> : null}
+                      <span className={`wp5-ic ${k.tone}`} aria-hidden="true">
+                        <Icon name={k.icon} size={16} />
+                      </span>
+                      <div className="wp5-body">
+                        <div className="v2-row wp5-gap">
+                          <v2.Pill tone="mut">{k.label}</v2.Pill>
+                          <span className="wp5-t">{target(r)}</span>
+                          <v2.TestTag show={isTestReport(r)} />
+                          {statusPill(r)}
                         </div>
-                      ) : null}
-                      {r.review ? (
-                        <div className="wp5-msg review">
-                          <span aria-label={`${r.review.rating} of 5 stars`}>
-                            {'★'.repeat(Math.max(0, Math.min(5, r.review.rating)))}
-                            {'☆'.repeat(5 - Math.max(0, Math.min(5, r.review.rating)))}
-                          </span>{' '}
-                          “{r.review.comment || 'No comment, stars only'}”
-                          {r.review.hidden ? <small>Removed, not counted in their rating</small> : null}
-                        </div>
-                      ) : null}
-                      {r.status !== 'open' ? (
                         <div className="wp5-meta">
-                          Handled by <b>{r.handledBy ?? 'an admin'}</b>
-                          {r.resolution ? <> · “{r.resolution}”</> : null}
+                          Reported by <Link href={`/users/${r.reporterId}`}>{r.reporter}</Link> · <span title={istDateTime(r.createdAt)}>{timeAgo(r.createdAt, at)}</span>
                         </div>
-                      ) : null}
-                    </div>
-                    {canAct ? <div className="wp5-acts">{actions(r)}</div> : null}
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <v2.Empty title={view === 'open' ? 'Nothing is flagged' : 'Nothing handled yet'} icon="check">
-              <p className="v2-muted">When someone reports a job, a message, a review or a person, it shows here.</p>
-            </v2.Empty>
-          )}
+                        <p className="wp5-quote">“{r.reason}”</p>
+                        {r.message ? (
+                          <div className="wp5-msg">
+                            {r.message.body}
+                            {r.message.hidden ? <small>Hidden from the chat</small> : null}
+                          </div>
+                        ) : null}
+                        {r.review ? (
+                          <div className="wp5-msg review">
+                            <span aria-label={`${r.review.rating} of 5 stars`}>
+                              {'★'.repeat(Math.max(0, Math.min(5, r.review.rating)))}
+                              {'☆'.repeat(5 - Math.max(0, Math.min(5, r.review.rating)))}
+                            </span>{' '}
+                            “{r.review.comment || 'No comment, stars only'}”
+                            {r.review.hidden ? <small>Removed, not counted in their rating</small> : null}
+                          </div>
+                        ) : null}
+                        {r.status !== 'open' ? (
+                          <div className="wp5-meta">
+                            Handled by <b>{r.handledBy ?? 'an admin'}</b>
+                            {r.resolution ? <> · “{r.resolution}”</> : null}
+                          </div>
+                        ) : null}
+                      </div>
+                      {canAct ? <div className="wp5-acts">{actions(r)}</div> : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <v2.Empty title={view === 'open' ? 'Nothing is flagged' : 'Nothing handled yet'} icon="check">
+                <p className="v2-muted">When someone reports a job, a message, a review or a person, it shows here.</p>
+              </v2.Empty>
+            )}
+          </BulkSelect>
         </v2.Card>
       ) : null}
     </>
@@ -194,6 +212,23 @@ function actions(r: ReportRow) {
           confirmLabel="Remove review"
         />
       ),
+    );
+  }
+  if (r.status === 'dismissed') {
+    out.push(
+      <Confirm
+        key="reopen"
+        action={reopenReportsV2}
+        hidden={{ ids: r.id }}
+        label="Put back in Open"
+        tier={2}
+        area="people"
+        small
+        tone="plain"
+        title="Put this report back in Open?"
+        body={<p>It shows in Open again, to be looked at. Nothing else changes.</p>}
+        confirmLabel="Put back"
+      />,
     );
   }
   if (r.status === 'open') {

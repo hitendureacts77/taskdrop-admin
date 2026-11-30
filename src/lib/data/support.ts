@@ -1,4 +1,5 @@
 import 'server-only';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { createClient as createSessionClient } from '../supabase/server';
 import { namesFor } from './people';
 import { isUuid } from './tasks';
@@ -42,6 +43,32 @@ export async function countTickets(status: 'waiting' | 'answered' | 'resolved' |
   if (hideTest) q = q.or(notTestIdFilter('user_id')).not('subject', 'ilike', '[e2e]%');
   const { count, error } = await q;
   return error ? null : count;
+}
+
+/** Admin v2 "Next waiting request" (E5): the request that has waited longest, other than the one on screen. */
+export async function nextWaitingTicket(currentId: string, hideTest = false): Promise<{ id: string; subject: string } | null> {
+  if (!isUuid(currentId)) return null;
+  const supabase = await createSessionClient();
+  let q = supabase.from('support_tickets').select('id, subject').eq('status', 'waiting').neq('id', currentId).limit(1);
+  if (hideTest) q = q.or(notTestIdFilter('user_id')).not('subject', 'ilike', '[e2e]%');
+  const { data, error } = await stableOrder(q, 'updated_at', true);
+  // The button is a shortcut: a failed read must not stop the conversation from opening.
+  if (error) return null;
+  return ((data ?? []) as { id: string; subject: string }[])[0] ?? null;
+}
+
+export type SavedReply = { id: string; title: string; body: string };
+
+/** Saved replies (E7, migration 270), by title. `setup` = the table is not in this database yet. */
+export async function getSavedReplies(): Promise<{ rows: SavedReply[]; setup: boolean; error: string | null }> {
+  // Newer than the generated types.
+  const db = (await createSessionClient()) as unknown as SupabaseClient;
+  const { data, error } = await db.from('support_saved_replies').select('id, title, body').order('title', { ascending: true }).order('id', { ascending: true }).limit(30);
+  if (error) {
+    const setup = /does not exist|could not find the table|schema cache|PGRST20[245]|42P01/i.test(`${error.code ?? ''} ${error.message}`);
+    return { rows: [], setup, error: setup ? null : error.message };
+  }
+  return { rows: (data ?? []) as SavedReply[], setup: false, error: null };
 }
 
 export type TicketDetail = TicketRow & { page: string | null; messages: { id: string; body: string; fromStaff: boolean; author: string; createdAt: string }[] };

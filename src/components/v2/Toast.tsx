@@ -10,10 +10,12 @@ export type ToastMsg = { ok: boolean; message: string; onUndo?: () => void };
  * page refreshes and the row or button that held the Confirm is often gone (test report B5).
  */
 export function Toast({ result, onClose }: { result: ToastMsg; onClose: () => void }) {
+  // A message that offers Undo stays longer.
+  const ms = result.ok && result.onUndo ? 12_000 : 6000;
   useEffect(() => {
-    const t = window.setTimeout(onClose, 6000);
+    const t = window.setTimeout(onClose, ms);
     return () => window.clearTimeout(t);
-  }, [onClose]);
+  }, [onClose, ms]);
   return (
     <div className={`v2-toast${result.ok ? '' : ' bad'}`} role="status" aria-live="polite">
       <span>{result.message}</span>

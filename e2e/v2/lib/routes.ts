@@ -66,6 +66,7 @@ export const AREAS: Record<string, () => Promise<Route[]>> = {
     { path: '/settings/controls', name: 'Money & timing', settings: true },
     { path: '/settings/switches', name: 'App switches', settings: true },
     { path: '/settings/team', name: 'Team & access', settings: true },
+    { path: '/settings/replies', name: 'Saved replies', settings: true },
     { path: '/security', name: 'My security' },
   ],
   'rules-audit': async () => [

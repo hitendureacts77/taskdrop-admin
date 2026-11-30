@@ -102,9 +102,19 @@ export function AuditV2({
     const qs = params.toString();
     return `/settings/audit${qs ? `?${qs}` : ''}`;
   };
+  const exportHref = `/api/audit/export${href({ p: 0 }).slice('/settings/audit'.length)}`;
   return (
     <>
-      <SettingsToolsHead active="/settings/audit" role={role} sub="Every change to money, settings and admin access, recorded by the database. Nobody can edit or delete these lines." />
+      <SettingsToolsHead
+        active="/settings/audit"
+        role={role}
+        sub="Every change to money, settings and admin access, recorded by the database. Nobody can edit or delete these lines."
+        right={
+          <a className="v2-btn sm" href={exportHref} download title="The lines matching the filters below, newest first. The download is itself written to the log.">
+            Download spreadsheet
+          </a>
+        }
+      />
       <v2.Chips
         label="Area"
         items={[{ href: href({ t: null }), label: 'Everything', active: !table }, ...Object.entries(V2_AUDIT_AREAS).map(([k, label]) => ({ href: href({ t: k }), label, active: table === k }))]}

@@ -409,10 +409,21 @@ export async function replyTicket(_prev: ActionResult, form: FormData): Promise<
   const supabase = await createClient();
   const { error } = await supabase.rpc('reply_support_ticket', { p_ticket_id: id, p_body: body.slice(0, 4000) });
   if (error) return { ok: false, message: friendly(error.message) };
-  const logged = await auditEvent('support.reply', id, 'Replied to a help request');
+  let logged = await auditEvent('support.reply', id, 'Replied to a help request');
+  // Admin v2 "Send and resolve" (E5): the reply is already sent, so a failure here is reported, never hidden.
+  let resolved = false;
+  let resolveProblem = '';
+  if (form.get('then') === 'resolve') {
+    const { error: resolveError } = await supabase.rpc('resolve_support_ticket', { p_ticket_id: id });
+    if (resolveError) resolveProblem = ` It was not marked resolved: ${friendly(resolveError.message)}`;
+    else {
+      resolved = true;
+      logged = (await auditEvent('support.resolve', id, 'Marked a help request as resolved')) && logged;
+    }
+  }
   revalidatePath(`/support/${id}`);
   revalidatePath('/support');
-  return { ok: true, message: `Reply sent. They get a notification.${logged ? '' : NOT_LOGGED}` };
+  return { ok: true, message: `${resolved ? 'Reply sent and marked as resolved. They get a notification.' : 'Reply sent. They get a notification.'}${resolveProblem}${logged ? '' : NOT_LOGGED}` };
 }
 
 export async function resolveTicket(_prev: ActionResult, form: FormData): Promise<ActionResult> {

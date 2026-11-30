@@ -98,13 +98,30 @@ export function needsSummary(ranked: RankedNeed[]): { total: number; late: numbe
   };
 }
 
+/** "5 h", "40 min", "3 days". */
+function span(abs: number): string {
+  const min = Math.round(abs / 60_000);
+  return min < 60 ? `${min} min` : abs < 48 * HOUR ? `${Math.round(abs / HOUR)} h` : `${Math.round(abs / (24 * HOUR))} days`;
+}
+
 /** "5 h left", "2 h late", "40 min left", "3 days late". */
 export function describeSla(sla: Sla): string {
   const abs = Math.abs(sla.msLeft);
-  const min = Math.round(abs / 60_000);
-  const text = min < 1 ? 'under a minute' : min < 60 ? `${min} min` : abs < 48 * HOUR ? `${Math.round(abs / HOUR)} h` : `${Math.round(abs / (24 * HOUR))} days`;
-  if (min < 1) return sla.msLeft < 0 ? 'just overdue' : 'due now';
-  return `${text} ${sla.msLeft < 0 ? 'late' : 'left'}`;
+  if (Math.round(abs / 60_000) < 1) return sla.msLeft < 0 ? 'just overdue' : 'due now';
+  return `${span(abs)} ${sla.msLeft < 0 ? 'late' : 'left'}`;
+}
+
+/** The headline at the top of the dashboard: how many are past their promise, else when the next one falls due. */
+export function lateHeadline(ranked: RankedNeed[]): { late: number; line: string } {
+  const { late, total } = needsSummary(ranked);
+  if (late) {
+    const rest = total - late;
+    return { late, line: `${late === 1 ? 'item is' : 'items are'} past the promised time${rest ? `, ${rest} more waiting` : ''}.` };
+  }
+  // Ranked most urgent first, so with nothing late the first row is the next promise to fall due.
+  const next = ranked[0];
+  if (!next) return { late: 0, line: 'Nothing late. Nothing is waiting.' };
+  return { late: 0, line: Math.round(next.sla.msLeft / 60_000) < 1 ? 'Nothing late. The next promise is due now.' : `Nothing late. Next promise due in ${span(next.sla.msLeft)}.` };
 }
 
 /** How long it has been waiting: "12 min", "3 h", "2 days". */

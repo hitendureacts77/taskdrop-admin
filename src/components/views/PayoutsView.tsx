@@ -192,9 +192,12 @@ export function PayoutsView({
   setMethod,
   canPay = true,
   confirm: CA = PlainConfirm,
+  exportHref,
 }: {
   /** Admin v2 passes its Confirm box here; with the gate off it is today's ConfirmAction. */
   confirm?: ComponentType<MoneyConfirmProps>;
+  /** Admin v2: where the spreadsheet of withdrawals comes from (E14). */
+  exportHref?: string;
   d: PayoutsData;
   canPay?: boolean;
   mfa: MfaState;
@@ -253,7 +256,16 @@ export function PayoutsView({
         crumbs={[{ label: 'Payouts' }]}
         title="Payouts"
         sub={rxOn ? 'RazorpayX sends withdrawals automatically. Anything that needs you is listed first.' : 'Workers and posters asking for their money. Pay each one from your UPI app or bank, then record it.'}
-        right={<SearchBox action="/payouts" defaultValue={d.q} placeholder="Find a person" hidden={d.days !== 30 ? { days: String(d.days) } : undefined} />}
+        right={
+          <>
+            <SearchBox action="/payouts" defaultValue={d.q} placeholder="Find a person" hidden={d.days !== 30 ? { days: String(d.days) } : undefined} />
+            {exportHref ? (
+              <a className="btn" href={exportHref} download title="Every withdrawal (or every one of the kind picked under Settled), newest first. Each download is written to the audit log.">
+                Download spreadsheet
+              </a>
+            ) : null}
+          </>
+        }
       />
 
       <MoneyLock mfa={mfa} />

@@ -12,6 +12,8 @@ export type ActionLimit = { bucket: string; perMinute: number; perHour?: number 
 export const ACTION_LIMITS = {
   broadcast: { bucket: 'admin-broadcast', perMinute: 3, perHour: 20 },
   warn: { bucket: 'admin-warn', perMinute: 20 },
+  // One hit per bulk box confirmed or undone, whatever it holds (E6).
+  bulk: { bucket: 'admin-bulk', perMinute: 20 },
   suspend: { bucket: 'admin-suspend', perMinute: 10 },
   'delete-account': { bucket: 'admin-delete-account', perMinute: 5 },
 } as const satisfies Record<string, ActionLimit>;

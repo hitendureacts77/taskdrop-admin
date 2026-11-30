@@ -16,6 +16,13 @@ export function RefundsV2({ rows, all, sendRefund }: { rows: RefundOwed[] | null
         title="Refunds"
         sub="Posters’ money from cancelled jobs that still has to go back to them."
         crumbs={[{ label: 'Money', href: '/money' }, { label: 'Refunds' }]}
+        right={
+          rows === null ? null : (
+            <a className="v2-btn sm" href="/api/refunds/export" download title="Every refund owed now. Each download is written to the audit log.">
+              Download spreadsheet
+            </a>
+          )
+        }
       />
       {rows === null ? (
         <v2.SetupNotice what="Refunds owed need the server key" detail="SUPABASE_SERVICE_ROLE_KEY" />

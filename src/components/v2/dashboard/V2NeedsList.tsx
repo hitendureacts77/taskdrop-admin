@@ -6,6 +6,7 @@ import { Icon } from '@/components/Icon';
 import { useLive } from '@/components/LiveProvider';
 import {
   describeSla,
+  lateHeadline,
   NEEDS_DEADLINE_HOURS,
   NEEDS_FILTER_LABEL,
   NEEDS_FILTER_ORDER,
@@ -109,6 +110,31 @@ function SummaryPills({ s }: { s: { total: number; late: number; soon: number } 
       {s.soon ? <v2.Pill tone="bad">{s.soon} due soon</v2.Pill> : null}
       <v2.Pill tone="mut">{s.total} waiting</v2.Pill>
     </span>
+  );
+}
+
+/**
+ * The top of the dashboard: how many waiting items are past their promise, as one big number (red when there are
+ * any), or when the next promise falls due. The counts by kind live in the list below, so they are not repeated here.
+ */
+export function V2LateBanner({ refundsUnknown = false }: { refundsUnknown?: boolean }) {
+  const live = useLive();
+  const { hideTest } = useV2();
+  if (!live?.needs) return null;
+  const head = lateHeadline(visibleNeeds(live.needs, { hideTest, filter: 'all' }).all);
+  return (
+    <div className={`wp4-late${head.late ? ' hot' : ''}`} role="status">
+      {head.late ? <b className="n">{head.late.toLocaleString('en-IN')}</b> : <Icon name="check" size={18} />}
+      <span>
+        {head.line}
+        {refundsUnknown ? ' Refunds owed can’t be counted right now, so they are not included.' : ''}
+      </span>
+      {head.late ? (
+        <Link className="v2-btn sm pri" href="/needs-you">
+          Open Needs you
+        </Link>
+      ) : null}
+    </div>
   );
 }
 
