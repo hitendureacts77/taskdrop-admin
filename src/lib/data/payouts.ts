@@ -5,6 +5,7 @@ import { namesFor } from './people';
 import { isUuid } from './tasks';
 import { paidAt } from '../event-time';
 import { positionProblem } from '../money-calc';
+import type { ExportPayout } from '../money-export';
 
 // ----------------------------------------------------------------- payouts --
 
@@ -313,4 +314,26 @@ export async function getWithdrawalRequestsOn(dayKey: string): Promise<SettledPa
   const rows = (data ?? []) as unknown as (Omit<SettledPayout, 'name'> & { created_at: string })[];
   const names = await namesFor(rows.map((r) => r.user_id));
   return rows.map((r) => ({ ...r, amount_minor: Number(r.amount_minor), name: names.get(r.user_id) ?? 'Someone' }));
+}
+
+/** Every withdrawal (or every one with `status`), newest first, for the spreadsheet (E14): at most `cap` plus one, so the caller can tell it was cut. */
+export async function getPayoutsForExport(status: string | null, cap: number): Promise<ExportPayout[]> {
+  const supabase = await createSessionClient();
+  const out: ExportPayout[] = [];
+  while (out.length <= cap) {
+    let q = supabase
+      .from('payouts')
+      .select('id, user_id, amount_minor, status, destination, reference, failure_note, created_at, updated_at, via, fee_minor, tax_minor')
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .range(out.length, out.length + Math.min(1000, cap + 1 - out.length) - 1);
+    if (status) q = q.eq('status', status as 'paid');
+    const { data, error } = await q;
+    if (error) throw new Error(`Could not read payouts: ${error.message}`);
+    // The column list is newer than the generated types in places.
+    const page = (data ?? []) as unknown as ExportPayout[];
+    out.push(...page);
+    if (page.length < 1000) break;
+  }
+  return out;
 }

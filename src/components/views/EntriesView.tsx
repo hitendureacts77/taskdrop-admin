@@ -23,7 +23,7 @@ export type EntriesData = {
   isFirstPage: boolean;
 };
 
-export function EntriesView({ d }: { d: EntriesData }) {
+export function EntriesView({ d, exportHref }: { d: EntriesData; exportHref?: string }) {
   const qs = (over: Record<string, string | null>) => {
     const p = new URLSearchParams();
     const merged = { when: d.when, kind: d.kind, ...over };
@@ -40,6 +40,13 @@ export function EntriesView({ d }: { d: EntriesData }) {
         crumbs={[{ href: '/money', label: 'Earnings & escrow' }, { label: 'Entries' }]}
         title="Earnings entries"
         sub="Every rupee TaskDrop has earned, one line per earning, with the job it came from."
+        right={
+          exportHref ? (
+            <a className="btn" href={exportHref} download title="Every line for the time and type chosen below. Each download is written to the audit log.">
+              Download spreadsheet
+            </a>
+          ) : undefined
+        }
       />
       <div className="filters">
         <Tabs label="When" items={ENTRY_WHEN.map((w) => ({ href: qs({ when: w.key, before: null }), label: w.label, active: w.key === d.when }))} small />

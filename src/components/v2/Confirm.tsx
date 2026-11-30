@@ -41,7 +41,10 @@ export type ConfirmProps = {
   /** Extra inputs inside the form (selects, amounts). Give them a name. */
   fields?: ReactNode;
   confirmLabel?: string;
-  /** Tier 1: an action that undoes it, offered in the toast. */
+  /**
+   * An action that undoes it, offered in the toast. What it is sent: the result's own `undo` (what a bulk action
+   * really changed), else `hidden`. With neither, no Undo is offered.
+   */
   undo?: { action: FormAction; hidden?: Record<string, string> };
   /** Show the button as an on/off switch in this state. */
   asSwitch?: { on: boolean; red?: boolean };
@@ -79,8 +82,10 @@ export function Confirm(p: ConfirmProps) {
   // remove this Confirm in the same render, and then its effects never run.
   const run: FormAction = async (prev, form) => {
     const r = await p.action(prev, form);
-    if (r?.ok) setToast({ ok: true, message: r.message, onUndo: p.undo ? undoOnce(p.undo, setToast) : undefined });
-    else if (r && p.tier === 1) setToast({ ok: false, message: r.message });
+    if (r?.ok) {
+      const back = r.undo ?? p.undo?.hidden;
+      setToast({ ok: true, message: r.message, onUndo: p.undo && back ? undoOnce({ action: p.undo.action, hidden: back }, setToast) : undefined });
+    } else if (r && p.tier === 1) setToast({ ok: false, message: r.message });
     return r;
   };
   const [state, formAction, pending] = useActionState<ActionResult, FormData>(run, null);

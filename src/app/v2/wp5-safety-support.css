@@ -50,6 +50,11 @@
 [data-v2] .wp5-form input, [data-v2] .wp5-form textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--line2); border-radius: var(--rc); font-family: inherit; font-size: 14px; }
 [data-v2] .wp5-form .v2-btn { align-self: flex-start; margin-top: 6px; }
 [data-v2] .wp5-hint { font-size: 12px; color: var(--muted); }
+/* E5, E7: saved replies above the box, the two send buttons and "next" below it. */
+[data-v2] .wp5-saved { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+[data-v2] .wp5-saved select { flex: 1 1 220px; max-width: 100%; padding: 8px 10px; border: 1px solid var(--line2); border-radius: var(--rc); background: var(--surface); color: var(--ink); font-family: inherit; font-size: 13px; }
+[data-v2] .wp5-sendrow { flex-wrap: wrap; }
+[data-v2] .wp5-form .wp5-nextbtn { margin-left: auto; }
 [data-v2] .wp5-ok { color: var(--jade-t); font-size: 13px; margin: 4px 0; }
 [data-v2] .wp5-err { color: var(--red-t); font-size: 13px; margin: 4px 0; }
 

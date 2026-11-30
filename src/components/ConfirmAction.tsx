@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useActionState, useEffect, useState, type ChangeEvent, type ReactNode } from 'react';
 
-export type ActionResult = { ok: boolean; message: string } | null;
+/** `undo`: what a bulk action changed, handed back to its undo action (admin v2). */
+export type ActionResult = { ok: boolean; message: string; undo?: Record<string, string> } | null;
 export type FormAction = (prev: ActionResult, form: FormData) => Promise<ActionResult>;
 
 /**

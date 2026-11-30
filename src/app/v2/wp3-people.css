@@ -72,3 +72,8 @@
 @media (max-width: 760px) {
   [data-v2] .v2-grid.wp3-keep2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* E1: find a person by phone or email. */
+[data-v2] .wp3-find { margin-bottom: 14px; }
+[data-v2] .wp3-find .v2-filters { margin: 0; }
+[data-v2] .wp3-find input { flex: 1 1 220px; max-width: 340px; padding: 8px 12px; border: 1px solid var(--line2); border-radius: 999px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 14px; }
+[data-v2] .wp3-found { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 0; }

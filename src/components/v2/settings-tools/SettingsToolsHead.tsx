@@ -9,6 +9,7 @@ const TABS = [
   { href: '/settings/switches', label: 'App switches' },
   { href: '/settings/rules', label: 'Rules' },
   { href: '/settings/controls', label: 'Web, Android & iOS' },
+  { href: '/settings/replies', label: 'Saved replies' },
   { href: '/settings/integrations', label: 'Integrations' },
   { href: '/settings/health', label: 'System health' },
   { href: '/settings/audit', label: 'Audit log' },

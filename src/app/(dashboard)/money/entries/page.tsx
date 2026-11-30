@@ -1,9 +1,9 @@
 import { EntriesView, ENTRY_WHEN, type EntryWhen } from '@/components/views/EntriesView';
 import { getLedger, isTimestamp, isUuid, requireSeeing } from '@/lib/data';
-import { addIstDays, istMidnight, istParts, startOfIstDay } from '@/lib/days';
+import { entryRange } from '@/lib/entry-range';
 import { LEDGER_KIND } from '@/lib/labels';
 import { isTestRow } from '@/lib/test-data';
-import { getHideTestData } from '@/lib/v2-gate-server';
+import { getHideTestData, getV2 } from '@/lib/v2-gate-server';
 
 export const metadata = { title: 'Earnings entries' };
 
@@ -18,28 +18,20 @@ export default async function EntriesPage({ searchParams }: { searchParams: SP }
   const kindRaw = first(sp.kind);
   const kind = kindRaw && LEDGER_KIND[kindRaw] ? kindRaw : null;
 
-  const now = new Date();
-  const { y, m } = istParts(now);
-  let since: Date | undefined;
-  let until: Date | undefined;
-  if (when === 'today') since = startOfIstDay(now);
-  else if (when === '7d') since = addIstDays(startOfIstDay(now), -6);
-  else if (when === 'month') since = istMidnight(y, m, 1);
-  else if (when === 'lastmonth') {
-    since = istMidnight(y, m - 1, 1);
-    until = istMidnight(y, m, 1);
-  }
+  const { since, until } = entryRange(when);
 
   // ?before=<created_at>|<id>: keyset paging, so lines sharing a timestamp are never skipped.
   const [cursorAt, cursorId] = (first(sp.before) ?? '').split('|');
   const cursor = cursorAt && cursorId && isTimestamp(cursorAt) && isUuid(cursorId) ? { at: cursorAt, id: cursorId } : null;
 
   const PAGE = 50;
-  const [rows, hide] = await Promise.all([getLedger({ kind: kind ?? undefined, since, before: until?.toISOString(), after: cursor ?? undefined, limit: PAGE + 1 }), getHideTestData()]);
+  const [rows, hide, v2] = await Promise.all([getLedger({ kind: kind ?? undefined, since, before: until?.toISOString(), after: cursor ?? undefined, limit: PAGE + 1 }), getHideTestData(), getV2()]);
   const entries = rows.slice(0, PAGE);
   const last = entries[entries.length - 1];
   return (
     <EntriesView
+      // Admin v2: the same filters as a spreadsheet (E14).
+      exportHref={v2 ? `/api/money/entries/export?${new URLSearchParams({ when, ...(kind ? { kind } : {}) }).toString()}` : undefined}
       d={{
         when,
         kind,

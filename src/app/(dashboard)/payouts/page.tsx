@@ -72,6 +72,7 @@ export default async function PayoutsPage({ searchParams }: { searchParams: SP }
       mfa={mfa}
       canPay={canPay}
       confirm={v2 ? MoneyConfirm : undefined}
+      exportHref={v2 ? `/api/payouts/export${hist === 'all' ? '' : `?status=${hist}`}` : undefined}
       checkAll={checkWithRazorpayX}
       setMethod={setPayoutMethod}
     />

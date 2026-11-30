@@ -105,6 +105,7 @@ const EXTRA_LABELS: Record<string, string> = {
   '/settings': 'Money & timing',
   '/settings/switches': 'App switches',
   '/settings/controls': 'Web, Android & iOS',
+  '/settings/replies': 'Saved replies',
   '/settings/rules': 'Rules',
   '/settings/integrations': 'Integrations',
   '/settings/health': 'System health',

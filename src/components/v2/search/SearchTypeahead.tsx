@@ -3,6 +3,10 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import { Icon } from '@/components/Icon';
+import { staffSeesContacts } from '@/lib/contact-mask';
+import { contactQuery, isPrivateQuery } from '@/lib/contact-query';
+import { findByContact } from '@/lib/v2/find-contact-actions';
+import { useV2 } from '../V2Frame';
 import type { TypeaheadGroup, TypeaheadResponse } from './typeahead-types';
 
 const MIN = 2;
@@ -13,6 +17,10 @@ const WAIT_MS = 200;
  * requests) from /api/search. Still a plain GET form to /search, so Enter (and
  * a browser without scripts) opens the full search page. Arrow keys move
  * through the results, Enter opens the highlighted one, Escape closes the list.
+ *
+ * A phone number or email address (E1) is never sent as a search or put in an
+ * address: Enter hands a whole one to the audited server action, which opens
+ * the person. Only Admin and Support may do that.
  */
 export function SearchTypeahead({ inputRef }: { inputRef: RefObject<HTMLInputElement | null> }) {
   const router = useRouter();
@@ -24,12 +32,21 @@ export function SearchTypeahead({ inputRef }: { inputRef: RefObject<HTMLInputEle
   const [note, setNote] = useState<string | null>(null);
   const [hl, setHl] = useState(-1);
   const boxRef = useRef<HTMLFormElement>(null);
+  const { role } = useV2();
 
   const term = q.trim();
+  const secret = isPrivateQuery(term);
   const allHref = `/search?q=${encodeURIComponent(term)}`;
-  const items = [...groups.flatMap((g) => g.items.map((i) => i.href)), allHref];
+  const items = secret ? [] : [...groups.flatMap((g) => g.items.map((i) => i.href)), allHref];
 
   useEffect(() => {
+    if (secret) {
+      setGroups([]);
+      setNote(null);
+      setBusy(false);
+      setHl(-1);
+      return;
+    }
     if (term.length < MIN) {
       setGroups([]);
       setNote(null);
@@ -64,7 +81,7 @@ export function SearchTypeahead({ inputRef }: { inputRef: RefObject<HTMLInputEle
       ctrl.abort();
       window.clearTimeout(t);
     };
-  }, [term]);
+  }, [term, secret]);
 
   useEffect(() => {
     if (!open) return;
@@ -82,6 +99,28 @@ export function SearchTypeahead({ inputRef }: { inputRef: RefObject<HTMLInputEle
     router.push(href);
   };
 
+  const byContact = async () => {
+    if (busy) return;
+    if (!staffSeesContacts(role)) return setNote('Only Admin and Support can find a person by phone or email.');
+    if (!contactQuery(term)) return setNote('Type the whole phone number or email address, then press Enter.');
+    setBusy(true);
+    const fd = new FormData();
+    fd.set('contact', term);
+    try {
+      const out = await findByContact(null, fd);
+      const only = out?.people.length === 1 ? out.people[0] : null;
+      if (only) go(`/users/${only.id}`);
+      else if (out?.people.length) {
+        setGroups([{ title: 'People', items: out.people.map((p) => ({ href: `/users/${p.id}`, label: p.name, note: p.username ? `@${p.username}` : '', test: false })) }]);
+        setNote(out.message);
+      } else setNote(out?.message ?? 'Could not look them up. Try again.');
+    } catch {
+      setNote('Could not reach the server. Try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const showList = open && term.length >= MIN;
   const starts = groups.map((_, gi) => groups.slice(0, gi).reduce((sum, g) => sum + g.items.length, 0));
   const optId = (i: number) => `${listId}-o${i}`;
@@ -96,6 +135,11 @@ export function SearchTypeahead({ inputRef }: { inputRef: RefObject<HTMLInputEle
       onSubmit={(e) => {
         e.preventDefault();
         if (!term) return;
+        if (secret) {
+          setOpen(true);
+          void byContact();
+          return;
+        }
         go(hl >= 0 && hl < items.length ? items[hl]! : allHref);
       }}
     >
@@ -114,6 +158,10 @@ export function SearchTypeahead({ inputRef }: { inputRef: RefObject<HTMLInputEle
         aria-controls={listId}
         aria-activedescendant={showList && hl >= 0 ? optId(hl) : undefined}
         onChange={(e) => {
+          if (isPrivateQuery(e.target.value) || secret) {
+            setGroups([]);
+            setNote(null);
+          }
           setQ(e.target.value);
           setOpen(true);
         }}
@@ -127,6 +175,7 @@ export function SearchTypeahead({ inputRef }: { inputRef: RefObject<HTMLInputEle
           e.preventDefault();
           setOpen(true);
           const len = items.length;
+          if (!len) return;
           setHl((h) => (e.key === 'ArrowDown' ? (h + 1) % len : h <= 0 ? len - 1 : h - 1));
         }}
       />
@@ -163,7 +212,12 @@ export function SearchTypeahead({ inputRef }: { inputRef: RefObject<HTMLInputEle
               </div>
             ))
           : null}
-        {showList ? (
+        {showList && secret ? (
+          <>
+            <p className="v2-sres-note">{busy ? 'Looking…' : (note ?? (staffSeesContacts(role) ? 'Press Enter to find the person with this phone number or email. The search is written to the audit log.' : 'Only Admin and Support can find a person by phone or email.'))}</p>
+          </>
+        ) : null}
+        {showList && !secret ? (
           <>
             {busy && !groups.length ? <p className="v2-sres-note">Searching…</p> : null}
             {note ? <p className="v2-sres-note">{note}</p> : null}

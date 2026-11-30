@@ -53,6 +53,17 @@ export const EXTRA_EVENT_WORDS: Record<string, string> = {
   app_control_changed: 'Changed app switches',
   'crm.export': 'Exported a customer list',
   'reports.export': 'Exported a business report',
+  'payouts.export': 'Exported the withdrawals',
+  'refunds.export': 'Exported the refunds owed',
+  'ledger.export': 'Exported the earnings entries',
+  'audit.export': 'Exported the audit log',
+  'people.find_by_contact': 'Looked up a person by phone or email',
+  'support.reply': 'Replied to a help request',
+  'support.resolve': 'Resolved a help request',
+  'support.reopen': 'Put a resolved help request back',
+  'support.reply_saved': 'Saved a reply for support',
+  'support.reply_deleted': 'Removed a saved reply',
+  'report.reopened': 'Reopened a dismissed report',
   crm_lead_added: 'Added a lead',
 };
 

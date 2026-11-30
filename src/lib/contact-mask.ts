@@ -83,3 +83,22 @@ export function contactTextFor(role: StaffRole, raw: string | null | undefined):
 export function exportContactCells(role: StaffRole, email: string | null | undefined, phone: string | null | undefined): [string, string] {
   return [emailFor(role, email) ?? '', phoneFor(role, phone) ?? ''];
 }
+
+/**
+ * Free text on its way into a spreadsheet (audit log lines, a withdrawal's failure note): contacts written inside it
+ * are masked for a role that may not see them, and payment accounts for a role that may not pay (E14, H33, S7-16).
+ * `name@domain.tld` is an email and a mobile number is a phone (contacts); `name@bank` is a UPI id and any other long
+ * number is taken for a bank account or reference (pay). Digits inside an id or a word are left alone.
+ */
+export function scrubText(text: string, may: { contacts: boolean; pay: boolean }): string {
+  return text
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*/g, (m) => {
+      const email = m.slice(m.lastIndexOf('@')).includes('.');
+      return (email ? may.contacts : may.pay) ? m : (maskEmail(m) as string);
+    })
+    .replace(/(?<![\w-])(?:(?:\+?91[ -]?|0)?[6-9]\d{4}[ -]?\d{5}|\d{9,18})(?![\w-])/g, (m) => {
+      const digits = m.replace(/\D/g, '');
+      const phone = /^(?:91|0)?[6-9]\d{9}$/.test(digits);
+      return (phone ? may.contacts : may.pay) ? m : `${DOT.repeat(5)}${digits.slice(-4)}`;
+    });
+}
