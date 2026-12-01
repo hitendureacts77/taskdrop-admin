@@ -2,6 +2,7 @@ import 'server-only';
 import { createClient as createSessionClient } from '../supabase/server';
 import { startOfIstDay } from '../days';
 import { one } from './shared';
+import { isMissingFunction } from './db-totals';
 
 // ------------------------------------------------------------------ totals --
 
@@ -72,6 +73,18 @@ export async function getPlatformStats(days = 30): Promise<PlatformStats> {
 
 /** What TaskDrop booked since a moment, from the company ledger (platform_stats' revenue figure uses a fixed old rate). */
 export async function getEarnedSince(since: Date): Promise<number> {
+  const supabase = await createSessionClient();
+  // Added up by the database (migration 276), which is newer than the generated types.
+  const { data, error } = await supabase.rpc('admin_earned_since' as never, { p_since: since.toISOString() } as never);
+  if (isMissingFunction(error)) return addUpEarned(since);
+  if (error) throw new Error(`Could not read the company ledger: ${error.message}`);
+  const sum = Number(data as unknown);
+  if (data === null || !Number.isFinite(sum)) throw new Error('Could not read the company ledger: no total came back');
+  return sum;
+}
+
+/** Before migration 276 is in the database: the ledger rows a thousand at a time, added up here. */
+async function addUpEarned(since: Date): Promise<number> {
   const supabase = await createSessionClient();
   let total = 0;
   for (let from = 0; ; from += 1000) {

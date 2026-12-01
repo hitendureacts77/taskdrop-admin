@@ -9,7 +9,7 @@ import { V2SalesDashboard } from '@/components/v2/dashboard/V2SalesDashboard';
 import * as v2ui from '@/components/v2/ui';
 import {
   getAllTimeEarnings,
-  getEscrowJobs,
+  getEscrowTotals,
   getLatestMovements,
   getMoneyHeld,
   getMoneySettings,
@@ -38,11 +38,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
   }
   const sp = await searchParams;
   const range = parseRange(sp.range, 'month');
+  // Admin v2 Hide test data (always false with the gate off): the held-money figures are added up with it.
+  const hideTest = v2 ? await getHideTestData() : false;
   const [earnings, allTime, settings, escrow, queue, payoutTotals, held, today, movements, nav] = await Promise.all([
     getEarningsSeries(range),
     getAllTimeEarnings(),
     getMoneySettings(),
-    getEscrowJobs(),
+    getEscrowTotals(hideTest),
     getPayoutQueue(),
     getPayoutTotals(),
     getMoneyHeld(),
@@ -76,7 +78,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
   );
 
   if (v2) {
-    const [devSignIn, hideTest] = await Promise.all([getDevSignInOn(), getHideTestData()]);
+    const devSignIn = await getDevSignInOn();
     return <V2Dashboard d={d} health={health} devices={devices} devSignIn={devSignIn} hideTest={hideTest} />;
   }
   return <DashboardView d={d} health={health} devices={devices} />;

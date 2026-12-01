@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import type { AllTime, EscrowJob, MoneyHeld, MoneySettings, Movement, PayoutTotals, QueuedPayout, TodayCounts } from '@/lib/data';
+import type { AllTime, EscrowTotals, MoneyHeld, MoneySettings, Movement, PayoutTotals, QueuedPayout, TodayCounts } from '@/lib/data';
 import type { EarningsSeries } from '@/lib/earnings';
 import { istTime, pct, prettyDayKey, timeAgo } from '@/lib/format';
 import { CHART_COLORS, payoutStage, PAYOUT_STAGE } from '@/lib/labels';
@@ -19,7 +19,7 @@ export type DashboardData = {
   earnings: EarningsSeries;
   allTime: AllTime;
   settings: MoneySettings;
-  escrow: EscrowJob[];
+  escrow: EscrowTotals;
   queue: QueuedPayout[];
   payoutTotals: PayoutTotals;
   held: MoneyHeld;
@@ -38,10 +38,7 @@ export function DashboardView({ d, health, devices }: { d: DashboardData; health
   const now = new Date(d.now);
   const e = d.earnings;
   const chart = earningsChart(e, 'total');
-  const funded = d.escrow.filter((j) => j.funded);
-  const unfunded = d.escrow.filter((j) => !j.funded);
-  const escrowMinor = funded.reduce((a, j) => a + j.escrowMinor, 0);
-  const unfundedMinor = unfunded.reduce((a, j) => a + j.escrowMinor, 0);
+  const { fundedCount, fundedMinor: escrowMinor, unfundedCount, unfundedMinor } = d.escrow;
   const queueMinor = d.queue.reduce((a, p) => a + p.amount_minor, 0);
   const nowMs = Date.parse(d.now);
   const needsYou = d.queue.filter((p) => PAYOUT_STAGE[payoutStage(p, nowMs)].needsYou);
@@ -150,18 +147,18 @@ export function DashboardView({ d, health, devices }: { d: DashboardData; health
             </div>
             <Money minor={escrowMinor} className="tile-num" />
             <p className="tile-text">
-              Posters’ money for <strong>{funded.length} job{funded.length === 1 ? '' : 's'}</strong>. It sits in TaskDrop’s account but is not TaskDrop’s:
+              Posters’ money for <strong>{fundedCount} job{fundedCount === 1 ? '' : 's'}</strong>. It sits in TaskDrop’s account but is not TaskDrop’s:
               when the poster approves, the worker gets {workerPct} and TaskDrop keeps {commissionPct} plus the service fee.
             </p>
-            {unfunded.length ? (
+            {unfundedCount ? (
               <p className="tile-note">
-                + {unfunded.length} hired job{unfunded.length === 1 ? '' : 's'} not paid for yet (<Money minor={unfundedMinor} />)
+                + {unfundedCount} hired job{unfundedCount === 1 ? '' : 's'} not paid for yet (<Money minor={unfundedMinor} />)
               </p>
             ) : null}
           </div>
           <div className="tile-foot">
             <Link href="/tasks?filter=escrow">
-              See the {funded.length} job{funded.length === 1 ? '' : 's'} <Icon name="arrow" size={14} />
+              See the {fundedCount} job{fundedCount === 1 ? '' : 's'} <Icon name="arrow" size={14} />
             </Link>
           </div>
         </ClickCard>

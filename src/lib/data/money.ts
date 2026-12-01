@@ -3,6 +3,7 @@ import { cache } from 'react';
 import { createClient as createSessionClient } from '../supabase/server';
 import { serviceOrNull, one } from './shared';
 import { namesFor } from './people';
+import { ESCROW_KEYS, type EscrowTotals, escrowTotalsOf, figures, isMissingFunction } from './db-totals';
 
 // ------------------------------------------------------------------ escrow --
 
@@ -66,6 +67,21 @@ export async function getEscrowJobs(): Promise<EscrowJob[]> {
   });
 }
 
+export type { EscrowTotals };
+
+/**
+ * The held-money figures of the dashboard, added up by the database (migration 276), so no job list is read for them.
+ * `hideTest` leaves out the staging test data.
+ */
+export async function getEscrowTotals(hideTest: boolean): Promise<EscrowTotals> {
+  const supabase = await createSessionClient();
+  // Newer than the generated types (migration 276).
+  const { data, error } = await supabase.rpc('admin_escrow_totals' as never, { p_hide_test: hideTest } as never);
+  if (isMissingFunction(error)) return escrowTotalsOf(await getEscrowJobs(), hideTest);
+  if (error) throw new Error(`Could not read escrow: ${error.message}`);
+  return figures(data, ESCROW_KEYS);
+}
+
 // -------------------------------------------------------- money held for users --
 
 export type MoneyHeld = {
@@ -81,11 +97,33 @@ export type MoneyHeld = {
 
 /** Users' money sitting in TaskDrop's account. */
 export async function getMoneyHeld(): Promise<MoneyHeld> {
-  const supabase = await createSessionClient();
-  // Started now so it runs while the wallets are paged through below. A refund
-  // list that fails still fails the card, as before: it is awaited after the loop.
+  // Started now so it runs beside the wallet totals. A refund list that fails
+  // still fails the card, as before: it is awaited after them.
   const refundsRead = getRefundsOwed();
   refundsRead.catch(() => undefined);
+  const wallets = await getWalletTotals();
+  const refunds = await refundsRead;
+  return {
+    ...wallets,
+    refundsOwed: refunds ? refunds.reduce((a, r) => a + r.dueMinor, 0) : null,
+    refundsCount: refunds ? refunds.length : null,
+  };
+}
+
+const WALLET_KEYS = ['walletBalances', 'credits', 'clearing', 'walletsWithMoney'] as const;
+
+/** Every wallet added up by the database (migration 276). */
+async function getWalletTotals(): Promise<Pick<MoneyHeld, (typeof WALLET_KEYS)[number]>> {
+  const supabase = await createSessionClient();
+  const { data, error } = await supabase.rpc('admin_wallet_totals' as never);
+  if (isMissingFunction(error)) return addUpWallets();
+  if (error) throw new Error(`Could not read wallets: ${error.message}`);
+  return figures(data, WALLET_KEYS);
+}
+
+/** Before migration 276 is in the database: the wallets a thousand at a time, added up here. */
+async function addUpWallets(): Promise<Pick<MoneyHeld, (typeof WALLET_KEYS)[number]>> {
+  const supabase = await createSessionClient();
   let walletBalances = 0;
   let clearing = 0;
   let credits = 0;
@@ -106,15 +144,7 @@ export async function getMoneyHeld(): Promise<MoneyHeld> {
     }
     if (page.length < 1000) break;
   }
-  const refunds = await refundsRead;
-  return {
-    walletBalances,
-    credits,
-    clearing,
-    walletsWithMoney,
-    refundsOwed: refunds ? refunds.reduce((a, r) => a + r.dueMinor, 0) : null,
-    refundsCount: refunds ? refunds.length : null,
-  };
+  return { walletBalances, credits, clearing, walletsWithMoney };
 }
 
 export type RefundOwed = {

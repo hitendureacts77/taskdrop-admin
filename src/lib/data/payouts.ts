@@ -2,6 +2,7 @@ import 'server-only';
 import { createClient as createSessionClient } from '../supabase/server';
 import { addIstDays, istDayKey, istFormat, startOfIstDay } from '../days';
 import { namesFor } from './people';
+import { figures, isMissingFunction } from './db-totals';
 import { isUuid } from './tasks';
 import { paidAt } from '../event-time';
 import { positionProblem } from '../money-calc';
@@ -44,10 +45,20 @@ export async function getPayoutQueue(): Promise<QueuedPayout[]> {
 
 export type PayoutTotals = { todayMinor: number; todayCount: number; totalMinor: number; totalCount: number };
 
-/** What has actually reached workers: payouts marked paid, today and ever. */
+/** What has actually reached workers: payouts marked paid, today and ever, added up by the database (migration 276). */
 export async function getPayoutTotals(): Promise<PayoutTotals> {
   const supabase = await createSessionClient();
-  const since = startOfIstDay().getTime();
+  const today = startOfIstDay();
+  // Newer than the generated types (migration 276).
+  const { data, error } = await supabase.rpc('admin_payout_totals' as never, { p_today: today.toISOString() } as never);
+  if (isMissingFunction(error)) return addUpPayouts(today.getTime());
+  if (error) throw new Error(`Could not read payouts: ${error.message}`);
+  return figures(data, ['todayMinor', 'todayCount', 'totalMinor', 'totalCount'] as const);
+}
+
+/** Before migration 276 is in the database: every paid payout a thousand at a time, added up here. */
+async function addUpPayouts(since: number): Promise<PayoutTotals> {
+  const supabase = await createSessionClient();
   const out: PayoutTotals = { todayMinor: 0, todayCount: 0, totalMinor: 0, totalCount: 0 };
   for (let from = 0; ; from += 1000) {
     const { data, error } = await supabase

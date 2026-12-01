@@ -50,15 +50,12 @@ export function V2Dashboard({
   const e = d.earnings;
   const chart = earningsChart(e, 'total');
 
-  // Lists respect "Hide test data"; the tiles built from them use the same filtered lists.
-  const escrow = hideTest ? d.escrow.filter((j) => !isTestRow({ posterId: j.posterId, userId: j.workerId, title: j.title })) : d.escrow;
+  // Lists respect "Hide test data"; the tiles built from them use the same filtered lists. The held-money figures
+  // arrive already added up with the same choice.
   const queue = hideTest ? d.queue.filter((p) => !isTestRow({ userId: p.user_id })) : d.queue;
   const movements = d.movements.map((m) => ({ m, test: isTestMovement(m) })).filter((x) => !hideTest || !x.test);
 
-  const funded = escrow.filter((j) => j.funded);
-  const unfunded = escrow.filter((j) => !j.funded);
-  const escrowMinor = funded.reduce((a, j) => a + j.escrowMinor, 0);
-  const unfundedMinor = unfunded.reduce((a, j) => a + j.escrowMinor, 0);
+  const { fundedCount, fundedMinor: escrowMinor, unfundedCount, unfundedMinor } = d.escrow;
   const queueMinor = queue.reduce((a, p) => a + p.amount_minor, 0);
   const needsYou = queue.filter((p) => PAYOUT_STAGE[payoutStage(p, nowMs)].needsYou);
   const commissionPct = pct(d.settings.commissionPct);
@@ -126,14 +123,14 @@ export function V2Dashboard({
           value={inr(escrowMinor)}
           foot={
             <>
-              {plural(funded.length, 'job')}. Worker gets {workerPct}, TaskDrop keeps {commissionPct} + the {feePct} service fee.
-              {unfunded.length ? (
+              {plural(fundedCount, 'job')}. Worker gets {workerPct}, TaskDrop keeps {commissionPct} + the {feePct} service fee.
+              {unfundedCount ? (
                 <>
-                  <br />+ {plural(unfunded.length, 'hired job')} not paid for yet ({inr(unfundedMinor)})
+                  <br />+ {plural(unfundedCount, 'hired job')} not paid for yet ({inr(unfundedMinor)})
                 </>
               ) : null}
               <br />
-              <Link href="/tasks?filter=escrow">See the {plural(funded.length, 'job')}</Link>
+              <Link href="/tasks?filter=escrow">See the {plural(fundedCount, 'job')}</Link>
             </>
           }
         />
