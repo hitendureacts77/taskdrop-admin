@@ -10,6 +10,7 @@ import { type SettledPayout, getSettledPayouts } from './payouts';
 import { namesFor } from './people';
 import { isUuid } from './tasks';
 import { notTestIdFilter } from '../test-data';
+import { figure, isMissingFunction } from './db-totals';
 
 /** Admin v2 Hide test data: end-to-end test accounts are named "E2E …" (73 on staging); fake seed people have fa4e0001- ids. */
 export function isTestName(name: string | null | undefined): boolean {
@@ -118,10 +119,29 @@ export async function getUsers(
     restrictTo = ((data ?? []) as { user_id: string }[]).map((r) => r.user_id);
   } else if (filter === 'money') {
     // Everyone whose wallet holds or is clearing money, narrowed by the search and without deleted accounts (S7-4),
-    // largest balance first. Wallets are read a thousand at a time, then the people are matched in pieces and paged here.
+    // largest balance first. The database matches, sorts and cuts the page (migration 277).
     const from = page * pageSize;
     if (restrict && !restrict.length) return { rows: [], total: 0 };
     const s = likeTerm(search);
+    // Newer than the generated types (migration 277).
+    const listed = await supabase.rpc('admin_people_with_money' as never, {
+      p_search: s,
+      p_restrict: restrict ?? null,
+      p_hide_test: hideTest,
+      p_limit: pageSize,
+      // A typed page number can be a fraction; the database takes whole rows.
+      p_offset: Math.trunc(from),
+    } as never);
+    if (!isMissingFunction(listed.error)) {
+      if (listed.error) throw new Error(`Could not read wallets: ${listed.error.message}`);
+      const answer = listed.data as unknown as { total: number; rows: (ProfileRow & Omit<WalletRow, 'user_id'>)[] };
+      const now = Date.now();
+      return {
+        total: figure(answer, 'total'),
+        rows: answer.rows.map((p) => toUserRow(p, { b: Number(p.balance_minor), c: Number(p.clearing_minor) }, now)),
+      };
+    }
+    // Before migration 277 is in the database: wallets a thousand at a time, then the people matched in pieces and paged here.
     const wallets: WalletRow[] = [];
     if (restrict) {
       const parts = await mapLimit(chunk(restrict, IN_CHUNK), 6, async (ids) => {
