@@ -8,6 +8,7 @@ import { parseLiveToken, tokenIsFresh, type LiveToken } from '@/lib/live-token';
 import type { LiveCounters, LiveEvent, LiveNav, LiveSnapshot } from '@/lib/live-types';
 import { needsSummary, rankNeeds, type NeedsItem, type RankedNeed } from '@/lib/needs-you';
 import { liveEventIsMoney, staffCanSee, type StaffRole } from '@/lib/staff-roles';
+import { useVisibleInterval } from '@/lib/use-visible-interval';
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '';
@@ -184,6 +185,8 @@ export function LiveProvider({
   const pausedRef = useRef(false);
   const lastInput = useRef(Date.now());
   const lastRefresh = useRef(0);
+  /** An event arrived while the tab was hidden: refresh the page once it is back in front. */
+  const refreshOnReturn = useRef(false);
   const settleTimer = useRef<number | null>(null);
   const inFlight = useRef(false);
   const again = useRef(false);
@@ -237,7 +240,10 @@ export function LiveProvider({
 
   const maybeRefreshPage = useCallback(() => {
     const now = Date.now();
-    if (document.visibilityState !== 'visible') return;
+    if (document.visibilityState !== 'visible') {
+      refreshOnReturn.current = true;
+      return;
+    }
     if (now - lastInput.current > ACTIVE_MS) return;
     if (now - lastRefresh.current < REFRESH_MS) return;
     lastRefresh.current = now;
@@ -377,12 +383,21 @@ export function LiveProvider({
     };
   }, [supabase, onEvent, resync]);
 
-  // First read, the minute tick, and coming back to the tab.
+  // First read, the minute tick, and one read on coming back to the tab. The tick pauses while the tab is hidden (G2).
+  useVisibleInterval(() => void resync(), RESYNC_MS);
+
   useEffect(() => {
-    void resync();
-    const tick = window.setInterval(() => void resync(), RESYNC_MS);
-    const onVisible = () => {
+    // Window focus while the tab is already visible (another window was in front): read once.
+    const onFocus = () => {
       if (document.visibilityState === 'visible') void resync();
+    };
+    // Server-rendered pages (the money check) skipped their refresh while hidden: do it once now.
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible' || !refreshOnReturn.current) return;
+      refreshOnReturn.current = false;
+      if (Date.now() - lastRefresh.current < REFRESH_MS) return;
+      lastRefresh.current = Date.now();
+      router.refresh();
     };
     const onInput = () => {
       lastInput.current = Date.now();
@@ -390,16 +405,15 @@ export function LiveProvider({
       if (live.current.alertsOn && live.current.allowed) ensureAudio();
     };
     document.addEventListener('visibilitychange', onVisible);
-    window.addEventListener('focus', onVisible);
+    window.addEventListener('focus', onFocus);
     for (const ev of ['pointerdown', 'keydown', 'scroll'] as const) window.addEventListener(ev, onInput, { passive: true });
     return () => {
-      window.clearInterval(tick);
       document.removeEventListener('visibilitychange', onVisible);
-      window.removeEventListener('focus', onVisible);
+      window.removeEventListener('focus', onFocus);
       for (const ev of ['pointerdown', 'keydown', 'scroll'] as const) window.removeEventListener(ev, onInput);
       if (settleTimer.current) window.clearTimeout(settleTimer.current);
     };
-  }, [resync, ensureAudio]);
+  }, [resync, ensureAudio, router]);
 
   // Deadlines tick without a re-read.
   useEffect(() => {
