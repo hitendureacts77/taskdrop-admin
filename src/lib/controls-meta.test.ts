@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { areaFor, asPlatform, effectiveRequirePhone, needsMfa, summarizeDevices, versionLt } from './controls-meta.ts';
+import { areaFor, asPlatform, effectiveRequirePhone, needsMfa, summarizeDevices, switchOn, versionLt } from './controls-meta.ts';
 
 test('versionLt compares numbers, not text', () => {
   assert.equal(versionLt('1.2.3', '1.10.0'), true);
@@ -87,4 +87,13 @@ test('switch history: settings rows, money pause, walkthrough link', () => {
   assert.deepEqual(m.changes, [{ what: 'Pause all money', from: 'Off', to: 'On' }]);
   const w = toHistoryRow({ at: 'x', actorName: 'Owner', action: 'walkthrough_link_changed', targetTable: 'event', targetId: 'settings:walkthrough_video_url', before: null, after: null, detail: 'none -> https://youtu.be/abcdefg' });
   assert.deepEqual(w.changes, [{ what: 'Walkthrough video', from: 'None', to: 'https://youtu.be/abcdefg' }]);
+});
+
+test('S.6: WhatsApp sign-in starts off; every other feature starts on', () => {
+  assert.equal(switchOn(null, 'signin_whatsapp'), false);
+  assert.equal(switchOn({}, 'signin_whatsapp'), false);
+  assert.equal(switchOn({ signin_whatsapp: true }, 'signin_whatsapp'), true);
+  assert.equal(switchOn(null, 'signin_phone'), true);
+  assert.equal(switchOn({}, 'signin_phone'), true);
+  assert.equal(switchOn({ signin_phone: false }, 'signin_phone'), false);
 });

@@ -16,7 +16,7 @@ export function asPlatform(v: unknown): PlatformKey | null {
   return PLATFORMS.find((p) => p.key === v)?.key ?? null;
 }
 
-export type FeatureSwitch = { key: string; label: string; help: string; money?: boolean };
+export type FeatureSwitch = { key: string; label: string; help: string; money?: boolean; /** Missing means off (a new door that is closed until the owner opens it). */ defaultOff?: boolean };
 
 /** Yes/no features. `on` means people can use it. Maintenance is separate because on is the bad state. */
 export const FEATURE_SWITCHES: FeatureSwitch[] = [
@@ -25,6 +25,7 @@ export const FEATURE_SWITCHES: FeatureSwitch[] = [
   { key: 'signin_google', label: 'Sign in with Google', help: 'Off: the Google option is hidden and refused.' },
   { key: 'signin_apple', label: 'Sign in with Apple', help: 'Off: the Apple option is hidden and refused.' },
   { key: 'signin_password', label: 'Sign in with username and password', help: 'Off: the password option is hidden and refused.' },
+  { key: 'signin_whatsapp', label: 'Sign in with WhatsApp', help: 'Off: the WhatsApp option is hidden and refused. Needs the WhatsApp secrets set first.', defaultOff: true },
   { key: 'posting', label: 'Posting jobs', help: 'Off: nobody can post a new job.' },
   { key: 'bidding', label: 'Sending offers', help: 'Off: nobody can send a new offer on a job.' },
   { key: 'topups', label: 'Wallet top-ups', help: 'Off: nobody can add money to their wallet.', money: true },
@@ -48,6 +49,12 @@ export function effectiveRequirePhone(rows: Partial<Record<PlatformKey, Record<s
   const all = rows.all?.require_phone_verified === true;
   const own = platform !== 'all' && rows[platform]?.require_phone_verified === true;
   return { on: all || own, viaAll: all && platform !== 'all' };
+}
+
+/** Is a yes/no feature on in one row? A missing row or value means on, except for switches that start off. */
+export function switchOn(row: Record<string, unknown> | null | undefined, key: string): boolean {
+  const off = FEATURE_SWITCHES.find((s) => s.key === key)?.defaultOff === true;
+  return row ? (off ? row[key] === true : row[key] !== false) : !off;
 }
 
 export const MONEY_KEYS = new Set(FEATURE_SWITCHES.filter((s) => s.money).map((s) => s.key));

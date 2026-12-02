@@ -2,14 +2,14 @@ import { ConfirmAction } from '../ConfirmAction';
 import { ControlTextForm } from '../ControlsForms';
 import type { ControlsRead, DevicesRead } from '@/lib/controls';
 import { setControlSwitch } from '@/lib/controls-actions';
-import { effectiveRequirePhone, FEATURE_SWITCHES, PLATFORMS, REQUIRE_PHONE, summarizeDevices, type AppControlRow } from '@/lib/controls-meta';
+import { effectiveRequirePhone, FEATURE_SWITCHES, PLATFORMS, REQUIRE_PHONE, summarizeDevices, switchOn, type AppControlRow } from '@/lib/controls-meta';
 import { istDate, timeAgo } from '@/lib/format';
 import { Card, Empty, Notice, Pill } from '../ui';
 import { ConfigHeader } from './AdminConfigViews';
 import { ReadError, SetupNotice } from './SetupNotice';
 
 const text = (r: AppControlRow | null, k: string) => (typeof r?.[k] === 'string' ? (r[k] as string) : '');
-const flag = (r: AppControlRow | null, k: string) => (r ? r[k] !== false : true);
+const flag = (r: AppControlRow | null, k: string) => switchOn(r, k);
 
 const PLATFORM_NAME: Record<string, string> = { web: 'Web', android: 'Android', ios: 'iPhone / iPad', windows: 'Windows', macos: 'Mac' };
 

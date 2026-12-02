@@ -3,7 +3,7 @@ import * as v2 from '@/components/v2/ui';
 import { Confirm } from '@/components/v2/Confirm';
 import type { ControlsRead, DevicesRead } from '@/lib/controls';
 import { setControlSwitch } from '@/lib/controls-actions';
-import { FEATURE_SWITCHES, PLATFORMS, REQUIRE_PHONE, summarizeDevices, type AppControlRow, type PlatformKey } from '@/lib/controls-meta';
+import { FEATURE_SWITCHES, PLATFORMS, REQUIRE_PHONE, summarizeDevices, switchOn, type AppControlRow, type PlatformKey } from '@/lib/controls-meta';
 import type { HistoryRow } from '@/lib/controls-history';
 import type { LaunchAreasRead } from '@/lib/data/settings';
 import { istDateTime, timeAgo } from '@/lib/format';
@@ -24,8 +24,8 @@ const ROWS: CtlRow[] = [
 ];
 
 const text = (r: AppControlRow | null, k: string) => (typeof r?.[k] === 'string' ? (r[k] as string) : '');
-/** Restrictions default off; features default on (as get_app_controls merges them). */
-const valueOf = (r: AppControlRow | null, row: CtlRow) => (row.kind === 'restrict' ? r?.[row.key] === true : r ? r[row.key] !== false : true);
+/** Restrictions default off; features default on, except WhatsApp sign-in (as get_app_controls merges them). */
+const valueOf = (r: AppControlRow | null, row: CtlRow) => (row.kind === 'restrict' ? r?.[row.key] === true : switchOn(r, row.key));
 const PLATFORM_NAME: Record<string, string> = { web: 'Web', android: 'Android', ios: 'iPhone / iPad' };
 
 function Cell({ controls, row, place }: { controls: ControlsRead; row: CtlRow; place: (typeof PLATFORMS)[number] }) {

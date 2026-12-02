@@ -266,6 +266,7 @@ export type Database = {
           signin_google: boolean
           signin_password: boolean
           signin_phone: boolean
+          signin_whatsapp: boolean
           signups_open: boolean
           topups: boolean
           update_url: string | null
@@ -291,6 +292,7 @@ export type Database = {
           signin_google?: boolean
           signin_password?: boolean
           signin_phone?: boolean
+          signin_whatsapp?: boolean
           signups_open?: boolean
           topups?: boolean
           update_url?: string | null
@@ -316,6 +318,7 @@ export type Database = {
           signin_google?: boolean
           signin_password?: boolean
           signin_phone?: boolean
+          signin_whatsapp?: boolean
           signups_open?: boolean
           topups?: boolean
           update_url?: string | null
