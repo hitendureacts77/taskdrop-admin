@@ -72,7 +72,7 @@ export function ReplyBoxV2({
             <span className="wp5-hint">No saved replies yet.</span>
           )}
           {canEditSaved ? (
-            <Link className="wp5-hint" href="/settings/replies">
+            <Link className="wp5-hint" href="/support/replies">
               Edit saved replies
             </Link>
           ) : null}

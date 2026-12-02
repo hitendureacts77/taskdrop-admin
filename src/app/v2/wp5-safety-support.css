@@ -68,3 +68,19 @@
   [data-v2] .wp5-acts { max-width: none; width: 100%; justify-content: flex-start; padding-left: 46px; }
   [data-v2] .wp5-chat li { max-width: 92%; }
 }
+
+/* Support desk: internal notes, filters, ticket numbers, person panel. */
+[data-v2] .wp5-chat li.note { align-self: stretch; max-width: 100%; background: #fff7d6; border: 1px solid #e8d37a; color: #4a3b00; }
+[data-v2] .wp5-only { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+[data-v2] .wp5-no { font-weight: 800; color: var(--muted); }
+[data-v2] .wp5-sub { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+[data-v2] .wp5-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; align-items: center; }
+[data-v2] .wp5-filters input[type="search"] { flex: 1 1 200px; }
+[data-v2] .wp5-filters select, [data-v2] .wp5-select { padding: 8px 10px; border: 1px solid var(--line2); border-radius: var(--rc); background: var(--surface); color: var(--ink); font-family: inherit; font-size: 13px; }
+[data-v2] .wp5-att { list-style: none; display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 0; padding: 0; font-size: 12px; }
+[data-v2] .wp5-att li { padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+[data-v2] .wp5-h4 { font-size: 13px; margin: 14px 0 4px; }
+[data-v2] .wp5-mini { list-style: none; margin: 0; padding: 0; font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+@media (prefers-color-scheme: dark) {
+  [data-v2] .wp5-chat li.note { background: #3a3200; border-color: #7a6a1a; color: #f3e6a8; }
+}

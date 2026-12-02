@@ -19,11 +19,19 @@ function Fields({ id, reply }: { id: string; reply?: SavedReply }) {
 }
 
 /** Saved replies (E7): the short list staff can drop into a help request's reply box. Nothing here is ever sent by itself. */
-export function SavedRepliesV2({ saved, role }: { saved: { rows: SavedReply[]; setup: boolean; error: string | null }; role: StaffRole }) {
+export function SavedRepliesV2({ saved, role, under = 'settings' }: { under?: 'settings' | 'support'; saved: { rows: SavedReply[]; setup: boolean; error: string | null }; role: StaffRole }) {
   const canEdit = staffCan(role, 'people');
   return (
     <>
-      <SettingsHead active="/settings/replies" role={role} sub="Texts you type again and again. Pick one above a help request’s reply box, change it if you like, then send." />
+      {under === 'support' ? (
+        <v2.PageHeader
+          crumbs={[{ label: 'Help requests', href: '/support' }, { label: 'Saved replies' }]}
+          title="Saved replies"
+          sub="Texts you type again and again. Pick one above a help request’s reply box, change it if you like, then send."
+        />
+      ) : (
+        <SettingsHead active="/settings/replies" role={role} sub="Texts you type again and again. Pick one above a help request’s reply box, change it if you like, then send." />
+      )}
       {saved.setup ? <v2.SetupNotice what="Saved replies are not switched on in the database here." detail="support_saved_replies" /> : null}
       {saved.error ? <v2.ErrorState detail={saved.error} retryHref="/settings/replies" /> : null}
       {!saved.setup && !saved.error ? (

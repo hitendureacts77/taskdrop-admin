@@ -83,7 +83,7 @@ export async function getNeedsYou(role: StaffRole = 'admin', refundsRead?: Promi
     }
   }
   if (tickets.status === 'fulfilled') {
-    for (const t of tickets.value) items.push({ ...helpNeed({ id: t.id, user: t.user, subject: t.subject, since: t.updatedAt }), test: isTestRow({ userId: t.userId }) });
+    for (const t of tickets.value) items.push({ ...helpNeed({ id: t.id, user: t.user, subject: t.subject, since: t.waitingSince ?? t.updatedAt, number: t.number, priority: t.priority }), test: isTestRow({ userId: t.userId }) });
   }
   if (notices.status === 'fulfilled') items.push(...notices.value);
 
