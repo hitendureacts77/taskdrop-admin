@@ -176,12 +176,13 @@ export function disputeNeed(d: { taskId: string; title: string; poster: string |
   };
 }
 
-export function helpNeed(t: { id: string; user: string | null; subject: string; since: string }): NeedsItem {
+export function helpNeed(t: { id: string; user: string | null; subject: string; since: string; number?: number | null; priority?: string }): NeedsItem {
+  const tag = [t.number != null ? `#${t.number}` : '', t.priority === 'urgent' ? 'URGENT' : t.priority === 'high' ? 'High' : ''].filter(Boolean).join(' ');
   return {
     id: t.id,
     kind: 'help',
     title: `Reply to ${nameOr(t.user, 'someone')}`,
-    sub: t.subject || 'Help request',
+    sub: `${tag ? `${tag} · ` : ''}${t.subject || 'Help request'}`,
     since: t.since,
     href: `/support/${t.id}`,
     area: NEEDS_AREA.help,
