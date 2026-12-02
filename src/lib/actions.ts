@@ -441,7 +441,7 @@ export async function resolveTicket(_prev: ActionResult, form: FormData): Promis
   return { ok: true, message: `Marked as resolved.${logged ? '' : NOT_LOGGED}` };
 }
 
-/** Assign a help request: `assignee` empty or "me" = the signed-in staff member, "none" = unassigned (Piece S: assign_support_ticket). */
+/** Assign a help request: `assignee` empty or "me" = the signed-in staff member (Piece S: assign_support_ticket; there is no unassign, the server reads an empty assignee as me). */
 export async function assignTicket(_prev: ActionResult, form: FormData): Promise<ActionResult> {
   const me = await requireAdmin();
   const denied = await staffGate('people');
@@ -449,8 +449,10 @@ export async function assignTicket(_prev: ActionResult, form: FormData): Promise
   const id = String(form.get('ticketId') ?? '');
   const pick = String(form.get('assignee') ?? 'me');
   if (!isUuid(id)) return { ok: false, message: 'That conversation id looks wrong.' };
-  const assignee = pick === 'me' || pick === '' ? me.id : pick === 'none' ? null : pick;
-  if (assignee !== null && !isUuid(assignee)) return { ok: false, message: 'That staff member id looks wrong.' };
+  // There is no unassign: the server reads an empty assignee as "me".
+  if (pick === 'none') return { ok: false, message: 'Pick a staff member.' };
+  const assignee = pick === 'me' || pick === '' ? me.id : pick;
+  if (!isUuid(assignee)) return { ok: false, message: 'That staff member id looks wrong.' };
   const supabase = await createClient();
   const { error } = await supabase.rpc('assign_support_ticket' as never, { p_ticket: id, p_assignee: assignee } as never);
   if (error) return { ok: false, message: friendly(error.message) };

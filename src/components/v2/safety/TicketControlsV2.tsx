@@ -43,7 +43,7 @@ export function TicketAssignV2({
         <input type="hidden" name="ticketId" value={ticketId} />
         <label htmlFor={`as-${ticketId}`}>Assigned to</label>
         <select id={`as-${ticketId}`} name="assignee" defaultValue={assigneeId ?? 'none'} disabled={Boolean(locked)} className="wp5-select">
-          <option value="none">Nobody</option>
+          <option value="none" disabled>Nobody yet</option>
           {staff.map((s) => (
             <option key={s.id} value={s.id}>
               {s.name}
