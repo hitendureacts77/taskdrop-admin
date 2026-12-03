@@ -42,7 +42,7 @@ export function ReportsQueueView({ view, reports, now, canAct }: { view: 'open' 
                       <Pill tone="gold">{KIND[r.targetType] ?? r.targetType}</Pill> {href ? <Link href={href}>{r.targetLabel}</Link> : r.targetLabel}
                     </span>
                   }
-                  sub={`Reported by ${r.reporter} · ${timeAgo(r.createdAt, at)}`}
+                  sub={`${r.reporterId ? `Reported by ${r.reporter}` : r.reporter} · ${timeAgo(r.createdAt, at)}`}
                   right={r.hidden ? <Pill tone="red">Hidden</Pill> : r.status !== 'open' ? <Pill tone={r.status === 'actioned' ? 'green' : 'grey'}>{r.status === 'actioned' ? 'Acted on' : 'Dismissed'}</Pill> : null}
                 >
                   <p className="prose">“{r.reason}”</p>

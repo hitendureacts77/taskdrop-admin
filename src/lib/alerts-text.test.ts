@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { alertKind, alertLink, alertsHeading, groupAlerts, plainAlertBody, singularDigest } from './alerts-text.ts';
+import { alertKind, alertLink, alertsHeading, digestParts, groupAlerts, plainAlertBody, singularDigest } from './alerts-text.ts';
 
 test('alert kinds read as plain words', () => {
   assert.equal(alertKind('payout_failed').label, 'Payout failed');
@@ -70,4 +70,14 @@ test('the heading agrees with the unread tab', () => {
   assert.equal(alertsHeading(1, 1, 'unread', 100).title, '1 unread alert');
   assert.equal(alertsHeading(100, 188, 'all', 100).title, 'Showing the latest 100 alerts');
   assert.equal(alertsHeading(7, 0, 'all', 100).title, '7 alerts');
+});
+
+test('the morning brief marks the needs-a-look bullets and reads the AI note', () => {
+  const body = '3 new people, 2 jobs posted\n\nNeeds a look:\n- 2 paid tasks not started\n- 1 chat flag\n\nAll quiet otherwise';
+  const p = digestParts(body, { attention: ['x'], ai_note: ' Watch the paid tasks. ', ai_at: '2026-12-04T05:00:00Z' });
+  assert.deepEqual(p.lines.filter((l) => l.attention).map((l) => l.text), ['- 2 paid tasks not started', '- 1 chat flag']);
+  assert.equal(p.lines.find((l) => l.text === 'All quiet otherwise')?.attention, false);
+  assert.equal(p.aiNote, 'Watch the paid tasks.');
+  assert.equal(digestParts('1 new people', null).aiNote, null);
+  assert.equal(digestParts('x', { ai_note: 5 }).aiNote, null);
 });

@@ -14,7 +14,7 @@ import type { ReactNode } from 'react';
 import { Icon } from '@/components/Icon';
 
 export type Crumb = { label: string; href?: string };
-export type Tone = 'ok' | 'earn' | 'wait' | 'bad' | 'danger' | 'mut';
+export type Tone = 'ok' | 'earn' | 'wait' | 'bad' | 'danger' | 'mut' | 'violet';
 export type TileTone = 'gold' | 'jade' | 'blue' | 'orange' | 'red';
 export type NoteTone = 'gold' | 'blue' | 'red' | 'orange' | 'jade' | 'plain';
 

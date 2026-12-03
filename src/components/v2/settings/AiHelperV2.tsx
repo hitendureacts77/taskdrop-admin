@@ -2,7 +2,7 @@ import * as v2 from '@/components/v2/ui';
 import { Confirm } from '@/components/v2/Confirm';
 import { istDateTime } from '@/lib/format';
 import type { AiUsageRead } from '@/lib/data/ai-helper';
-import { v2SetAiBlocked, v2SetAiHelper, v2SetAiLimits } from '@/lib/v2/settings-actions';
+import { v2SetAiBlocked, v2SetAiChatCap, v2SetAiChatSwitch, v2SetAiHelper, v2SetAiLimits } from '@/lib/v2/settings-actions';
 
 const n = (x: number) => x.toLocaleString('en-IN');
 
@@ -25,6 +25,71 @@ export function AiHelperNotice({ read }: { read: AiUsageRead }) {
     );
   }
   return null;
+}
+
+export type AiChatSettings = { checkOn: boolean; cap: number; briefOn: boolean };
+
+/** Reads the three migration-313 settings; a missing row means the migration default (on, 200, on). */
+export function parseAiChatSettings(v: Record<string, { value: unknown } | null>): AiChatSettings {
+  const bool = (x: unknown) => (x === false || x === 'false' ? false : true);
+  const cap = Number(v.ai_chat_daily_cap?.value);
+  return { checkOn: bool(v.ai_chat_check_on?.value), cap: Number.isFinite(cap) && cap >= 0 ? Math.floor(cap) : 200, briefOn: bool(v.ai_brief_on?.value) };
+}
+
+/** AI layer for the chat check and the morning brief (migration 313). Rules always run; these only switch the AI on or off. */
+export function AiChatChecksV2({ s }: { s: AiChatSettings }) {
+  const reason = { label: 'Why? (kept in the switch history)' };
+  const sw = (key: string, on: boolean, label: string, hint: string) => (
+    <div className="wp8a-swrow">
+      <div className="tx">
+        <b>{label}</b> <span className="v2-mono v2-muted wp8a-key">{key}</span>
+        <div className="d">{hint}</div>
+      </div>
+      <Confirm
+        action={v2SetAiChatSwitch}
+        hidden={{ key, on: String(!on) }}
+        label={on ? `Turn off: ${label}` : `Turn on: ${label}`}
+        asSwitch={{ on }}
+        tier={2}
+        area="admin"
+        tone="pri"
+        title={on ? 'Turn this AI check off?' : 'Turn this AI check on?'}
+        body={<p>{on ? 'The rules still run. Only the AI layer stops.' : 'The AI layer works again, within the daily limit.'}</p>}
+        reason={reason}
+        confirmLabel={on ? 'Turn off' : 'Turn on'}
+      />
+    </div>
+  );
+  return (
+    <v2.Card title="AI chat check and morning brief" sub="Rules always run. These only turn the AI layer on or off.">
+      {sw('ai_chat_check_on', s.checkOn, 'Check chats for payments outside TaskDrop (AI second opinion)', s.checkOn ? 'On: the AI gives a second opinion on what the rules caught.' : 'Off: only the rules check chats.')}
+      <div className="wp8a-swrow">
+        <div className="tx">
+          <b>AI chat checks a day</b> <span className="v2-mono v2-muted wp8a-key">ai_chat_daily_cap</span>
+          <div className="d">{n(s.cap)} a day (0 to 100,000). It also counts toward the free AI limit above.</div>
+        </div>
+        <Confirm
+          action={v2SetAiChatCap}
+          label="Change"
+          small
+          tier={2}
+          area="admin"
+          tone="plain"
+          title="Change AI chat checks a day?"
+          body={<p>The new number counts from now. At the limit the AI stops for the day and the rules keep running.</p>}
+          fields={
+            <>
+              <label htmlFor="ai-chat-cap">AI chat checks a day (0 to 100,000)</label>
+              <input id="ai-chat-cap" className="wp8a-num" name="cap" type="number" min={0} max={100000} step={1} defaultValue={s.cap} required />
+            </>
+          }
+          reason={reason}
+          confirmLabel="Save"
+        />
+      </div>
+      {sw('ai_brief_on', s.briefOn, 'AI note on the morning brief', s.briefOn ? 'On: the brief gets a short AI note on its numbers.' : 'Off: the brief has the numbers only.')}
+    </v2.Card>
+  );
 }
 
 /** v2 "AI helper" card: off switch, today's use, limits and the heaviest users. */

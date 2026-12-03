@@ -208,6 +208,7 @@
 [data-v2] .v2-pill.wait { color: var(--gold-t); background: var(--gold-s); border-color: var(--gold-l); }
 [data-v2] .v2-pill.bad { color: var(--orange-t); background: var(--orange-s); border-color: var(--orange-l); }
 [data-v2] .v2-pill.danger { color: var(--red-t); background: var(--red-s); border-color: var(--red-l); }
+[data-v2] .v2-pill.violet { color: #5b3fb0; background: #f0ebfb; border-color: #d9cdf3; }
 [data-v2] .v2-pill.mut { color: var(--muted); background: var(--sunk); border-color: var(--line); }
 [data-v2] .v2-tag-new { display: inline-flex; align-items: center; font-size: 11px; font-weight: 800; padding: 1px 8px; border-radius: 999px; border: 1.5px dashed var(--blue); color: var(--blue-t); white-space: nowrap; vertical-align: middle; }
 [data-v2] .v2-tag-old { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--sunk); border: 1px solid var(--line2); color: var(--muted); white-space: nowrap; }

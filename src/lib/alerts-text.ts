@@ -30,12 +30,39 @@ export function alertsHeading(shown: number, unread: number, view: 'unread' | 'a
 
 export type AlertTone = 'ok' | 'earn' | 'wait' | 'bad' | 'danger' | 'mut';
 
+/**
+ * The morning brief body (migration 313): lines, with the bullets under "Needs a look:" flagged so they can be
+ * highlighted, and the AI note from data.ai_note when it is there. Pure, so it can be tested.
+ */
+export type DigestLine = { text: string; attention: boolean };
+export function digestParts(body: string, data: Record<string, unknown> | null): { lines: DigestLine[]; aiNote: string | null; aiAt: string | null } {
+  let inList = false;
+  const lines: DigestLine[] = [];
+  for (const raw of singularDigest(body).split(/\r?\n/)) {
+    const text = raw.trimEnd();
+    if (!text.trim()) {
+      inList = false;
+      lines.push({ text: '', attention: false });
+      continue;
+    }
+    if (/^needs a look\b/i.test(text.trim())) {
+      inList = true;
+      lines.push({ text, attention: false });
+      continue;
+    }
+    lines.push({ text, attention: inList && /^\s*([-•*]|\d+[.)])\s+/.test(text) });
+  }
+  const note = data && typeof data.ai_note === 'string' ? data.ai_note.trim() : '';
+  const at = data && typeof data.ai_at === 'string' ? data.ai_at : null;
+  return { lines, aiNote: note || null, aiAt: note ? at : null };
+}
+
 /** Every alert kind the background jobs write, in plain words with a pill tone. Unknown kinds read "Other alert". */
 export const ALERT_KIND: Record<string, { label: string; tone: AlertTone; money?: boolean; grouped?: boolean }> = {
   self_dealing: { label: 'Possible self-dealing', tone: 'bad', grouped: true },
   job_failed: { label: 'Background job failed', tone: 'danger', grouped: true },
   outbox_stuck: { label: 'Background jobs not receiving events', tone: 'danger', grouped: true },
-  digest: { label: 'Daily digest', tone: 'mut', money: true },
+  digest: { label: 'Morning brief', tone: 'mut', money: true },
   withdrawal: { label: 'Withdrawal', tone: 'wait', money: true },
   payout_failed: { label: 'Payout failed', tone: 'danger', money: true },
   support: { label: 'Help request', tone: 'earn' },

@@ -166,6 +166,49 @@ export async function v2SetAiLimits(_prev: ActionResult, form: FormData): Promis
   return { ok: true, message: `Limits saved: ${userCap} a person, ${totalCap} a day for the app.` };
 }
 
+/** The chat-check and brief AI layer (migration 313). Rules always run; these only turn the AI layer on or off. */
+const CHAT_SWITCHES = ['ai_chat_check_on', 'ai_brief_on'] as const;
+
+async function writeSetting(key: string, value: boolean | number, reason: string): Promise<string | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from('settings').upsert({ key, value, updated_at: new Date().toISOString() }, { onConflict: 'key' }).select('key');
+  if (error) return friendly(error.message);
+  // RLS turns a refused write into "0 rows" rather than an error; don't report that as saved.
+  if (!data || (data as unknown[]).length === 0) return 'Nothing was saved: the database didn’t let this account change settings.';
+  // The audit row is best effort here: the write above is already checked by the database.
+  await rpc('admin_log_event', { p_action: 'ai_chat_setting_changed', p_target: `settings:${key}`, p_detail: `${String(value)}; reason: ${reason}`.slice(0, 300) });
+  return null;
+}
+
+/** Chat check or morning brief AI switch. Fields: key (ai_chat_check_on | ai_brief_on), on ("true" | "false"), reason. */
+export async function v2SetAiChatSwitch(_prev: ActionResult, form: FormData): Promise<ActionResult> {
+  const denied = await gate();
+  if (denied) return { ok: false, message: denied };
+  const key = str(form, 'key');
+  if (!(CHAT_SWITCHES as readonly string[]).includes(key)) return { ok: false, message: 'That switch can’t be changed from here.' };
+  const on = str(form, 'on') === 'true';
+  const reason = str(form, 'reason').slice(0, 200);
+  if (!reason) return { ok: false, message: 'Say why, so the switch history explains it.' };
+  const err = await writeSetting(key, on, reason);
+  if (err) return { ok: false, message: err };
+  refresh();
+  return { ok: true, message: on ? 'The AI layer is on. The rules still run first.' : 'The AI layer is off. The rules still run.' };
+}
+
+/** AI chat checks a day (ai_chat_daily_cap, 0 to 100000). Fields: cap, reason. */
+export async function v2SetAiChatCap(_prev: ActionResult, form: FormData): Promise<ActionResult> {
+  const denied = await gate();
+  if (denied) return { ok: false, message: denied };
+  const cap = Number(str(form, 'cap'));
+  const reason = str(form, 'reason').slice(0, 200);
+  if (!Number.isInteger(cap) || cap < 0 || cap > 100000) return { ok: false, message: 'AI chat checks a day is a whole number from 0 to 100,000.' };
+  if (!reason) return { ok: false, message: 'Say why, so the switch history explains it.' };
+  const err = await writeSetting('ai_chat_daily_cap', cap, reason);
+  if (err) return { ok: false, message: err };
+  refresh();
+  return { ok: true, message: `Saved: ${cap} AI chat checks a day.` };
+}
+
 /** Stop or allow AI for one person (admin_set_ai_blocked). Fields: user, blocked ("true" | "false"), reason. */
 export async function v2SetAiBlocked(_prev: ActionResult, form: FormData): Promise<ActionResult> {
   const denied = await gate();

@@ -11,7 +11,7 @@ const KIND: Record<string, string> = {
   payout_failed: 'Payout failed',
   support: 'Help request',
   dispute: 'Dispute',
-  digest: 'Daily digest',
+  digest: 'Morning brief',
 };
 
 export function AlertsView({ view, read, now: nowIso, canMark }: { view: 'unread' | 'all'; read: AlertsRead; now: string; canMark: boolean }) {
