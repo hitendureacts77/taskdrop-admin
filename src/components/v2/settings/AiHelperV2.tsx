@@ -29,14 +29,14 @@ export function AiHelperNotice({ read }: { read: AiUsageRead }) {
 
 export type AiChatSettings = { checkOn: boolean; cap: number; briefOn: boolean };
 
-/** Reads the three migration-313 settings; a missing row means the migration default (on, 200, on). */
+/** Reads the three migration-314 settings; a missing row means the migration default (on, 200, on). */
 export function parseAiChatSettings(v: Record<string, { value: unknown } | null>): AiChatSettings {
   const bool = (x: unknown) => (x === false || x === 'false' ? false : true);
   const cap = Number(v.ai_chat_daily_cap?.value);
   return { checkOn: bool(v.ai_chat_check_on?.value), cap: Number.isFinite(cap) && cap >= 0 ? Math.floor(cap) : 200, briefOn: bool(v.ai_brief_on?.value) };
 }
 
-/** AI layer for the chat check and the morning brief (migration 313). Rules always run; these only switch the AI on or off. */
+/** AI layer for the chat check and the morning brief (migration 314). Rules always run; these only switch the AI on or off. */
 export function AiChatChecksV2({ s }: { s: AiChatSettings }) {
   const reason = { label: 'Why? (kept in the switch history)' };
   const sw = (key: string, on: boolean, label: string, hint: string) => (

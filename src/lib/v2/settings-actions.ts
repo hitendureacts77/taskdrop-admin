@@ -166,7 +166,7 @@ export async function v2SetAiLimits(_prev: ActionResult, form: FormData): Promis
   return { ok: true, message: `Limits saved: ${userCap} a person, ${totalCap} a day for the app.` };
 }
 
-/** The chat-check and brief AI layer (migration 313). Rules always run; these only turn the AI layer on or off. */
+/** The chat-check and brief AI layer (migration 314). Rules always run; these only turn the AI layer on or off. */
 const CHAT_SWITCHES = ['ai_chat_check_on', 'ai_brief_on'] as const;
 
 async function writeSetting(key: string, value: boolean | number, reason: string): Promise<string | null> {

@@ -31,7 +31,7 @@ export function alertsHeading(shown: number, unread: number, view: 'unread' | 'a
 export type AlertTone = 'ok' | 'earn' | 'wait' | 'bad' | 'danger' | 'mut';
 
 /**
- * The morning brief body (migration 313): lines, with the bullets under "Needs a look:" flagged so they can be
+ * The morning brief body (migration 314): lines, with the bullets under "Needs a look:" flagged so they can be
  * highlighted, and the AI note from data.ai_note when it is there. Pure, so it can be tested.
  */
 export type DigestLine = { text: string; attention: boolean };

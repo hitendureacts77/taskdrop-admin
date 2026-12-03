@@ -1,4 +1,4 @@
-/** Who filed a report (migration 313): a person, the chat rules, or the AI check. Pure, so it can be tested. */
+/** Who filed a report (migration 314): a person, the chat rules, or the AI check. Pure, so it can be tested. */
 export type ReportSource = 'person' | 'rules' | 'ai';
 
 export function reportSource(v: unknown, reporterId: string | null): ReportSource {

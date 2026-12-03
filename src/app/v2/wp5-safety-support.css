@@ -85,7 +85,7 @@
   [data-v2] .wp5-chat li.note { background: #3a3200; border-color: #7a6a1a; color: #f3e6a8; }
 }
 
-/* Morning brief (migration 313): bullets under "Needs a look" and the AI note. */
+/* Morning brief (migration 314): bullets under "Needs a look" and the AI note. */
 [data-v2] .wp5-attn { color: var(--gold-t); background: var(--gold-s); border-left: 3px solid var(--gold); padding: 2px 8px; margin: 2px 0; border-radius: 4px; font-weight: 600; }
 [data-v2] .wp5-gapline { height: 6px; }
 [data-v2] .wp5-ainote { margin-top: 10px; padding: 10px 12px; border: 1px solid #d9cdf3; background: #f0ebfb; border-radius: 8px; color: #3b2a78; }
