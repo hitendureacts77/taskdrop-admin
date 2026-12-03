@@ -44,6 +44,8 @@ async function select<T>(table: string, build: (q: ReturnType<SupabaseClient['fr
   return { data: await map(Array.isArray(data) ? (data as Record<string, unknown>[]) : []), setup: false, error: null };
 }
 
+import { reportSource, sourceLabel, type ReportSource } from '@/lib/report-source';
+
 const num = (v: unknown) => Number(v ?? 0);
 const str = (v: unknown) => (v == null ? '' : String(v));
 
@@ -51,8 +53,10 @@ const str = (v: unknown) => (v == null ? '' : String(v));
 
 export type ReportRow = {
   id: string;
-  reporterId: string;
+  /** Null when the chat check filed it (source rules or ai). */
+  reporterId: string | null;
   reporter: string;
+  source: ReportSource;
   targetType: string;
   targetId: string;
   targetLabel: string;
@@ -111,7 +115,7 @@ export async function getReports(status: 'open' | 'done'): Promise<Read<ReportRo
   const r = await select<ReportRow[]>(
     'reports',
     (q) => {
-      const base = q.select('id, reporter_id, target_type, target_id, reason, status, resolution, handled_by, created_at');
+      const base = q.select('id, reporter_id, source, target_type, target_id, reason, status, resolution, handled_by, created_at');
       return (status === 'open' ? base.eq('status', 'open') : base.neq('status', 'open')).order('created_at', { ascending: status === 'open' }).limit(100);
     },
     [],
@@ -135,8 +139,9 @@ export async function getReports(status: 'open' | 'done'): Promise<Read<ReportRo
         const target = str(x.target_id);
         return {
           id: str(x.id),
-          reporterId: str(x.reporter_id),
-          reporter: names.get(str(x.reporter_id)) ?? 'Someone',
+          reporterId: x.reporter_id ? str(x.reporter_id) : null,
+          reporter: x.reporter_id ? names.get(str(x.reporter_id)) ?? 'Someone' : sourceLabel(reportSource(x.source, null)) ?? 'TaskDrop',
+          source: reportSource(x.source, x.reporter_id ? str(x.reporter_id) : null),
           targetType: type,
           targetId: target,
           targetLabel: type === 'user' ? names.get(target) ?? 'A person' : type === 'task' ? titles.get(target)?.trim() || `#${target.slice(0, 8)}` : type === 'review' ? 'A review' : 'A message',

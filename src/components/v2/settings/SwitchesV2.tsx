@@ -8,7 +8,7 @@ import type { SettingValue } from '@/lib/data/settings';
 import type { StaffRole } from '@/lib/staff-roles';
 import { v2SetDevOtp, v2SetMoneyPaused } from '@/lib/v2/settings-actions';
 import type { AiUsageRead } from '@/lib/data/ai-helper';
-import { AiHelperNotice, AiHelperV2 } from './AiHelperV2';
+import { AiChatChecksV2, AiHelperNotice, AiHelperV2, type AiChatSettings } from './AiHelperV2';
 import { SettingsHead } from './SettingsHead';
 import { SwitchHistory } from './SwitchHistory';
 
@@ -24,6 +24,7 @@ export function SwitchesV2({
   money,
   history,
   ai,
+  aiChat,
 }: {
   role: StaffRole;
   switches: Record<SwitchKey, Switch>;
@@ -33,6 +34,7 @@ export function SwitchesV2({
   money: Record<'money_paused' | 'money_flow' | 'money_provider', SettingValue>;
   history: { rows: HistoryRow[]; error: string | null };
   ai: AiUsageRead;
+  aiChat: AiChatSettings;
 }) {
   const dev = switches.dev_otp_for_all;
   const paused = money.money_paused?.value === true;
@@ -92,6 +94,7 @@ export function SwitchesV2({
             </div>
           </v2.Card>
           <AiHelperV2 read={ai} />
+          <AiChatChecksV2 s={aiChat} />
           <v2.Card
             title={
               <>

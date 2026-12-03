@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Read, ReportRow } from '@/lib/growth';
 import { hideMessage, hideReview, unhideMessage, unhideReview, warnUser } from '@/lib/growth-actions';
 import { istDateTime, timeAgo } from '@/lib/format';
+import { splitAiVerdict, sourceLabel } from '@/lib/report-source';
 import { isTestRow } from '@/lib/test-data';
 import { resolveReportV2 } from '@/lib/v2/safety-actions';
 import { Icon } from '@/components/Icon';
@@ -20,7 +21,7 @@ const KIND: Record<string, { label: string; icon: string; tone: string }> = {
 
 /** A flagged item counts as test data when the reporter or the reported person is a fake seed account, or the job title starts [e2e]. */
 export function isTestReport(r: ReportRow): boolean {
-  return isTestRow({ userId: r.reporterId, posterId: r.targetType === 'user' ? r.targetId : null, title: r.targetType === 'task' ? r.targetLabel : null });
+  return isTestRow({ userId: r.reporterId ?? '', posterId: r.targetType === 'user' ? r.targetId : null, title: r.targetType === 'task' ? r.targetLabel : null });
 }
 
 function statusPill(r: ReportRow) {
@@ -103,9 +104,31 @@ export function FlaggedV2({ view, reports, now, canAct, openCount }: { view: 'op
                           {statusPill(r)}
                         </div>
                         <div className="wp5-meta">
-                          Reported by <Link href={`/users/${r.reporterId}`}>{r.reporter}</Link> · <span title={istDateTime(r.createdAt)}>{timeAgo(r.createdAt, at)}</span>
+                          {r.reporterId ? (
+                            <>
+                              Reported by <Link href={`/users/${r.reporterId}`}>{r.reporter}</Link>
+                            </>
+                          ) : (
+                            <>
+                              <v2.Pill tone="violet">{r.source === 'ai' ? 'AI check' : 'Chat check'}</v2.Pill> {sourceLabel(r.source) ?? 'Flagged by TaskDrop'}
+                            </>
+                          )}{' '}
+                          · <span title={istDateTime(r.createdAt)}>{timeAgo(r.createdAt, at)}</span>
                         </div>
-                        <p className="wp5-quote">“{r.reason}”</p>
+                        {(() => {
+                          const sp = splitAiVerdict(r.reason);
+                          return (
+                            <p className="wp5-quote">
+                              “{sp.main}”
+                              {sp.verdict ? (
+                                <>
+                                  {' '}
+                                  <v2.Pill tone={sp.kind === 'doubts' ? 'wait' : 'violet'}>{sp.verdict}</v2.Pill>
+                                </>
+                              ) : null}
+                            </p>
+                          );
+                        })()}
                         {r.message ? (
                           <div className="wp5-msg">
                             {r.message.body}

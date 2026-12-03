@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { AdminAlertV2, AlertsReadV2 } from '@/lib/alerts';
-import { ALERT_KIND, alertJobKey, alertKind, alertLink, groupAlerts, plainAlertBody, singularDigest } from '@/lib/alerts-text';
+import { ALERT_KIND, alertJobKey, alertKind, alertLink, digestParts, groupAlerts, plainAlertBody } from '@/lib/alerts-text';
 import { istDateTime, timeAgo } from '@/lib/format';
 import { markAlertsReadV2, markAlertsUnreadV2 } from '@/lib/v2/safety-actions';
 import { Icon } from '@/components/Icon';
@@ -23,7 +23,28 @@ function iconFor(kind: string): string {
 
 function bodyText(a: AdminAlertV2): string | null {
   if (!a.body) return null;
-  return plainAlertBody(a.kind === 'digest' ? singularDigest(a.body) : a.body);
+  return plainAlertBody(a.body);
+}
+
+/** The morning brief: the lines as written, the "Needs a look" bullets highlighted, then the AI note when there is one. */
+function DigestBody({ a }: { a: AdminAlertV2 }) {
+  const p = digestParts(plainAlertBody(a.body ?? ''), a.data);
+  return (
+    <>
+      <div className="wp5-text wp5-digest">
+        {p.lines.map((l, i) => (l.text ? <div key={i} className={l.attention ? 'wp5-attn' : undefined}>{l.text}</div> : <div key={i} className="wp5-gapline" />))}
+      </div>
+      {p.aiNote ? (
+        <div className="wp5-ainote">
+          <div className="wp5-ainote-h">
+            <b>AI note</b> <span className="wp5-ailabel">AI</span>
+          </div>
+          <p>{p.aiNote}</p>
+          <p className="v2-muted wp5-small">Checked by AI from the numbers above. The numbers come from the app’s own rules.</p>
+        </div>
+      ) : null}
+    </>
+  );
 }
 
 /** Team alerts (v2): plain-word kinds, a link to what each one is about, Unread / All, mark read per row or for everyone. */
@@ -112,7 +133,7 @@ export function AlertsV2({ view, read, now: nowIso, canMark, seesMoney }: { view
                               {a.readAt ? <v2.Pill tone="mut">Read</v2.Pill> : null}
                             </div>
                             <div className="wp5-t">{a.title}</div>
-                            {text ? <div className="wp5-text">{text}</div> : null}
+                            {a.kind === 'digest' && a.body ? <DigestBody a={a} /> : text ? <div className="wp5-text">{text}</div> : null}
                             {link ? (
                               <Link className="wp5-go" href={link.href}>
                                 {link.label} →
@@ -178,8 +199,8 @@ export function AlertsV2({ view, read, now: nowIso, canMark, seesMoney }: { view
           </div>
           <div className="wp5-side">
             {digest?.body ? (
-              <v2.Card title="Daily digest" sub={istDateTime(digest.createdAt)}>
-                <p className="wp5-pre">{singularDigest(digest.body)}</p>
+              <v2.Card title="Morning brief" sub={istDateTime(digest.createdAt)}>
+                <DigestBody a={digest} />
                 <p className="v2-muted wp5-small">Sent every morning to staff with alerts switched on.</p>
               </v2.Card>
             ) : null}
