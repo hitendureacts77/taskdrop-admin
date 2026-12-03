@@ -249,11 +249,15 @@ export async function getTicket(id: string): Promise<TicketDetail | null> {
   const NEW = `${NEW_COLS}, page, reopened_count, rating_note`;
   let read = await supabase.from('support_tickets').select(NEW).eq('id', id).maybeSingle();
   if (read.error && isMissingColumn(read.error)) read = await supabase.from('support_tickets').select(`${OLD_COLS}, page`).eq('id', id).maybeSingle();
+  // A failed read is an error page, never a "not found" (the request exists).
+  if (read.error) throw new Error(`Could not read the help request: ${read.error.message}`);
   if (!read.data) return null;
   const t = read.data as unknown as Raw & { page: string | null; reopened_count?: number | null; rating_note?: string | null };
   const send = async (cols: string) => supabase.from('support_messages').select(cols).eq('ticket_id', id).order('created_at', { ascending: true });
   let m = await send('id, sender_id, from_staff, body, created_at, internal, attachments');
   if (m.error && isMissingColumn(m.error)) m = await send('id, sender_id, from_staff, body, created_at');
+  // Never show a conversation as empty because its messages failed to load: staff would reply blind.
+  if (m.error) throw new Error(`Could not read the messages: ${m.error.message}`);
   const rows = (m.data ?? []) as unknown as { id: string; sender_id: string | null; from_staff: boolean; body: string; created_at: string; internal?: boolean | null; attachments?: string[] | null }[];
   const [names, task] = await Promise.all([
     namesFor([t.user_id, t.assignee_id ?? '', ...rows.map((x) => x.sender_id ?? '')]),
