@@ -1,6 +1,7 @@
 # Admin golden path (H80)
 
-Playwright smoke for the admin. Read-only: it never changes data.
+Playwright smoke for the admin. Read-only: it never changes data. CI runs the signed-out half on every pull request
+(.github/workflows/ci.yml, "browser smoke").
 
 ## Run
 

@@ -34,8 +34,10 @@ jobs:
 
       - run: npm test
 
+      # Fails on any new advisory at moderate or above, and on any critical one. One that cannot be fixed yet is
+      # listed with a reason and a review date in audit-exceptions.json (scripts/audit-gate.mjs).
       - name: npm audit
-        run: npm audit --audit-level=moderate
+        run: npm run audit:gate
 
       # A build needs the public Supabase address to exist, not to be reachable.
       - name: build
@@ -43,6 +45,20 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
         run: npm run build
+
+      # The signed-out half of e2e/smoke.spec.ts on the build just made (review H6, H20): /login loads, every menu
+      # page sends a visitor to /login, Google sign-in starts, no raw text from ?error=. It signs in nowhere and
+      # reaches no database; the per-role half skips itself without its accounts.
+      - name: browser smoke (signed out)
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+          ADMIN_E2E_URL: http://127.0.0.1:3100
+        run: |
+          npx playwright install --with-deps chromium
+          npx next start -p 3100 > "$RUNNER_TEMP/admin.log" 2>&1 &
+          for i in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:3100/login && break; sleep 2; done
+          npx playwright test e2e/smoke.spec.ts || { tail -n 80 "$RUNNER_TEMP/admin.log"; exit 1; }
 
   # The database types are generated from the live schema (`npm run db:types`). This regenerates
   # them and fails when the committed file differs, so a migration in the app repo cannot leave
