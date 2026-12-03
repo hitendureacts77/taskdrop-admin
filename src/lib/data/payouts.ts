@@ -7,6 +7,7 @@ import { isUuid } from './tasks';
 import { paidAt } from '../event-time';
 import { positionProblem } from '../money-calc';
 import type { ExportPayout } from '../money-export';
+import { isTestRow } from '../test-data';
 
 // ----------------------------------------------------------------- payouts --
 
@@ -209,21 +210,23 @@ export async function getRolesFor(ids: string[]): Promise<Record<string, string[
 export type WithdrawalDay = { key: string; long: string; short: string; minor: number; count: number };
 
 /** Every withdrawal asked for in the last `days` Indian days (any outcome), added up per day, oldest first. */
-export async function getWithdrawalRequestsDaily(days: number): Promise<WithdrawalDay[]> {
+export async function getWithdrawalRequestsDaily(days: number, hideTest = false): Promise<WithdrawalDay[]> {
   const supabase = await createSessionClient();
   const first = addIstDays(startOfIstDay(), -(days - 1));
   const byDay = new Map<string, { minor: number; count: number }>();
   for (let from = 0; ; from += 1000) {
     const { data, error } = await supabase
       .from('payouts')
-      .select('amount_minor, created_at')
+      .select('amount_minor, created_at, user_id')
       .gte('created_at', first.toISOString())
       .order('created_at', { ascending: true })
       .order('id', { ascending: true })
       .range(from, from + 999);
     if (error) throw new Error(`Could not read withdrawal requests: ${error.message}`);
-    const page = (data ?? []) as { amount_minor: number; created_at: string }[];
+    const page = (data ?? []) as { amount_minor: number; created_at: string; user_id: string }[];
     for (const p of page) {
+      // Hide test data: the same rule as the day's list on the page, so a day's count matches the rows it opens.
+      if (hideTest && isTestRow({ userId: p.user_id })) continue;
       const key = istDayKey(p.created_at);
       const cur = byDay.get(key) ?? { minor: 0, count: 0 };
       cur.minor += Number(p.amount_minor);

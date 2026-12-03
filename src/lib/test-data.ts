@@ -31,6 +31,14 @@ export function isTestPhone(phone: string | null | undefined): boolean {
 }
 
 /** A row is test data when any of its known markers says so. */
+/**
+ * The Jobs list's Hide test data rule (getTasks): a fake seed poster or an "[e2e]" title. The worker does not
+ * count there, so a figure shown beside that list (the held total) must use this rule too, not isTestRow.
+ */
+export function isTestJob(job: { posterId?: string | null; title?: string | null }): boolean {
+  return isTestUserId(job.posterId) || isTestTitle(job.title);
+}
+
 export function isTestRow(row: { id?: string | null; userId?: string | null; posterId?: string | null; title?: string | null; phone?: string | null }): boolean {
   return isTestUserId(row.userId) || isTestUserId(row.posterId) || isTestTitle(row.title) || isTestPhone(row.phone) || isTestUserId(row.id);
 }
