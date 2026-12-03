@@ -39,6 +39,8 @@ export default async function PayoutsPage({ searchParams }: { searchParams: SP }
   const histPage = Math.max(0, Math.floor(Number(one(sp.hp)) || 0));
 
   const canPay = staffCan(me.staffRole, 'money');
+  // Read once and shared: the day chart counts with the same Hide test data rule as the day's list below it.
+  const hiding = getHideTestData();
   const [mfa, queueAll, totals, historyAll, pos, rx, method, daily, dayRowsAll, v2, hide] = await Promise.all([
     mfaState(),
     getPayoutQueue(),
@@ -47,10 +49,10 @@ export default async function PayoutsPage({ searchParams }: { searchParams: SP }
     getMoneyPosition(),
     getRazorpayXState(),
     getPayoutMethod(),
-    getWithdrawalRequestsDaily(days),
+    hiding.then((h) => getWithdrawalRequestsDaily(days, h)),
     day ? getWithdrawalRequestsOn(day) : Promise.resolve([]),
     getV2(),
-    getHideTestData(),
+    hiding,
   ]);
   // Hide test data (v2 only; false with the gate off): fake seed people and their withdrawals leave every list on the page.
   const keep = (r: { user_id: string }) => !hide || !isTestRow({ userId: r.user_id });

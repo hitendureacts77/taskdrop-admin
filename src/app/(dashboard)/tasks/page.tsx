@@ -6,7 +6,7 @@ import { getHeldByTask } from '@/lib/data/tasks';
 import { lastPageIndex } from '@/lib/data/paging';
 import { titleMatches } from '@/lib/data/search';
 import { staffCanSee } from '@/lib/staff-roles';
-import { isTestRow } from '@/lib/test-data';
+import { isTestJob } from '@/lib/test-data';
 import { getHideTestData, getV2 } from '@/lib/v2-gate-server';
 
 export const metadata = { title: 'Jobs' };
@@ -35,7 +35,7 @@ export default async function TasksPage({ searchParams }: { searchParams: SP }) 
     const hideMoney = !staffCanSee(me.staffRole, 'money');
     const held = hideMoney ? new Map<string, number>() : await getHeldByTask(rows.map((r) => r.id));
     const heldTotal = escrow
-      ? escrow.filter((j) => j.funded && titleMatches(j.title, q) && (!hideTest || !isTestRow({ title: j.title }))).reduce((a, j) => a + j.escrowMinor, 0)
+      ? escrow.filter((j) => j.funded && titleMatches(j.title, q) && (!hideTest || !isTestJob({ posterId: j.posterId, title: j.title }))).reduce((a, j) => a + j.escrowMinor, 0)
       : null;
     return <TasksV2 now={new Date().toISOString()} filter={filter} q={q} page={page} pageSize={pageSize} rows={rows} total={total} heldTotal={hideMoney ? null : heldTotal} heldByTask={held} hideMoney={hideMoney} hideTest={hideTest} />;
   }
