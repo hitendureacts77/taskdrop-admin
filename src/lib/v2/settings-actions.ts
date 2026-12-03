@@ -223,3 +223,16 @@ export async function v2SetAiBlocked(_prev: ActionResult, form: FormData): Promi
   refresh();
   return { ok: true, message: blocked ? 'AI is stopped for this person.' : 'AI is allowed again for this person.' };
 }
+
+/** Task alerts on/off (admin_set_task_alerts). Fields: on ("true" | "false"), reason. */
+export async function v2SetTaskAlerts(_prev: ActionResult, form: FormData): Promise<ActionResult> {
+  const denied = await gate();
+  if (denied) return { ok: false, message: denied };
+  const on = str(form, 'on') === 'true';
+  const reason = str(form, 'reason').slice(0, 200);
+  if (!reason) return { ok: false, message: 'Say why, so the switch history explains it.' };
+  const { error } = await rpc('admin_set_task_alerts', { p_on: on, p_reason: reason });
+  if (error) return { ok: false, message: friendly(error.message) };
+  refresh();
+  return { ok: true, message: on ? 'Task alerts are on.' : 'Task alerts are off. No new alerts go out.' };
+}
