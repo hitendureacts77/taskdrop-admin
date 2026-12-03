@@ -5,6 +5,7 @@ import { setSwitch } from '@/lib/admin-actions';
 import { getSwitches, getTeam } from '@/lib/admin-config';
 import { requireSeeing } from '@/lib/data';
 import { getAiUsage } from '@/lib/data/ai-helper';
+import { getTaskAlerts } from '@/lib/data/task-alerts';
 import { getSettingValues, getSwitchHistory } from '@/lib/data/settings';
 import { mfaState } from '@/lib/mfa';
 import { mfaSwitchCheck } from '@/lib/mfa-switch';
@@ -19,7 +20,7 @@ export default async function SwitchesPage() {
   // Who has an authenticator, so turning the money code on can warn or refuse first (B112).
   const known = team.every((m) => m.authenticator !== null);
   if (v2) {
-    const [money, history, ai, chat] = await Promise.all([getSettingValues(['money_paused', 'money_flow', 'money_provider']), getSwitchHistory(), getAiUsage(), getSettingValues(['ai_chat_check_on', 'ai_chat_daily_cap', 'ai_brief_on'])]);
+    const [money, history, ai, taskAlerts, chat] = await Promise.all([getSettingValues(['money_paused', 'money_flow', 'money_provider']), getSwitchHistory(), getAiUsage(), getTaskAlerts(), getSettingValues(['ai_chat_check_on', 'ai_chat_daily_cap', 'ai_brief_on'])]);
     return (
       <SwitchesV2
         role={me.staffRole}
@@ -30,6 +31,7 @@ export default async function SwitchesPage() {
         money={{ money_paused: money.money_paused ?? null, money_flow: money.money_flow ?? null, money_provider: money.money_provider ?? null }}
         history={history}
         ai={ai}
+        taskAlerts={taskAlerts}
         aiChat={parseAiChatSettings(chat)}
       />
     );
