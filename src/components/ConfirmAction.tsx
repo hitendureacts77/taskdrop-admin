@@ -23,6 +23,7 @@ export function ConfirmAction({
   confirmLabel,
   asSwitch,
   choice,
+  extra,
 }: {
   action: FormAction;
   hidden: Record<string, string>;
@@ -38,6 +39,8 @@ export function ConfirmAction({
   asSwitch?: { on: boolean };
   /** A pick-one list shown above the text field, e.g. a staff role. */
   choice?: { name: string; label: string; options: { value: string; label: string }[]; defaultValue: string; help?: string };
+  /** More inputs, shown above the text field. Give them a name. */
+  extra?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   // Controlled, because React resets an action form's fields after every submit -- a typed UTR must survive an error.
@@ -92,6 +95,7 @@ export function ConfirmAction({
           {choice.help ? <small>{choice.help}</small> : null}
         </label>
       ) : null}
+      {extra}
       {field ? (
         <label className="confirm-field">
           <span>{field.label}</span>

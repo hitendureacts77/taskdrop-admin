@@ -6,6 +6,7 @@ import { inr, istDate, timeAgo } from '@/lib/format';
 import { initials } from '@/lib/labels';
 import { isTestUserId } from '@/lib/test-data';
 import { FindByContact } from './FindByContact';
+import { FixBirthDate } from './FixBirthDate';
 
 /**
  * Admin v2 People list (/users). Same data and links as today's UsersView; v2 table, tabs and chips.
@@ -117,6 +118,7 @@ export function PeopleList({ d, hideTest, contactsInExport }: { d: UsersData; hi
             <a className="v2-btn sm" href={`/api/crm/export?${exportQs.toString()}`} download>
               Download spreadsheet
             </a>
+            <FixBirthDate />
           </div>
         }
       />

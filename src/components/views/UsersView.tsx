@@ -6,7 +6,7 @@ import { USER_FILTERS } from '@/lib/data';
 import { istDate, timeAgo } from '@/lib/format';
 import { initials } from '@/lib/labels';
 import { Card, Empty, Money, PageHeader, Pager, Pill, SearchBox, Tabs } from '../ui';
-import { TagChip } from './PersonCrm';
+import { FixBirthDate, TagChip } from './PersonCrm';
 
 export type UsersData = {
   now: string;
@@ -77,6 +77,7 @@ export function UsersView({ d }: { d: UsersData }) {
         }
       />
       <Tabs label="Show" items={USER_FILTERS.filter((f) => !(d.hideMoney && f.key === 'money')).map((f) => ({ href: href({ filter: f.key, page: 0 }), label: f.label, active: f.key === d.filter }))} />
+      <FixBirthDate />
       {d.allTags.length ? (
         <nav className="tag-filter" aria-label="Filter by tag">
           <span className="muted small">Tag:</span>
