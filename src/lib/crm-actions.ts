@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { requireAdmin, isUuid } from './data';
 import { createClient } from './supabase/server';
 import { createClient as createServiceClient } from './supabase/service';
+import { contactQuery } from './contact-query';
 import { parseCriteria, type Criteria } from './crm';
 import { staffGate } from './staff';
 import { staffCanSee, type StaffRole } from './staff-roles';
@@ -201,6 +202,46 @@ export async function unsuspendUser(_prev: ActionResult, form: FormData): Promis
   revalidatePath('/users');
   revalidatePath('/crm');
   return { ok: true, message: `${name} can sign in again, and has been told.` };
+}
+
+const FIXED: Record<string, string> = {
+  account: 'Birth date saved. They can sign in now.',
+  still_suspended: 'Birth date saved. They are still suspended for another reason.',
+  next_sign_in:
+    'Saved. There is no account yet: ask them to sign up with that number or email within 30 days. On a locked phone they tap “Support fixed my birth date”.',
+};
+
+/**
+ * Correct a birth date that was typed wrong, for a person the age check locked out (user repo migration 335). With a
+ * person's page: that account. From the People page: the number or email they sign in with, which never goes into a
+ * web address or the audit line.
+ */
+export async function fixBirthDate(_prev: ActionResult, form: FormData): Promise<ActionResult> {
+  const me = await requireAdmin();
+  const denied = await staffGate('people');
+  if (denied) return { ok: false, message: denied };
+  const slow = await actionLimit(me.id, 'suspend');
+  if (slow) return { ok: false, message: slow };
+  const userId = str(form, 'userId');
+  const birthDate = str(form, 'birthDate');
+  const reason = str(form, 'reason');
+  const contact = userId ? null : contactQuery(str(form, 'contact'));
+  if (userId && !isUuid(userId)) return { ok: false, message: 'That person id looks wrong. Refresh the page.' };
+  if (!userId && !contact) return { ok: false, message: 'Type the whole phone number or the whole email address.' };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) return { ok: false, message: 'Pick their real date of birth.' };
+  if (!reason) return { ok: false, message: 'Say how you checked their age.' };
+  const r = await call('admin_fix_birth_date', {
+    p_birth_date: birthDate,
+    p_reason: reason.slice(0, 400),
+    p_user: userId || null,
+    p_phone: contact?.kind === 'phone' ? contact.value : null,
+    p_email: contact?.kind === 'email' ? contact.value : null,
+  });
+  if (r.error) return { ok: false, message: r.error };
+  if (userId) revalidatePath(`/users/${userId}`);
+  revalidatePath('/users');
+  revalidatePath('/crm');
+  return { ok: true, message: FIXED[String(r.data)] ?? 'Birth date saved.' };
 }
 
 // -------------------------------------------------------------- deletion --

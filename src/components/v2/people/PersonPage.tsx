@@ -6,8 +6,10 @@ import { MiniButton, BroadcastForm, NoteForm, TagForm } from '@/components/CrmFo
 import { OwnerForm } from '@/components/CrmOwnerForms';
 import { FinishButton, FollowUpForm } from '@/components/GrowthForms';
 import { TagChip } from '@/components/views/PersonCrm';
+import { FixBirthDate } from './FixBirthDate';
 import { USER_TABS, type UserTab } from '@/components/views/UserTabs';
 import type { PersonCrm, TimelineEvent } from '@/lib/crm';
+import { isAgeLock } from '@/lib/age-lock';
 import { deleteAccount, deleteNote, removeTag, suspendUser, unsuspendUser, updateNote } from '@/lib/crm-actions';
 import type { MoneySettings, UserDetail } from '@/lib/data';
 import { isTestName } from '@/lib/data';
@@ -162,6 +164,9 @@ export function PersonPage({
         <v2.Blocker
           title={`${u.name} is suspended.`}
           action={
+            isAgeLock(crm.suspension.reason) ? (
+            <FixBirthDate userId={u.id} />
+            ) : (
             <Confirm
               action={unsuspendUser}
               hidden={{ userId: u.id, name: first }}
@@ -179,6 +184,7 @@ export function PersonPage({
               }
               confirmLabel="Let them back in"
             />
+            )
           }
         >
           “{crm.suspension.reason}” · by {crm.suspension.by} · {istDateTime(crm.suspension.at)}. {first} can’t sign in or withdraw. Their jobs and money are exactly where they were.

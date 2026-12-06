@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import type { PersonCrm, Tag, TimelineEvent } from '@/lib/crm';
-import { deleteAccount, deleteNote, removeTag, suspendUser, unsuspendUser, updateNote } from '@/lib/crm-actions';
+import { isAgeLock } from '@/lib/age-lock';
+import { deleteAccount, deleteNote, fixBirthDate, removeTag, suspendUser, unsuspendUser, updateNote } from '@/lib/crm-actions';
 import type { UserDetail } from '@/lib/data';
 import { istDate, istDateTime } from '@/lib/format';
+import { BIRTH_DATE_RULE, BirthDateFields } from '../BirthDateFields';
 import { ConfirmAction } from '../ConfirmAction';
 import { BroadcastForm, MiniButton, NoteForm, TagForm } from '../CrmForms';
 import { OwnerForm } from '../CrmOwnerForms';
@@ -10,6 +12,23 @@ import { Card, Notice } from '../ui';
 
 export function TagChip({ tag }: { tag: Tag }) {
   return <span className={`tag tag-${tag.color}`}>{tag.name}</span>;
+}
+
+/** Support corrects a wrong birth date: for the open person, or for a number or email when nobody is open. */
+export function FixBirthDate({ userId }: { userId?: string }) {
+  return (
+    <ConfirmAction
+      action={fixBirthDate}
+      hidden={userId ? { userId } : {}}
+      trigger="Fix a wrong birth date"
+      tone="quiet"
+      title="Fix a wrong birth date?"
+      consequence={<>They can sign in again. {BIRTH_DATE_RULE}</>}
+      extra={<BirthDateFields contact={!userId} inputClass="field" labelClass="confirm-field" />}
+      field={{ name: 'reason', label: 'How did you check their age?', placeholder: 'e.g. saw their ID', required: true }}
+      confirmLabel="Save birth date"
+    />
+  );
 }
 
 /** The red banner on a suspended person's page, with the way back. */
@@ -22,6 +41,9 @@ export function SuspensionBanner({ userId, name, crm }: { userId: string; name: 
       <p>
         “{s.reason}” — by {s.by}, {istDateTime(s.at)}. {first} can’t sign in or withdraw. Their jobs and money are exactly where they were.
       </p>
+      {isAgeLock(s.reason) ? (
+        <FixBirthDate userId={userId} />
+      ) : (
       <ConfirmAction
         action={unsuspendUser}
         hidden={{ userId, name: first }}
@@ -32,6 +54,7 @@ export function SuspensionBanner({ userId, name, crm }: { userId: string; name: 
         field={{ name: 'note', label: 'Why (optional)', placeholder: 'e.g. sorted it out on a call' }}
         confirmLabel={`Yes, let ${first} back in`}
       />
+      )}
     </Notice>
   );
 }

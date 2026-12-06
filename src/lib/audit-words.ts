@@ -57,6 +57,7 @@ export const EXTRA_EVENT_WORDS: Record<string, string> = {
   'refunds.export': 'Exported the refunds owed',
   'ledger.export': 'Exported the earnings entries',
   'audit.export': 'Exported the audit log',
+  'people.fix_birth_date': 'Fixed a wrong birth date',
   'people.find_by_contact': 'Looked up a person by phone or email',
   'support.reply': 'Replied to a help request',
   'support.assign': 'Assigned a help request',
