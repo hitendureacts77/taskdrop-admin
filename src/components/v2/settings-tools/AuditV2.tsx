@@ -15,14 +15,13 @@ const LINES: { key: AuditScope; label: string }[] = [
 ];
 
 function hrefOf(r: AuditRow): string | null {
-  if (r.table === 'payouts' && r.targetId) return `/payouts/${r.targetId}`;
   if (r.personId) return `/users/${r.personId}`;
   if (r.taskId) return `/tasks/${r.taskId}`;
   return null;
 }
 
 function About({ r }: { r: AuditRow }) {
-  if (r.personId && r.table !== 'payouts') {
+  if (r.personId) {
     return (
       <div className="v2-muted wp8b-sm">
         About <Link href={`/users/${r.personId}`}>{r.personName}</Link>
@@ -33,13 +32,6 @@ function About({ r }: { r: AuditRow }) {
     return (
       <div className="v2-muted wp8b-sm">
         About job <Link href={`/tasks/${r.taskId}`}>{r.taskTitle ?? 'this job'}</Link>
-      </div>
-    );
-  }
-  if (r.table === 'payouts' && r.targetId) {
-    return (
-      <div className="v2-muted wp8b-sm">
-        About <Link href={`/payouts/${r.targetId}`}>this withdrawal</Link>
       </div>
     );
   }

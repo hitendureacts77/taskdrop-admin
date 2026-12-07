@@ -28,8 +28,6 @@ export const FEATURE_SWITCHES: FeatureSwitch[] = [
   { key: 'signin_whatsapp', label: 'Sign in with WhatsApp', help: 'Off: the WhatsApp option is hidden and refused. Needs the WhatsApp secrets set first.', defaultOff: true },
   { key: 'posting', label: 'Posting jobs', help: 'Off: nobody can post a new job.' },
   { key: 'bidding', label: 'Sending offers', help: 'Off: nobody can send a new offer on a job.' },
-  { key: 'topups', label: 'Wallet top-ups', help: 'Off: nobody can add money to their wallet.', money: true },
-  { key: 'withdrawals', label: 'Withdrawals', help: 'Off: nobody can ask to withdraw earnings.', money: true },
   { key: 'promotions', label: 'Promoting jobs', help: 'Off: nobody can promote a job.' },
   { key: 'chat_photos', label: 'Photos in chat', help: 'Off: people can send text only.' },
 ];
@@ -41,7 +39,7 @@ export const FEATURE_SWITCHES: FeatureSwitch[] = [
 export const REQUIRE_PHONE: FeatureSwitch = {
   key: 'require_phone_verified',
   label: 'Require a verified phone number',
-  help: 'Off: anyone can post, offer and withdraw. On: people with no confirmed phone number are asked to confirm it first. Google-only accounts are affected.',
+  help: 'Off: anyone can post and offer. On: people with no confirmed phone number are asked to confirm it first. Google-only accounts are affected.',
 };
 
 /** Whether the phone requirement is in force for a platform, and whether it comes from the Everywhere row. */

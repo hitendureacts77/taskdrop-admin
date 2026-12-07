@@ -28,7 +28,7 @@ export default async function SecurityPage() {
       <ConfigHeader active="security" />
       {state.required && !state.verified ? (
         <Notice tone="gold" icon="alert" title="Money actions are locked for this session.">
-          Payouts, refunds, dispute decisions, wallet changes, settings and admin roles need a code from your authenticator app.
+          Refunds, dispute decisions, settings and admin roles need a code from your authenticator app.
         </Notice>
       ) : null}
       <Card title="Authenticator app" sub="Signing in proves who you are once. Moving money asks again, with a code from your phone.">

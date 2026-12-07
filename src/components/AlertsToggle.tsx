@@ -6,7 +6,7 @@ import { useLive } from './LiveProvider';
 
 /**
  * The "Alerts" button in the top bar: a chime and a desktop notification when a
- * withdrawal, a failed payout, a dispute, a help request or a copyright notice
+ * dispute, a help request or a copyright notice
  * arrives that this person can act on. Their own choice, remembered in this
  * browser; their team setting can switch alerts off for them.
  */

@@ -36,7 +36,7 @@ export function ControlsView({ controls, devices, now: nowIso }: { controls: Con
             Each column is one place the app runs. <strong>Everywhere</strong> applies to all of them; a column for one platform can only add restrictions on top. Apps check this about once a minute and when they open. Turning something off hides it in the app and the server refuses it too.
           </Notice>
 
-          <Card title="Switches" sub="Click a switch, say why, and confirm. Withdrawals and top-ups also need your authenticator code." flush>
+          <Card title="Switches" sub="Click a switch, say why, and confirm. " flush>
             <div className="table-wrap">
               <table>
                 <thead>
@@ -94,8 +94,8 @@ export function ControlsView({ controls, devices, now: nowIso }: { controls: Con
                             title={on ? `Stop requiring a verified phone on ${p.label}?` : `Require a verified phone on ${p.label}?`}
                             consequence={
                               on
-                                ? 'Anyone can post, offer and withdraw again, with or without a confirmed phone number.'
-                                : `People on ${p.label} with no confirmed phone number can no longer post, send offers or withdraw until they confirm one. Google-only accounts are locked out of these until they add a phone. Money already in progress is not touched.`
+                                ? 'Anyone can post and offer again, with or without a confirmed phone number.'
+                                : `People on ${p.label} with no confirmed phone number can no longer post or send offers until they confirm one. Google-only accounts are locked out of these until they add a phone. Money already in progress is not touched.`
                             }
                             field={{ name: 'reason', label: 'Why' }}
                             confirmLabel={on ? 'Stop requiring' : 'Require phone'}

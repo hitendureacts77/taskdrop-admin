@@ -49,7 +49,7 @@ export async function getLiveSnapshot(role: StaffRole = 'admin'): Promise<LiveSn
     getNeedsYou(role, refundsRead).catch(() => null),
   ]);
   if (staffCanSee(role, 'money')) return { counters, events, nav, needs };
-  // A role that cannot see money gets no withdrawals, payouts, wallet changes or disputes, not even as counts.
+  // A role that cannot see money gets no disputes or refunds, not even as counts.
   return {
     counters: counters ? { ...counters, disputes_open: 0 } : counters,
     events: events ? events.filter((e) => !liveEventIsMoney(e.kind, e.summary)) : events,

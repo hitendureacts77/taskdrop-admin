@@ -14,7 +14,7 @@ import { setPrefCookie, useV2 } from './V2Frame';
 type Theme = 'light' | 'dark' | 'system';
 
 /**
- * v2 top bar: menu button (phone), global search, live chip, alerts, Payouts,
+ * v2 top bar: menu button (phone), global search, live chip, alerts, Money,
  * Needs you, date, theme button and the account menu (Hide test data, theme,
  * My security, Team & access, Sign out). The staging ribbon sits above it
  * (root layout).
@@ -102,8 +102,8 @@ export function V2TopBar({
           <AlertsToggle />
         </span>
         {seesMoney ? (
-          <Link href="/payouts" className="v2-iconbtn hide-sm" title="Workers' withdrawals: sent by RazorpayX or paid by hand">
-            <Icon name="send" size={16} /> Payouts
+          <Link href="/money" className="v2-iconbtn hide-sm" title="Earnings, escrow and the pay per task moves">
+            <Icon name="send" size={16} /> Money
           </Link>
         ) : null}
         {unlockMoney ? (

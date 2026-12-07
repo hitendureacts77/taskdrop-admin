@@ -7,8 +7,6 @@ import { Card, Empty, PageHeader, Pill, Tabs } from '../ui';
 import { ReadError, SetupNotice } from './SetupNotice';
 
 const KIND: Record<string, string> = {
-  withdrawal: 'Withdrawal',
-  payout_failed: 'Payout failed',
   support: 'Help request',
   dispute: 'Dispute',
   digest: 'Morning brief',
@@ -19,7 +17,7 @@ export function AlertsView({ view, read, now: nowIso, canMark }: { view: 'unread
   const heading = alertsHeading(read.alerts.length, read.unread, view, 100);
   return (
     <>
-      <PageHeader title="Alerts" sub="Messages the background jobs left for the team: waiting withdrawals, failed payouts, help requests, disputes and the daily digest." />
+      <PageHeader title="Alerts" sub="Messages the background jobs left for the team: help requests, disputes and the daily digest." />
       <Tabs
         label="Show"
         items={[
@@ -49,7 +47,7 @@ export function AlertsView({ view, read, now: nowIso, canMark }: { view: 'unread
               {read.alerts.map((a) => (
                 <li key={a.id}>
                   <span>
-                    <strong>{a.title}</strong> <Pill tone={a.kind === 'payout_failed' ? 'red' : a.readAt ? 'grey' : 'blue'}>{KIND[a.kind] ?? a.kind}</Pill>
+                    <strong>{a.title}</strong> <Pill tone={a.readAt ? 'grey' : 'blue'}>{KIND[a.kind] ?? a.kind}</Pill>
                     {a.body ? <span className="muted small block">{a.kind === 'digest' ? singularDigest(a.body) : a.body}</span> : null}
                     <span className="muted small block" title={istDateTime(a.createdAt)}>
                       {timeAgo(a.createdAt, now)}

@@ -92,8 +92,8 @@ test('staffRoleFromRead: only a real "no row" means a full admin (B120)', () => 
 });
 
 test('navCountsFor zeroes money counts for a role that may not see money (B129)', () => {
-  const nav = { payouts: 3, disputes: 2, refunds: 4, support: 5 };
-  assert.deepEqual(navCountsFor('sales', nav), { payouts: 0, disputes: 0, refunds: 0, support: 5 });
+  const nav = { disputes: 2, refunds: 4, support: 5 };
+  assert.deepEqual(navCountsFor('sales', nav), { disputes: 0, refunds: 0, support: 5 });
   for (const r of ['admin', 'finance', 'support', 'viewer'] as StaffRole[]) assert.deepEqual(navCountsFor(r, nav), nav);
 });
 

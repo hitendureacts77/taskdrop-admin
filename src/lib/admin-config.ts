@@ -2,7 +2,7 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Allowlist } from './allowlist';
 import { adminAllowlist, isAllowedIdentity } from './auth';
-import { getNavCounts, getRazorpayXState, getPayoutMethod, hasServiceKey, type NavCounts, type PayoutMethod, type RazorpayXState } from './data';
+import { getNavCounts, hasServiceKey, type NavCounts } from './data';
 import { createClient as createSessionClient } from './supabase/server';
 import { createClient as createServiceClient } from './supabase/service';
 import { emailFor, phoneFor } from './contact-mask';
@@ -36,7 +36,7 @@ export type TeamMember = {
   /** Also posts or works in the app. */
   otherRoles: string[];
   staffRole: StaffRole;
-  /** Gets staff alerts (withdrawals, disputes, help requests) in the app. */
+  /** Gets staff alerts (disputes, refunds, help requests) in the app. */
   notify: boolean;
   email: string | null;
   phone: string | null;
@@ -111,12 +111,9 @@ export type Switch = { key: string; on: boolean; updatedAt: string | null; exist
 export const SWITCH_KEYS = ['admin_require_mfa', 'dev_otp_for_all'] as const;
 export type SwitchKey = (typeof SWITCH_KEYS)[number];
 
-export async function getSwitches(): Promise<{ switches: Record<SwitchKey, Switch>; payoutMethod: PayoutMethod }> {
+export async function getSwitches(): Promise<{ switches: Record<SwitchKey, Switch> }> {
   const supabase = await createSessionClient();
-  const [{ data }, payoutMethod] = await Promise.all([
-    supabase.from('settings').select('key, value, updated_at').in('key', SWITCH_KEYS as unknown as string[]),
-    getPayoutMethod(),
-  ]);
+  const { data } = await supabase.from('settings').select('key, value, updated_at').in('key', SWITCH_KEYS as unknown as string[]);
   const rows = (data ?? []) as { key: string; value: unknown; updated_at: string | null }[];
   const switches = Object.fromEntries(
     SWITCH_KEYS.map((k) => {
@@ -126,7 +123,7 @@ export async function getSwitches(): Promise<{ switches: Record<SwitchKey, Switc
       return [k, { key: k, on, updatedAt: r?.updated_at ?? null, exists: Boolean(r) }];
     }),
   ) as Record<SwitchKey, Switch>;
-  return { switches, payoutMethod };
+  return { switches };
 }
 
 // ------------------------------------------------------------ integrations --
@@ -135,8 +132,6 @@ export type Integrations = {
   supabase: { projectRef: string; ok: boolean; ms: number | null; error: string | null };
   serviceKey: boolean;
   allowlist: Allowlist;
-  razorpayx: RazorpayXState;
-  payoutMethod: PayoutMethod;
   lastPayment: string | null;
   pushDevices: number | null;
   idleMinutes: number;
@@ -155,9 +150,7 @@ export async function getIntegrations(): Promise<Integrations> {
 
   const ping = await timed(() => supabase.from('settings').select('key', { head: true, count: 'exact' }));
   const service = serviceOrNull();
-  const [razorpayx, payoutMethod, lastPayment, pushDevices] = await Promise.all([
-    getRazorpayXState().catch((e: unknown) => ({ configured: false, balanceMinor: null, error: e instanceof Error ? e.message : 'No answer' })),
-    getPayoutMethod(),
+  const [lastPayment, pushDevices] = await Promise.all([
     service
       ? service
           .from('payments')
@@ -178,8 +171,6 @@ export async function getIntegrations(): Promise<Integrations> {
     supabase: { projectRef, ok: !ping.error, ms: ping.error ? null : ping.ms, error: ping.error },
     serviceKey: hasServiceKey(),
     allowlist: adminAllowlist(),
-    razorpayx,
-    payoutMethod,
     lastPayment,
     pushDevices,
     idleMinutes: Math.max(1, Number(process.env.ADMIN_IDLE_MINUTES) || 30),
@@ -221,8 +212,6 @@ export async function getHealth(): Promise<Health> {
     { name: 'Database', what: 'Reads the settings table', run: head('settings') },
     { name: 'Money ledger', what: 'platform_ledger', run: head('platform_ledger') },
     { name: 'Earnings totals', what: 'platform_earnings()', run: () => db.rpc('platform_earnings') },
-    { name: 'Payout queue', what: 'admin_payout_queue()', run: () => db.rpc('admin_payout_queue') },
-    { name: 'RazorpayX money position', what: 'admin_money_position() · migration 066', run: () => db.rpc('admin_money_position') },
     { name: 'Customer hub (CRM)', what: 'crm_notes · migration 071', run: head('crm_notes') },
     { name: 'Copyright notices', what: 'copyright_notices · migration 085', run: head('copyright_notices') },
     { name: 'Account deletion', what: 'account_deletions · migration 087', run: head('account_deletions') },

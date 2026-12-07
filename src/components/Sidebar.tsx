@@ -6,7 +6,7 @@ import { staffCanSee, type StaffRole, type StaffView } from '@/lib/staff-roles';
 import { Icon } from './Icon';
 import { useLive } from './LiveProvider';
 
-type Counts = { payouts: number; disputes: number; refunds: number; support: number };
+type Counts = { disputes: number; refunds: number; support: number };
 
 type Item = { href: string; label: string; icon: string; badge?: keyof Counts; alert?: boolean; /** The live "Needs you now" total. */ needs?: boolean; /** Left out of the menu for a role that cannot see this (staff-roles.ts, staffCanSee). */ view?: StaffView };
 
@@ -22,7 +22,6 @@ const SECTIONS: { title: string | null; items: Item[] }[] = [
     title: 'Money',
     items: [
       { href: '/money', label: 'Earnings & escrow', icon: 'money', view: 'money' },
-      { href: '/payouts', label: 'Payouts', icon: 'send', badge: 'payouts', alert: true, view: 'money' },
       { href: '/refunds', label: 'Refunds', icon: 'undo', badge: 'refunds', alert: true, view: 'money' },
       { href: '/money/reconcile', label: 'Money check', icon: 'check', view: 'money' },
     ],

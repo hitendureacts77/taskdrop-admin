@@ -5,7 +5,7 @@ import type { UserFilter, UserRow } from '@/lib/data';
 import { USER_FILTERS } from '@/lib/data';
 import { istDate, timeAgo } from '@/lib/format';
 import { initials } from '@/lib/labels';
-import { Card, Empty, Money, PageHeader, Pager, Pill, SearchBox, Tabs } from '../ui';
+import { Card, Empty, PageHeader, Pager, Pill, SearchBox, Tabs } from '../ui';
 import { FixBirthDate, TagChip } from './PersonCrm';
 
 export type UsersData = {
@@ -21,17 +21,14 @@ export type UsersData = {
   allTags: TagWithCount[];
   tagsByUser: Record<string, Tag[]>;
   suspended: Record<string, string>;
-  /** Sales does not see wallets (staff-roles.ts, staffCanSee). */
-  hideMoney?: boolean;
 };
 
 export const INTRO: Partial<Record<UserFilter, string>> = {
   new_today: 'Signed up today (Indian time).',
   available: 'Workers who switched on “available now” and haven’t switched off.',
   workers: 'People who finished worker sign-up and can quote for jobs.',
-  money: 'People with money in their TaskDrop wallet, ready or still clearing.',
   admins: 'People who can open this panel.',
-  suspended: 'People who can’t sign in or withdraw right now.',
+  suspended: 'People who can’t sign in right now.',
   deleted: 'Accounts that were deleted, by the person or by an admin. Their paid jobs and money records stay.',
 };
 
@@ -61,7 +58,7 @@ export function UsersView({ d }: { d: UsersData }) {
       <PageHeader
         crumbs={[{ label: 'People' }]}
         title="People"
-        sub={d.hideMoney ? 'Everyone who uses TaskDrop, as a poster, a worker or both. Click a name to see their jobs.' : 'Everyone who uses TaskDrop, as a poster, a worker or both. Click a name to see their jobs, wallet and payouts.'}
+        sub="Everyone who uses TaskDrop, as a poster, a worker or both. Click a name to see their jobs."
         right={
           <span className="head-controls">
             <SearchBox
@@ -76,7 +73,7 @@ export function UsersView({ d }: { d: UsersData }) {
           </span>
         }
       />
-      <Tabs label="Show" items={USER_FILTERS.filter((f) => !(d.hideMoney && f.key === 'money')).map((f) => ({ href: href({ filter: f.key, page: 0 }), label: f.label, active: f.key === d.filter }))} />
+      <Tabs label="Show" items={USER_FILTERS.map((f) => ({ href: href({ filter: f.key, page: 0 }), label: f.label, active: f.key === d.filter }))} />
       <FixBirthDate />
       {d.allTags.length ? (
         <nav className="tag-filter" aria-label="Filter by tag">
@@ -115,7 +112,6 @@ export function UsersView({ d }: { d: UsersData }) {
                   <th className="th">Name</th>
                   <th className="th">Does</th>
                   <th className="th">Rating</th>
-                  {d.hideMoney ? null : <th className="th num">Wallet</th>}
                   <th className="th">Joined</th>
                   <th className="th">Last seen</th>
                 </tr>
@@ -156,16 +152,6 @@ export function UsersView({ d }: { d: UsersData }) {
                       {u.posterReviews ? `★ ${u.posterRating.toFixed(1)} as poster (${u.posterReviews})` : null}
                       {!u.workerReviews && !u.posterReviews ? <span className="muted">No reviews</span> : null}
                     </td>
-                    {d.hideMoney ? null : (
-                      <td className="td num">
-                        <Money minor={u.walletMinor} />
-                        {u.clearingMinor ? (
-                          <span className="muted small block">
-                            + <Money minor={u.clearingMinor} /> clearing
-                          </span>
-                        ) : null}
-                      </td>
-                    )}
                     <td className="td nowrap">{istDate(u.joinedAt)}</td>
                     <td className="td nowrap muted">{u.lastSeenAt ? timeAgo(u.lastSeenAt, now) : '—'}</td>
                   </ClickRow>

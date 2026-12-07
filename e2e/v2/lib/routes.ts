@@ -12,13 +12,10 @@ async function firstId(table: string, filter?: (q: any) => any): Promise<string 
 
 export const AREAS: Record<string, () => Promise<Route[]>> = {
   money: async () => {
-    const payout = await firstId('payouts');
     return [
       { path: '/money', name: 'Earnings & escrow', money: true },
       { path: '/money/entries', name: 'Entries', money: true },
       { path: '/money/reconcile', name: 'Money check', money: true },
-      { path: '/payouts', name: 'Payouts', money: true },
-      ...(payout ? [{ path: `/payouts/${payout}`, name: 'Payout detail', money: true }] : []),
       { path: '/refunds', name: 'Refunds', money: true },
     ];
   },

@@ -13,8 +13,6 @@ const PLAIN: Record<string, string> = {
   Database: 'Reads the settings',
   'Money ledger': 'Reads the money book',
   'Earnings totals': 'Adds up TaskDrop’s earnings',
-  'Payout queue': 'Reads waiting withdrawals',
-  'RazorpayX money position': 'Compares money held with money owed',
   'Customer hub (CRM)': 'Reads customer notes and tags',
   'Copyright notices': 'Reads the notices list',
   'Account deletion': 'Reads deletion requests',
@@ -58,7 +56,6 @@ export function HealthV2({ h, role, appEnv }: { h: Health; role: StaffRole; appE
   const failing = h.checks.filter((c) => !c.ok);
   const moneyLine = moneyHealthLine(h.moneyOpen);
   const queues = [
-    { label: 'Payouts', n: h.queues.payouts, href: '/payouts' },
     { label: 'Disputes', n: h.queues.disputes, href: '/disputes' },
     { label: 'Refunds', n: h.queues.refunds, href: '/refunds' },
     { label: 'Help requests', n: h.queues.support, href: '/support' },

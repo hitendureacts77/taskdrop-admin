@@ -5,8 +5,8 @@ import { MONEY_ALERT_KINDS } from './alerts-text';
 import { TEST_ID_HIGH, TEST_ID_LOW } from './test-data';
 
 /**
- * Messages the background jobs leave for the team (migration 090): a withdrawal
- * waiting, a payout that failed, a help request, the daily digest. Callers must
+ * Messages the background jobs leave for the team (migration 090): a help request,
+ * a dispute, the daily digest. Callers must
  * call requireAdmin() first; row level security lets only admins read them.
  * Says plainly when the table is not there yet instead of failing the page.
  */

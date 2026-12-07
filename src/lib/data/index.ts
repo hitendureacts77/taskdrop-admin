@@ -1,7 +1,6 @@
 // Every admin read, split by area. Import from "@/lib/data" as before.
 export { requireAdmin, requireSeeing, hasServiceKey } from './shared';
 export * from './totals';
-export * from './payouts';
 export * from './people';
 export * from './money';
 export * from './settings';

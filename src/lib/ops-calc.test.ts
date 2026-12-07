@@ -78,7 +78,7 @@ test('toolLinks shows a dashboard link only for an https URL', () => {
 // ---- v2 Business reports helpers (ops-reports.ts) ----
 import { changePct, chartBuckets, chartUnit, dayLabel, quotedShare, retentionTint } from './ops-reports.ts';
 
-const dayRow = (day: string, funded: number, revenue: number) => ({ day, newPeople: 0, jobsPosted: 0, jobsFinished: 0, cancellations: 0, disputesDecided: 0, fundedMinor: funded, topupMinor: 0, revenueMinor: revenue });
+const dayRow = (day: string, funded: number, revenue: number) => ({ day, newPeople: 0, jobsPosted: 0, jobsFinished: 0, cancellations: 0, disputesDecided: 0, fundedMinor: funded, revenueMinor: revenue });
 
 test('chartUnit: day up to 30, week for 90, month for a year', () => {
   assert.equal(chartUnit(7), 'day');

@@ -8,7 +8,7 @@ import { initials } from '@/lib/labels';
 import { ConfirmAction } from '../ConfirmAction';
 import { BroadcastForm, MiniButton, SegmentSaveForm } from '../CrmForms';
 import { BulkOwnerForm, PickBox, SelectAllBox } from '../CrmOwnerForms';
-import { Card, Empty, HowItWorks, Money, PageHeader, Pager, Pill, StatLink, Tabs } from '../ui';
+import { Card, Empty, HowItWorks, PageHeader, Pager, Pill, StatLink, Tabs } from '../ui';
 import { TagChip } from './PersonCrm';
 
 // ------------------------------------------------------------------- hub --
@@ -55,7 +55,7 @@ export function CrmHubView({ o, now: nowIso }: { o: CrmOverview; now: string }) 
             Open anyone from <Link href="/users">People</Link> to add private notes, tags and follow-up reminders, send them a message, or suspend them.
           </>,
           <>
-            <Link href="/crm/segments">Segments</Link> find groups by what they do (workers who haven’t been seen for 30 days, people with money in their wallet…). Save one and it keeps itself up to date.
+            <Link href="/crm/segments">Segments</Link> find groups by what they do (workers who haven’t been seen for 30 days, people who never posted a job…). Save one and it keeps itself up to date.
           </>,
           <>
             <Link href="/crm/messages">Messages</Link> go to a person or a group, land in their TaskDrop notifications, and send a push to phones with the app.
@@ -108,7 +108,7 @@ export function CrmHubView({ o, now: nowIso }: { o: CrmOverview; now: string }) 
         </div>
 
         <div className="stack">
-          <Card title="Suspended" sub="Can’t sign in or withdraw. Their jobs and money are untouched.">
+          <Card title="Suspended" sub="Can’t sign in. Their jobs and money are untouched.">
             {o.suspended.length ? (
               <ul className="plain-list">
                 {o.suspended.map((s) => (
@@ -219,8 +219,6 @@ export type SegmentsData = {
   me: string;
   /** Whether the signed-in staff role may change owners (people area). */
   canEdit: boolean;
-  /** Sales does not see wallets (staff-roles.ts, staffCanSee). */
-  hideMoney?: boolean;
 };
 
 export function SegmentsView({ d }: { d: SegmentsData }) {
@@ -284,12 +282,6 @@ export function SegmentsView({ d }: { d: SegmentsData }) {
               ))}
             </select>
           </label>
-          {d.hideMoney ? null : (
-            <label className="confirm-field">
-              <span>Wallet holds at least (₹)</span>
-              <input name="minwallet" type="number" min={0} step="1" className="field" defaultValue={c.min_wallet_minor ? c.min_wallet_minor / 100 : ''} placeholder="any amount" />
-            </label>
-          )}
           <label className="confirm-field">
             <span>Uses</span>
             <select name="platform" defaultValue={c.platform ?? ''} className="field">
@@ -373,7 +365,6 @@ export function SegmentsView({ d }: { d: SegmentsData }) {
                   ) : null}
                   <th className="th">Name</th>
                   <th className="th">Does</th>
-                  {d.hideMoney ? null : <th className="th num">Wallet</th>}
                   <th className="th">Joined</th>
                   <th className="th">Last seen</th>
                   <th className="th">Owner</th>
@@ -410,11 +401,6 @@ export function SegmentsView({ d }: { d: SegmentsData }) {
                         {u.suspended ? <Pill tone="red">Suspended</Pill> : null}
                       </span>
                     </td>
-                    {d.hideMoney ? null : (
-                      <td className="td num">
-                        <Money minor={u.walletMinor + u.clearingMinor} />
-                      </td>
-                    )}
                     <td className="td nowrap">{istDate(u.joinedAt)}</td>
                     <td className="td nowrap muted">{u.lastSeenAt ? timeAgo(u.lastSeenAt, now) : '—'}</td>
                     <td className="td nowrap">{u.owner ? u.owner.name : <span className="muted">—</span>}</td>

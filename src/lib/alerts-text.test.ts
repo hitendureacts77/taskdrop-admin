@@ -3,7 +3,6 @@ import { test } from 'node:test';
 import { alertKind, alertLink, alertsHeading, digestParts, groupAlerts, plainAlertBody, singularDigest } from './alerts-text.ts';
 
 test('alert kinds read as plain words', () => {
-  assert.equal(alertKind('payout_failed').label, 'Payout failed');
   assert.equal(alertKind('self_dealing').label, 'Possible self-dealing');
   assert.equal(alertKind('outbox_stuck').label, 'Background jobs not receiving events');
   assert.equal(alertKind('something_new').label, 'Other alert');
@@ -14,8 +13,7 @@ test('alerts link to the thing they are about', () => {
   assert.deepEqual(alertLink('support', { ticket_id: t }), { href: `/support/${t}`, label: 'Open the help request' });
   assert.deepEqual(alertLink('dispute', { task_id: t }), { href: `/tasks/${t}`, label: 'Open the job' });
   assert.deepEqual(alertLink('self_dealing', { taskId: t }), { href: `/tasks/${t}`, label: 'Open the job' });
-  assert.deepEqual(alertLink('withdrawal', { payout_id: t }), { href: `/payouts/${t}`, label: 'Open the withdrawal' });
-  assert.equal(alertLink('withdrawal', { payout_id: t }, false), null);
+  assert.equal(alertLink('withdrawal', { payout_id: t }), null);
   assert.equal(alertLink('reconcile', {}, false), null);
   assert.equal(alertLink('self_dealing', { taskId: 'not-an-id' }), null);
   assert.deepEqual(alertLink('support', { ticket_id: '../x' }), { href: '/support', label: 'Open Help requests' });
@@ -54,7 +52,6 @@ test('noisy alerts are grouped under the newest', () => {
 test('a lone 1 gets the singular word', () => {
   assert.equal(singularDigest('1 new people (10 in all)'), '1 new person (10 in all)');
   assert.equal(singularDigest('1 jobs posted, 1 finished'), '1 job posted, 1 finished');
-  assert.equal(singularDigest('1 withdrawals waiting'), '1 withdrawal waiting');
   assert.equal(singularDigest('1 open disputes, 1 open help requests'), '1 open dispute, 1 open help request');
 });
 

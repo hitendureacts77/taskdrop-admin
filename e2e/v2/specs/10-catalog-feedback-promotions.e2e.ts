@@ -134,7 +134,6 @@ test.describe('catalog-feedback-promotions: (b) and (c)', () => {
       const live = async () => ((await api<any[]>(s, 'promotions/listPromotions', {})).data ?? []).find((x: any) => x.id === promo.id);
       const before = await live();
       assert(before?.status === 'active', `the app does not show the promotion as running (${before?.status})`);
-      const w0 = (await db.from('wallets').select('balance_minor, credits_minor').eq('user_id', PAIR.poster).single()).data as any;
       const w = await adminAs(browser, 'finance');
       await w.page.goto('/promotions');
       await settle(w.page);
@@ -150,15 +149,12 @@ test.describe('catalog-feedback-promotions: (b) and (c)', () => {
         return x && x.status !== 'active' ? x : null;
       }, 30_000);
       // B11 (user repo migration 257): the unused part goes back as a Razorpay refund of the promotion's own
-      // payment (Plan B holds no balance), never as a wallet credit.
+      // payment (Plan B holds no balance).
       const { data: p2 } = await db.from('task_promotions').select('status, spent_minor, settled_at, refund_due_minor, payment_id').eq('id', promo.id).single();
       const unused = Math.max(Number(promo.amount_minor) - Math.min(Number(p2?.spent_minor ?? 0), Number(promo.amount_minor)), 0);
       assert(Number((p2 as any)?.refund_due_minor) === unused, `owed back ${(p2 as any)?.refund_due_minor}, expected ${unused}`);
       const pay = (await db.from('payments').select('refunded_minor, refund_ref').eq('id', (p2 as any)?.payment_id).single()).data as any;
       assert(Number(pay?.refunded_minor) === unused && (unused === 0 || Boolean(pay?.refund_ref)), `unused part ₹${unused / 100} expected refunded on the payment, saw ${JSON.stringify(pay)}`);
-      const w1 = (await db.from('wallets').select('balance_minor, credits_minor').eq('user_id', PAIR.poster).single()).data as any;
-      const walletMoved = Number(w1.balance_minor) + Number(w1.credits_minor) - Number(w0.balance_minor) - Number(w0.credits_minor);
-      assert(walletMoved === 0, `the wallet moved by ₹${walletMoved / 100}; the refund must go to the payment`);
       const notes = (await api<any[]>(s, 'notifications/listNotifications', { limit: 30 })).data ?? [];
       const n = notes.find((x: any) => x.kind === 'admin_promo_stopped' && x.task_id === promo.task_id);
       assert(n, 'the poster was not told the promotion was stopped');

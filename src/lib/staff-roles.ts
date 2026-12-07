@@ -11,14 +11,14 @@ export type StaffArea = 'money' | 'people' | 'admin';
 
 export const STAFF_ROLES: { value: StaffRole; label: string; short: string }[] = [
   { value: 'admin', label: 'Admin', short: 'Everything, including settings and the team' },
-  { value: 'finance', label: 'Finance', short: 'Payouts, refunds, wallet changes and disputes' },
+  { value: 'finance', label: 'Finance', short: 'Refunds, disputes and the money pages' },
   { value: 'support', label: 'Support', short: 'Help requests, customer notes, tags, messages, suspensions and copyright' },
   { value: 'sales', label: 'Sales', short: 'Customers, notes, follow-ups, leads and moderation' },
   { value: 'viewer', label: 'Viewer', short: 'Sees everything, changes nothing' },
 ];
 
 export const AREA_LABEL: Record<StaffArea, string> = {
-  money: 'Money: payouts, refunds, wallet changes, disputes',
+  money: 'Money: refunds, pay per task moves, disputes',
   people: 'People: help requests, CRM, suspensions, copyright',
   admin: 'Admin: settings, switches, the team, deleting accounts',
 };
@@ -57,7 +57,7 @@ export function staffCan(role: StaffRole, area: StaffArea): boolean {
  * What a role may SEE, apart from what it may change. Most roles read the whole
  * panel; Sales is the exception: it works with customers, jobs and leads, so the
  * company's money and the panel's settings are hidden from it, not just locked.
- * 'money' covers earnings, payouts, refunds, disputes, promotions and business
+ * 'money' covers earnings, refunds, disputes, promotions and business
  * reports; 'settings' covers Admin & configuration and the team.
  */
 export type StaffView = 'money' | 'settings';
@@ -67,8 +67,8 @@ export function staffCanSee(role: StaffRole, _view: StaffView): boolean {
 }
 
 /** The sidebar counts with company money zeroed for a role that may not see it (B129). */
-export function navCountsFor<T extends { payouts: number; disputes: number; refunds: number }>(role: StaffRole, nav: T): T {
-  return staffCanSee(role, 'money') ? nav : { ...nav, payouts: 0, disputes: 0, refunds: 0 };
+export function navCountsFor<T extends { disputes: number; refunds: number }>(role: StaffRole, nav: T): T {
+  return staffCanSee(role, 'money') ? nav : { ...nav, disputes: 0, refunds: 0 };
 }
 
 /**
@@ -79,7 +79,7 @@ export function staffCanMarkAlerts(role: StaffRole): boolean {
   return role !== 'viewer';
 }
 
-/** Live events that show company money (withdrawals, payouts, wallet changes, disputes). */
+/** Live events that show company money (disputes; the retired withdrawal and wallet kinds stay hidden from Sales if old ones are still stored). */
 export function liveEventIsMoney(kind: string, summary: Record<string, unknown> | null | undefined): boolean {
   if (kind === 'withdrawal_requested' || kind === 'payout_status' || kind === 'wallet_adjustment') return true;
   return kind === 'task_status' && summary?.to === 'DISPUTED';

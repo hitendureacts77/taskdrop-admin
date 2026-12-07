@@ -11,11 +11,11 @@ import { USER_TABS, type UserTab } from '@/components/views/UserTabs';
 import type { PersonCrm, TimelineEvent } from '@/lib/crm';
 import { isAgeLock } from '@/lib/age-lock';
 import { deleteAccount, deleteNote, removeTag, suspendUser, unsuspendUser, updateNote } from '@/lib/crm-actions';
-import type { MoneySettings, UserDetail } from '@/lib/data';
+import type { UserDetail } from '@/lib/data';
 import { isTestName } from '@/lib/data';
 import { inr, istDate, istDateTime, phone, timeAgo } from '@/lib/format';
 import type { FollowUp, Read } from '@/lib/growth';
-import { initials, payoutStatus, taskStatus, type Tone as OldTone } from '@/lib/labels';
+import { initials, taskStatus, type Tone as OldTone } from '@/lib/labels';
 import { signOutEverywhere } from '@/lib/session-actions';
 import { isTestTitle, isTestUserId } from '@/lib/test-data';
 import type { UserAuditEntry, UserDevice, UserPayment, UserSignIn, UserWarning } from '@/lib/user360';
@@ -28,11 +28,11 @@ const TONE: Record<OldTone, v2.Tone> = { green: 'ok', blue: 'earn', gold: 'wait'
 /** What each delete blocker means for the admin (same words as today's DeleteAccountCard). */
 const BLOCKER_FOR_ADMIN: Record<string, (first: string) => string> = {
   ADMIN: (f) => `${f} is an admin. Remove the admin role first.`,
-  BALANCE: (f) => `${f}’s wallet isn’t at zero. Pay it out to them, or settle it, first.`,
-  CLEARING: (f) => `Some of ${f}’s earnings are still clearing into their wallet.`,
-  PAYOUT: (f) => `A withdrawal is still on its way to ${f}.`,
+  BALANCE: (f) => `${f} still has money held for them. Let it be paid out or settled first.`,
+  CLEARING: (f) => `Some of ${f}’s earnings are still on their way to them.`,
+  PAYOUT: (f) => `A payment is still on its way to ${f}.`,
   TASKS_ACTIVE: (f) => `A job ${f} posted is in progress or in dispute.`,
-  TASKS_FUNDED: (f) => `An open job ${f} posted is already paid for. Cancel it so the money goes back to their wallet.`,
+  TASKS_FUNDED: (f) => `An open job ${f} posted is already paid for. Cancel it so the money goes back to them.`,
   WORK_ACTIVE: (f) => `${f} is working on a job right now.`,
   PROMOTION: (f) => `A promotion of ${f}’s is still running or not settled yet.`,
   PAYMENT_PENDING: (f) => `A payment ${f} started in the last hour is still going through.`,
@@ -49,7 +49,6 @@ export type PersonTabs = {
 
 export function PersonPage({
   u,
-  settings,
   now: nowIso,
   crm,
   timeline,
@@ -60,7 +59,6 @@ export function PersonPage({
   data,
 }: {
   u: UserDetail;
-  settings: MoneySettings;
   now: string;
   crm: PersonCrm;
   timeline: TimelineEvent[];
@@ -140,8 +138,8 @@ export function PersonPage({
                   title={`Suspend ${u.name}?`}
                   body={
                     <ul>
-                      <li>{first} is signed out now and can’t sign in or withdraw until you let them back in.</li>
-                      <li>Their jobs and wallet money stay exactly as they are.</li>
+                      <li>{first} is signed out now and can’t sign in until you let them back in.</li>
+                      <li>Their jobs and money stay exactly as they are.</li>
                       <li>You can undo this any time. Admins can’t be suspended.</li>
                     </ul>
                   }
@@ -158,7 +156,7 @@ export function PersonPage({
         <v2.Note title="This account was deleted">
           {u.deletion.by ? <>Deleted by {u.deletion.by}</> : <>The person deleted it themselves</>}, {istDateTime(u.deletion.at)}
           {u.deletion.reason ? <> · “{u.deletion.reason}”</> : null}. Their name, contact details and sign-in are gone and it can’t be signed in to again. Paid jobs,
-          payments and withdrawals stay for the records, as “Deleted user”.
+          payments stay for the records, as “Deleted user”.
         </v2.Note>
       ) : crm.suspension ? (
         <v2.Blocker
@@ -187,7 +185,7 @@ export function PersonPage({
             )
           }
         >
-          “{crm.suspension.reason}” · by {crm.suspension.by} · {istDateTime(crm.suspension.at)}. {first} can’t sign in or withdraw. Their jobs and money are exactly where they were.
+          “{crm.suspension.reason}” · by {crm.suspension.by} · {istDateTime(crm.suspension.at)}. {first} can’t sign in. Their jobs and money are exactly where they were.
         </v2.Blocker>
       ) : null}
 
@@ -203,11 +201,11 @@ export function PersonPage({
   );
 
   let body: ReactNode;
-  if (tab === 'money' && !hideMoney) body = <MoneyTab u={u} payments={data.payments ?? null} settings={settings} />;
+  if (tab === 'money' && !hideMoney) body = <MoneyTab payments={data.payments ?? null} />;
   else if (tab === 'followups' && data.followUps) body = <FollowUpsTab userId={u.id} items={data.followUps.items} staff={crm.staff} me={data.followUps.me} now={now} />;
   else if (tab === 'devices' && data.devices) body = <DevicesTab u={u} now={now} {...data.devices} />;
   else if (tab === 'audit' && data.audit) body = <AuditTab entries={data.audit} />;
-  else body = <Overview u={u} settings={settings} now={now} crm={crm} timeline={timeline} hideMoney={hideMoney} hideTest={hideTest} warnings={warnings} />;
+  else body = <Overview u={u} now={now} crm={crm} timeline={timeline} hideMoney={hideMoney} hideTest={hideTest} warnings={warnings} />;
 
   return (
     <>
@@ -219,7 +217,6 @@ export function PersonPage({
 
 function Overview({
   u,
-  settings,
   now,
   crm,
   timeline,
@@ -228,7 +225,6 @@ function Overview({
   warnings,
 }: {
   u: UserDetail;
-  settings: MoneySettings;
   now: Date;
   crm: PersonCrm;
   timeline: TimelineEvent[];
@@ -244,16 +240,6 @@ function Overview({
   return (
     <v2.Grid cols="main">
       <div className="wp3-stack">
-        {hideMoney ? null : (
-          <v2.Card title={`${first}’s wallet`} sub="Money TaskDrop holds for this person. It is theirs, not TaskDrop’s.">
-            <v2.Grid cols={2}>
-              <v2.Tile small tone="blue" label="Ready to withdraw" value={inr(u.walletMinor)} foot={<a href="#withdrawals">Their withdrawals →</a>} />
-              <v2.Tile small label="Still clearing" value={inr(u.clearingMinor)} foot={`Withdrawable ${settings.clearingDays} days after approval.`} />
-            </v2.Grid>
-            <Corrections u={u} />
-          </v2.Card>
-        )}
-
         <v2.Card title="Notes & follow-ups" sub="Private to staff. Add a reminder date and it shows on the Customer hub when it’s due.">
           <Lock area="people">
             <NoteForm userId={u.id} />
@@ -467,35 +453,6 @@ function Overview({
           ) : null}
         </v2.Card>
 
-        {hideMoney ? null : (
-          <v2.Card title="Withdrawals" sub="Click one to see it, or pay it if it is waiting." id="withdrawals">
-            {u.payouts.length ? (
-              <ul className="wp3-list">
-                {u.payouts.map((p) => {
-                  const st = payoutStatus(p.status, first);
-                  return (
-                    <li key={p.id}>
-                      <Link href={`/payouts/${p.id}`} className="wp3-spread wp3-link">
-                        <span>
-                          <b>{inr(p.amount_minor)}</b>
-                          <span className="small v2-muted block">
-                            {istDateTime(p.updated_at)}
-                            {p.reference ? ` · ref ${p.reference}` : ''}
-                            {p.failure_note ? ` · ${p.failure_note}` : ''}
-                          </span>
-                        </span>
-                        <v2.Pill tone={TONE[st.tone]}>{st.label}</v2.Pill>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <p className="small v2-muted">Never withdrawn.</p>
-            )}
-          </v2.Card>
-        )}
-
         <v2.Card
           title={
             <>
@@ -571,8 +528,8 @@ function Overview({
                 title={`Delete ${u.name}’s account?`}
                 body={
                   <ul>
-                    <li>{first} is signed out everywhere and their name, photo, contact details, saved payout details and sign-in methods are removed.</li>
-                    <li>Jobs that went ahead, payments and withdrawals stay, shown as “Deleted user”, as the law requires.</li>
+                    <li>{first} is signed out everywhere and their name, photo, contact details, saved payment details and sign-in methods are removed.</li>
+                    <li>Jobs that went ahead and payments stay, shown as “Deleted user”, as the law requires.</li>
                     <li>
                       <b>This can’t be undone.</b> Their phone number or Google account would make a new, empty account if used again.
                     </li>
@@ -593,32 +550,6 @@ function Overview({
   );
 }
 
-function Corrections({ u }: { u: UserDetail }) {
-  return (
-    <>
-      <p className="small wp3-subhead">Manual corrections</p>
-      {u.adjustments.length ? (
-        <ul className="wp3-list">
-          {u.adjustments.map((x, i) => (
-            <li key={i}>
-              <span className="small">
-                {x.reason}
-                <span className="v2-muted block">{istDateTime(x.createdAt)}</span>
-              </span>
-              <b className={x.deltaMinor < 0 ? 'wp3-neg' : undefined}>
-                {x.deltaMinor > 0 ? '+' : ''}
-                {inr(x.deltaMinor)}
-              </b>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="small v2-muted">None.</p>
-      )}
-    </>
-  );
-}
-
 function paymentStatus(status: string): { label: string; tone: v2.Tone } {
   if (status === 'paid') return { label: 'Paid', tone: 'ok' };
   if (status === 'failed') return { label: 'Failed', tone: 'danger' };
@@ -626,16 +557,12 @@ function paymentStatus(status: string): { label: string; tone: v2.Tone } {
   return { label: 'Waiting', tone: 'wait' };
 }
 
-function MoneyTab({ u, payments, settings }: { u: UserDetail; payments: UserPayment[] | null; settings: MoneySettings }) {
+function MoneyTab({ payments }: { payments: UserPayment[] | null }) {
   const paidIn = (payments ?? []).filter((p) => p.status === 'paid').reduce((s, p) => s + p.amountMinor, 0);
-  const withdrawn = u.payouts.filter((p) => p.status === 'paid').reduce((s, p) => s + p.amount_minor, 0);
   return (
     <>
       <v2.Grid cols={4} className="wp3-keep2">
-        <v2.Tile tone="blue" label="Ready to withdraw" value={inr(u.walletMinor)} />
-        <v2.Tile label="Still clearing" value={inr(u.clearingMinor)} foot={`withdrawable ${settings.clearingDays} days after approval`} />
         <v2.Tile label="Paid in" value={payments ? inr(paidIn) : '—'} foot="shown payments" />
-        <v2.Tile label="Withdrawn" value={inr(withdrawn)} foot="shown withdrawals" />
       </v2.Grid>
       <v2.Grid cols="main" className="wp3-mt">
         <v2.Card title="Payments in" sub="Funding a job or topping up. The latest 50.">
@@ -659,7 +586,7 @@ function MoneyTab({ u, payments, settings }: { u: UserDetail; payments: UserPaym
                         'Funding a job'
                       )
                     ) : (
-                      'Wallet top-up'
+                      'Another payment'
                     ),
                     <v2.Pill key="s" tone={st.tone}>{st.label}</v2.Pill>,
                     inr(p.amountMinor),
@@ -669,9 +596,6 @@ function MoneyTab({ u, payments, settings }: { u: UserDetail; payments: UserPaym
               empty="No payments in"
             />
           )}
-        </v2.Card>
-        <v2.Card title="Manual corrections" sub="Changes an admin made to their wallet.">
-          <Corrections u={u} />
         </v2.Card>
       </v2.Grid>
     </>

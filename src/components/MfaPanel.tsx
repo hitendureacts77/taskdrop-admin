@@ -157,7 +157,7 @@ export function MfaPanel({ required, enrolled, verified }: Props) {
       ) : (
         <>
           <p>
-            Money actions — payouts, refunds, dispute decisions, wallet changes, settings and admin roles — need a code from an
+            Money actions — refunds, dispute decisions, settings and admin roles — need a code from an
             authenticator app on your phone, on top of your sign-in. Set one up once; after that you enter a code each time you
             sign in.
           </p>

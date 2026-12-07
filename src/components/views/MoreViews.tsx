@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ClickCard, ClickRow } from '../Clickable';
 import type { PlatformStats, PromotionRow, SettingRow, TaskRow, UserRow } from '@/lib/data';
-import { inr, istDate, istDateTime, pct } from '@/lib/format';
+import { istDate, istDateTime, pct } from '@/lib/format';
 import { readableSetting } from '@/lib/setting-input';
 import { PROMOTION_STATUS, taskStatus } from '@/lib/labels';
 import { ConfirmAction, type FormAction } from '../ConfirmAction';
@@ -111,7 +111,7 @@ const SETTINGS: Record<string, Info> = {
   worker_commission_pct: {
     label: 'Commission TaskDrop keeps',
     help:
-      'Share of the job price TaskDrop keeps when a poster approves. Read-only here: the database re-reads it when approved earnings finish clearing, so changing it would move money on jobs already approved. Change it in a migration when nothing is clearing.',
+      'Share of the job price TaskDrop keeps when a poster approves. Read-only here: changing it would move money on jobs already approved. Change it in a migration when no job is waiting to be released.',
     kind: 'percent',
     editable: false,
   },
@@ -136,13 +136,6 @@ const SETTINGS: Record<string, Info> = {
     editable: true,
     consequence: 'Applies to jobs marked done from now on.',
   },
-  clearing_period_days: {
-    label: 'Days before a worker can withdraw',
-    help: 'How long approved earnings stay “clearing” before they can be withdrawn.',
-    kind: 'days',
-    editable: true,
-    consequence: 'Applies to jobs approved from now on.',
-  },
   max_video_seconds: { label: 'Longest video on a job post', help: 'In seconds.', kind: 'seconds', editable: true },
   sms_daily_cap: {
     label: 'Sign-in codes a day',
@@ -157,13 +150,6 @@ const SETTINGS: Record<string, Info> = {
     kind: 'rupees',
     editable: true,
     consequence: 'Applies to jobs posted and offers chosen from now on. Jobs already posted are not changed.',
-  },
-  new_account_max_withdraw_day_minor: {
-    label: 'Most a new account can withdraw in a day',
-    help: 'The total of one new account’s withdrawals in an India day. It grows the same way as the job limit.',
-    kind: 'rupees',
-    editable: true,
-    consequence: 'Applies to withdrawals requested from now on. The 7-day clearing of earnings is unchanged.',
   },
   new_account_days: {
     label: 'Days an account counts as new',
@@ -331,7 +317,7 @@ export function ReportsView({ s, days, earnedMinor }: { s: PlatformStats; days: 
 
 // ------------------------------------------------------------------ search --
 
-export function SearchView({ q, tasks, people, hideMoney = false }: { q: string; tasks: TaskRow[]; people: UserRow[]; /** Sales does not see wallets. */ hideMoney?: boolean }) {
+export function SearchView({ q, tasks, people }: { q: string; tasks: TaskRow[]; people: UserRow[] }) {
   return (
     <>
       <PageHeader crumbs={[{ label: 'Search' }]} title="Search" right={<SearchBox action="/search" defaultValue={q} placeholder="Search jobs and people" />} />
@@ -362,8 +348,7 @@ export function SearchView({ q, tasks, people, hideMoney = false }: { q: string;
                 {people.map((u) => (
                   <ClickCard as="li" key={u.id} href={`/users/${u.id}`}>
                     <PersonLink id={u.id} name={u.name} />
-                    <span className="muted small">{!hideMoney && u.walletMinor ? inr(u.walletMinor) : ''}</span>
-                  </ClickCard>
+                                      </ClickCard>
                 ))}
               </ul>
             ) : (

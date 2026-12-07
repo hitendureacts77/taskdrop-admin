@@ -16,7 +16,7 @@ export const metadata = { title: 'App switches' };
 
 export default async function SwitchesPage() {
   const me = await requireSeeing('settings');
-  const [{ switches, payoutMethod }, team, mine, v2] = await Promise.all([getSwitches(), getTeam(me.staffRole), mfaState(), getV2()]);
+  const [{ switches }, team, mine, v2] = await Promise.all([getSwitches(), getTeam(me.staffRole), mfaState(), getV2()]);
   // Who has an authenticator, so turning the money code on can warn or refuse first (B112).
   const known = team.every((m) => m.authenticator !== null);
   if (v2) {
@@ -25,7 +25,6 @@ export default async function SwitchesPage() {
       <SwitchesV2
         role={me.staffRole}
         switches={switches}
-        payoutMethod={payoutMethod}
         withMfa={known ? team.filter((m) => m.authenticator).length : null}
         team={team.length}
         money={{ money_paused: money.money_paused ?? null, money_flow: money.money_flow ?? null, money_provider: money.money_provider ?? null }}
@@ -43,5 +42,5 @@ export default async function SwitchesPage() {
     total: team.length,
   });
   // A role that may not change switches sees them read-only; setSwitch refuses it on the server anyway (B133).
-  return <SwitchesView switches={switches} payoutMethod={payoutMethod} mfaGuard={mfaGuard} update={staffCan(me.staffRole, 'admin') ? setSwitch : undefined} />;
+  return <SwitchesView switches={switches} mfaGuard={mfaGuard} update={staffCan(me.staffRole, 'admin') ? setSwitch : undefined} />;
 }

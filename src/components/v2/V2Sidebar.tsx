@@ -21,7 +21,7 @@ export function V2Sidebar({ counts: initial }: { counts: V2Counts }) {
   const live = useLive();
   const counts: V2Counts = {
     ...initial,
-    ...(live?.nav ? { payouts: live.nav.payouts, disputes: live.nav.disputes, refunds: live.nav.refunds, support: live.nav.support } : {}),
+    ...(live?.nav ? { disputes: live.nav.disputes, refunds: live.nav.refunds, support: live.nav.support } : {}),
     ...(live?.needs ? { needs: live.needsSummary.total } : {}),
   };
   const lateNeeds = (live?.needs ? live.needsSummary.late : 0) > 0;

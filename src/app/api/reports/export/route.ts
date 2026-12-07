@@ -40,8 +40,8 @@ export async function GET(req: Request) {
   if (daily.setup) return NextResponse.json({ error: 'The analytics database update has not been applied yet' }, { status: 409 });
   if (daily.error) return NextResponse.json({ error: daily.error }, { status: 500 });
 
-  const head = ['Day', 'New people', 'Jobs posted', 'Jobs finished', 'Cancellations', 'Disputes decided', 'Paid in for jobs ₹', 'Wallet top-ups ₹', 'TaskDrop earned ₹'];
+  const head = ['Day', 'New people', 'Jobs posted', 'Jobs finished', 'Cancellations', 'Disputes decided', 'Paid in for jobs ₹', 'TaskDrop earned ₹'];
   const rupees = (m: number) => (m / 100).toFixed(2);
-  const rows = daily.data.map((d) => [d.day, d.newPeople, d.jobsPosted, d.jobsFinished, d.cancellations, d.disputesDecided, rupees(d.fundedMinor), rupees(d.topupMinor), rupees(d.revenueMinor)]);
+  const rows = daily.data.map((d) => [d.day, d.newPeople, d.jobsPosted, d.jobsFinished, d.cancellations, d.disputesDecided, rupees(d.fundedMinor), rupees(d.revenueMinor)]);
   return csvResponse(toCsv(head, rows), 'taskdrop-business');
 }

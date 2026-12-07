@@ -30,7 +30,7 @@ export type LiveCounters = {
 };
 
 /** The sidebar's badges (same shape as data.ts NavCounts). */
-export type LiveNav = { payouts: number; disputes: number; refunds: number; support: number };
+export type LiveNav = { disputes: number; refunds: number; support: number };
 
 import type { NeedsItem } from './needs-you.ts';
 

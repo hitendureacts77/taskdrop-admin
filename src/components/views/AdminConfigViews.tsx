@@ -4,9 +4,8 @@ import type { AuditRow, Health, Integrations, Switch, SwitchKey, TeamMember } fr
 import { AUDIT_TABLES, EVENT_WORDS } from '@/lib/admin-config';
 import type { AuditScope } from '@/lib/audit-scope';
 import { allowlistActive, allowlistCount, type Allowlist } from '@/lib/allowlist';
-import type { PayoutMethod } from '@/lib/data';
 import { moneyHealthLine } from '@/lib/growth-calc';
-import { inr, istDateTime, phone as prettyPhone, timeAgo } from '@/lib/format';
+import { istDateTime, phone as prettyPhone, timeAgo } from '@/lib/format';
 import { AREA_LABEL, STAFF_ROLES, roleLabel, staffCan, type StaffArea, type StaffRole } from '@/lib/staff-roles';
 import { ConfirmAction, type FormAction } from '../ConfirmAction';
 import { Icon } from '../Icon';
@@ -293,7 +292,7 @@ export function TeamView({
           </table>
         </div>
         <p className="card-body muted small roles-note">
-          Money: payouts, refunds, wallet changes, disputes. People: help requests, customer notes, follow-ups, tags, messages, leads, moderation, suspensions, copyright. Admin: settings, app switches, the team and deleting accounts.
+          Money: refunds, disputes. People: help requests, customer notes, follow-ups, tags, messages, leads, moderation, suspensions, copyright. Admin: settings, app switches, the team and deleting accounts.
         </p>
       </Card>
     </>
@@ -307,9 +306,9 @@ type SwitchInfo = { label: string; help: string; onText: string; offText: string
 const SWITCH_INFO: Record<SwitchKey, SwitchInfo> = {
   admin_require_mfa: {
     label: 'Authenticator code for money actions',
-    help: 'Payouts, refunds, dispute decisions, wallet changes, settings and admin access ask for a code from your phone, on top of signing in.',
+    help: 'Refunds, dispute decisions, settings and admin access ask for a code from your phone, on top of signing in.',
     onText: 'Every admin must enter an authenticator code before moving money. Admins without one set up can still look, but not act.',
-    offText: 'Signing in alone is enough to move money. A stolen password or Google session could send payouts.',
+    offText: 'Signing in alone is enough to move money. A stolen password or Google session could move money.',
     danger: 'off',
   },
   dev_otp_for_all: {
@@ -324,12 +323,10 @@ const SWITCH_INFO: Record<SwitchKey, SwitchInfo> = {
 /** `update` is left out for a role that may not change switches: they show read-only (B133). */
 export function SwitchesView({
   switches,
-  payoutMethod,
   update,
   mfaGuard,
 }: {
   switches: Record<SwitchKey, Switch>;
-  payoutMethod: PayoutMethod;
   update?: FormAction;
   /** What turning the money code on would do now (B112): refuse when this admin has no authenticator, warn when others have none. */
   mfaGuard?: { refuse: string | null; warn: string | null };
@@ -390,18 +387,6 @@ export function SwitchesView({
               </li>
             );
           })}
-          <li className="setting">
-            <div className="setting-text">
-              <strong>How withdrawals are paid</strong>
-              <span className="muted small">By hand (you send each one and type the UTR) or automatically through RazorpayX.</span>
-            </div>
-            <div className="setting-value">
-              <Pill tone={payoutMethod === 'razorpayx' ? 'blue' : 'grey'}>{payoutMethod === 'razorpayx' ? 'RazorpayX' : 'By hand'}</Pill>
-            </div>
-            <Link href="/payouts" className="btn btn-small">
-              Change on Payouts
-            </Link>
-          </li>
         </ul>
       </Card>
     </>
@@ -428,7 +413,6 @@ function Integration({ icon, name, status, tone, children }: { icon: string; nam
 export function IntegrationsView({ i }: { i: Integrations }) {
   const n = allowlistCount(i.allowlist);
   const allow = n > 1 ? `${n} accounts` : i.allowlist.emails[0] || (i.allowlist.phones[0] ? `+91 ${i.allowlist.phones[0]}` : '');
-  const rx = i.razorpayx;
   return (
     <>
       <ConfigHeader active="integrations" />
@@ -458,25 +442,6 @@ export function IntegrationsView({ i }: { i: Integrations }) {
           </dl>
         </Integration>
 
-        <Integration
-          icon="send"
-          name="RazorpayX payouts"
-          status={!rx.configured ? 'Not set up' : rx.error ? 'Error' : 'Connected'}
-          tone={!rx.configured ? 'grey' : rx.error ? 'red' : 'green'}
-        >
-          <p>Sends workers’ withdrawals to their bank or UPI automatically.</p>
-          <dl className="mini-kv">
-            <dt>Withdrawals paid</dt>
-            <dd>{i.payoutMethod === 'razorpayx' ? 'Through RazorpayX' : 'By hand'}</dd>
-            {rx.configured ? (
-              <>
-                <dt>Balance</dt>
-                <dd>{rx.balanceMinor !== null ? inr(rx.balanceMinor) : rx.error ?? '—'}</dd>
-              </>
-            ) : null}
-          </dl>
-        </Integration>
-
         <Integration icon="money" name="Razorpay payments" status={i.lastPayment ? 'Receiving' : i.serviceKey ? 'No payments yet' : 'Unknown'} tone={i.lastPayment ? 'green' : 'grey'}>
           <p>Posters pay for jobs, top-ups and promotions through Razorpay checkout.</p>
           <dl className="mini-kv">
@@ -486,7 +451,7 @@ export function IntegrationsView({ i }: { i: Integrations }) {
         </Integration>
 
         <Integration icon="megaphone" name="Push notifications" status={i.pushDevices === null ? 'Unknown' : i.pushDevices > 0 ? 'Active' : 'No devices'} tone={i.pushDevices ? 'green' : 'grey'}>
-          <p>Phone notifications for quotes, messages, payouts and your CRM messages.</p>
+          <p>Phone notifications for quotes, messages, payments and your CRM messages.</p>
           <dl className="mini-kv">
             <dt>Phones registered</dt>
             <dd>{i.pushDevices === null ? '—' : i.pushDevices.toLocaleString('en-IN')}</dd>
@@ -502,7 +467,7 @@ export function IntegrationsView({ i }: { i: Integrations }) {
 
 export function HealthView({ h }: { h: Health }) {
   const failing = h.checks.filter((c) => !c.ok);
-  const waiting = h.queues.payouts + h.queues.disputes + h.queues.refunds + h.queues.support;
+  const waiting = h.queues.disputes + h.queues.refunds + h.queues.support;
   const moneyLine = moneyHealthLine(h.moneyOpen);
   return (
     <>
@@ -549,7 +514,6 @@ export function HealthView({ h }: { h: Health }) {
           <Card title="Waiting for you" sub={waiting ? `${waiting} in all` : 'Nothing waiting'}>
             <ul className="plain-list">
               {[
-                { label: 'Payouts', n: h.queues.payouts, href: '/payouts' },
                 { label: 'Disputes', n: h.queues.disputes, href: '/disputes' },
                 { label: 'Refunds', n: h.queues.refunds, href: '/refunds' },
                 { label: 'Help requests', n: h.queues.support, href: '/support' },
@@ -620,7 +584,6 @@ function describe(r: AuditRow): string {
 
 function targetHref(r: AuditRow): string | null {
   if (!r.targetId) return null;
-  if (r.table === 'payouts') return `/payouts/${r.targetId}`;
   return r.personId ? `/users/${r.personId}` : null;
 }
 

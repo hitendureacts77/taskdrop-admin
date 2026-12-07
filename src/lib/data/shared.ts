@@ -9,10 +9,10 @@ import { staffCanSee, type StaffView } from '../staff-roles';
  *
  * Almost everything goes through the session client, so RLS applies as the
  * signed-in admin: the database already lets an admin read platform_ledger,
- * payouts, wallets, assignments, tasks, bids, support tickets, promotions,
- * wallet_adjustments and settings (private.is_admin() in each policy), and
+ * assignments, tasks, bids, support tickets, promotions
+ * and settings (private.is_admin() in each policy), and
  * profiles and reviews are public. The admin-only RPCs (platform_stats,
- * platform_earnings, admin_payout_queue) check private.is_admin() themselves.
+ * platform_earnings) check private.is_admin() themselves.
  *
  * The service client is used, read-only, for exactly three things an admin
  * session cannot see: refunds_outstanding (revoked from every signed-in role in

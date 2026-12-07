@@ -3,8 +3,8 @@ import { test, adminAs, settle } from '../lib/fixtures';
 import { renderTests } from '../lib/render';
 import { AREAS } from '../lib/routes';
 import { ADMIN_URL } from '../lib/env';
-import { Blocked, assert, check, shot } from '../lib/act';
-import { SEED, api, customer, service } from '../lib/supa';
+import { assert, check, shot } from '../lib/act';
+import { SEED, api, customer } from '../lib/supa';
 
 const AREA = 'search-badges-signin';
 
@@ -36,35 +36,9 @@ test.describe('search-badges-signin: (b) and (c)', () => {
     });
   });
 
-  test('A withdrawal can be found by name and by amount', async ({ browser }) => {
-    await check({ area: AREA, feature: 'Search finds withdrawals by name / amount', fid: 'F193', direction: 'admin' }, async () => {
-      const { data } = await service().from('payouts').select('id, user_id, amount_minor').eq('status', 'requested').order('created_at', { ascending: false }).limit(1);
-      const p = (data ?? [])[0] as any;
-      if (!p) throw new Blocked('no requested withdrawal on staging');
-      const { data: prof } = await service().from('profiles').select('display_name').eq('id', p.user_id).single();
-      const name = String(prof?.display_name ?? '').split(' ')[0]!;
-      const amount = String(p.amount_minor / 100);
-      const w = await adminAs(browser, 'finance');
-      const found: Record<string, boolean> = {};
-      for (const q of [name, amount]) {
-        await w.page.goto(`/search?q=${encodeURIComponent(q)}`);
-        await settle(w.page);
-        found[q] = (await w.page.locator(`a[href="/payouts/${p.id}"]`).count()) > 0;
-      }
-      const ev = await shot(w.page, AREA, 'search-amount');
-      await w.context.close();
-      assert(found[name] || found[amount], `withdrawal ${p.id} not found by "${name}" nor "${amount}"`);
-      assert(found[name] && found[amount], `found by name ${found[name]}, by amount ${found[amount]}`);
-      return `withdrawal ${p.id}: by name "${name}" ${found[name]}, by amount "${amount}" ${found[amount]}; ${ev}`;
-    });
-  });
-
-  test('Typeahead: Admin sees payouts, Sales does not', async ({ browser }) => {
+  test('Typeahead: Admin sees people, Sales sees no money groups', async ({ browser }) => {
     await check({ area: AREA, feature: 'Typeahead by role', fid: 'F194', direction: 'role' }, async () => {
-      const { data } = await service().from('payouts').select('user_id').eq('status', 'requested').limit(1);
-      const uid = (data ?? [])[0]?.user_id;
-      const { data: prof } = await service().from('profiles').select('display_name').eq('id', uid).single();
-      const q = String(prof?.display_name ?? 'kiran').split(' ')[0]!;
+      const q = 'kiran';
       const titles: Record<string, string[]> = {};
       for (const role of ['admin', 'sales'] as const) {
         const w = await adminAs(browser, role);
@@ -80,9 +54,9 @@ test.describe('search-badges-signin: (b) and (c)', () => {
         }
         await w.context.close();
       }
-      const salesMoney = titles.sales!.some((t) => /payout|withdraw|refund|money/i.test(t));
+      const salesMoney = titles.sales!.some((t) => /refund|money/i.test(t));
       assert(!salesMoney, `Sales typeahead shows money groups: ${titles.sales!.join(', ')}`);
-      assert(titles.admin!.some((t) => /payout|withdraw/i.test(t)), `Admin typeahead has no payouts group for "${q}": ${titles.admin!.join(', ')}`);
+      assert(titles.admin!.length > 0, `Admin typeahead has no results for "${q}"`);
       return `"${q}": admin ${titles.admin!.join(', ')}; sales ${titles.sales!.join(', ')}`;
     });
   });
@@ -114,12 +88,12 @@ test.describe('search-badges-signin: (b) and (c)', () => {
       await settle(page);
       const v2 = await page.locator('html').getAttribute('data-v2');
       const ev = await shot(page, AREA, 'login');
-      await page.goto('/payouts');
+      await page.goto('/money');
       const bounced = new URL(page.url()).pathname;
       await ctx.close();
       assert(v2 === 'on', `html[data-v2] is ${v2}`);
-      assert(bounced === '/login', `signed-out /payouts went to ${bounced}`);
-      return `data-v2="on"; signed-out /payouts → /login; console errors ${errors.length}; ${ev}`;
+      assert(bounced === '/login', `signed-out /money went to ${bounced}`);
+      return `data-v2="on"; signed-out /money → /login; console errors ${errors.length}; ${ev}`;
     });
   });
 });

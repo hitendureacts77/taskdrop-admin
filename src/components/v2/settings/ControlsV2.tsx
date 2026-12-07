@@ -20,7 +20,7 @@ type CtlRow = { key: string; label: string; kind: 'restrict' | 'feature'; money?
 const ROWS: CtlRow[] = [
   { key: 'maintenance', label: 'Maintenance mode', kind: 'restrict' },
   { key: REQUIRE_PHONE.key, label: REQUIRE_PHONE.label, kind: 'restrict' },
-  ...FEATURE_SWITCHES.map((s) => ({ key: s.key, label: s.label, kind: 'feature' as const, money: s.money, old: s.key === 'topups' })),
+  ...FEATURE_SWITCHES.map((s) => ({ key: s.key, label: s.label, kind: 'feature' as const, money: s.money })),
 ];
 
 const text = (r: AppControlRow | null, k: string) => (typeof r?.[k] === 'string' ? (r[k] as string) : '');

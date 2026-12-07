@@ -6,7 +6,6 @@ import { getHideTestData, getV2 } from '@/lib/v2-gate-server';
 import { getSuspendedAmong, getTags, getTagsFor, idsSuspended, idsWithTag } from '@/lib/crm';
 import { lastPageIndex } from '@/lib/data/paging';
 import { getUsers, parseUserFilter, requireAdmin } from '@/lib/data';
-import { staffCanSee } from '@/lib/staff-roles';
 import { isUuid } from '@/lib/data';
 
 export const metadata = { title: 'People' };
@@ -16,11 +15,8 @@ const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v
 
 export default async function UsersPage({ searchParams }: { searchParams: SP }) {
   const me = await requireAdmin();
-  const hideMoney = !staffCanSee(me.staffRole, 'money');
   const sp = await searchParams;
-  // "Money in wallet" is a view of company money: Sales gets everyone instead.
-  const parsed = parseUserFilter(sp.filter);
-  const filter = hideMoney && parsed === 'money' ? 'all' : parsed;
+  const filter = parseUserFilter(sp.filter);
   const q = (first(sp.q) ?? '').slice(0, 80);
   const page = Math.max(0, Math.min(1000, Number(first(sp.page)) || 0));
   const tag = first(sp.tag) && isUuid(first(sp.tag)!) ? first(sp.tag)! : '';
@@ -43,7 +39,7 @@ export default async function UsersPage({ searchParams }: { searchParams: SP }) 
     if (last > 0) back.set('page', String(last));
     redirect(`/users${back.size ? `?${back}` : ''}`);
   }
-  const rows = hideMoney ? fetched.map((r) => ({ ...r, walletMinor: 0, clearingMinor: 0 })) : fetched;
+  const rows = fetched;
   const ids = rows.map((r) => r.id);
   const [tagsByUser, suspended] = await Promise.all([getTagsFor(ids), getSuspendedAmong(ids)]);
 
@@ -59,7 +55,6 @@ export default async function UsersPage({ searchParams }: { searchParams: SP }) 
     allTags,
     tagsByUser: Object.fromEntries(tagsByUser),
     suspended: Object.fromEntries([...suspended].map(([id, s]) => [id, s.reason])),
-    hideMoney,
   };
   if (v2) return <PeopleList d={d} hideTest={hideTest} contactsInExport={staffSeesContacts(me.staffRole)} />;
   return <UsersView d={d} />;

@@ -54,14 +54,6 @@ const TASK_STATUS: Record<string, { text: (j: string) => string; icon: string; t
   DISPUTED: { text: (j) => `A dispute was opened on ${j}`, icon: 'scale', tone: 'red' },
 };
 
-const PAYOUT_STATUS: Record<string, { text: (who: string, amt: string) => string; icon: string; tone: LiveTone }> = {
-  processing: { text: (w, a) => `Sending ${a} to ${w}`, icon: 'send', tone: 'blue' },
-  paid: { text: (w, a) => `${a} paid to ${w}`, icon: 'check', tone: 'green' },
-  failed: { text: (w, a) => `Payout of ${a} to ${w} failed`, icon: 'alert', tone: 'red' },
-  cancelled: { text: (w, a) => `Withdrawal of ${a} by ${w} was cancelled`, icon: 'undo', tone: 'grey' },
-  requested: { text: (w, a) => `Withdrawal of ${a} by ${w} is waiting again`, icon: 'clock', tone: 'gold' },
-};
-
 export function describeLive(e: LiveEvent): LiveLine {
   const s = e.summary ?? {};
   const who = str(s.who) ?? 'Someone';
@@ -94,31 +86,6 @@ export function describeLive(e: LiveEvent): LiveLine {
         href: id ? `/tasks/${id}` : null,
         tone: m?.tone ?? 'grey',
         group: 'tasks',
-      };
-    }
-    case 'withdrawal_requested':
-      return { icon: 'wallet', text: `${who} asked to withdraw${amount(s, ' ')}`, href: id ? `/payouts/${id}` : '/payouts', tone: 'gold', group: 'money' };
-    case 'payout_status': {
-      const n = num(s.amount_minor);
-      const amt = n === null ? 'money' : inr(n);
-      const m = PAYOUT_STATUS[str(s.to) ?? ''];
-      return {
-        icon: m?.icon ?? 'send',
-        text: m ? m.text(who, amt) : `Payout to ${who} is now ${str(s.to) ?? 'updated'}`,
-        href: id ? `/payouts/${id}` : '/payouts',
-        tone: m?.tone ?? 'grey',
-        group: 'money',
-      };
-    }
-    case 'wallet_adjustment': {
-      const n = num(s.amount_minor) ?? 0;
-      const reason = str(s.reason);
-      return {
-        icon: 'bank',
-        text: `${n >= 0 ? 'Added' : 'Took'} ${inr(Math.abs(n))} ${n >= 0 ? 'to' : 'from'} ${who}’s wallet${reason ? `: ${reason}` : ''}`,
-        href: id ? `/users/${id}` : null,
-        tone: 'gold',
-        group: 'money',
       };
     }
     case 'help_request': {

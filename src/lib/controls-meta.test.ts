@@ -15,15 +15,14 @@ test('asPlatform accepts only the four platforms', () => {
   assert.equal(asPlatform(undefined), null);
 });
 
-test('money switches alone are a money change; anything else is an admin change', () => {
-  assert.equal(areaFor(['topups', 'withdrawals']), 'money');
-  assert.equal(areaFor(['topups', 'posting']), 'admin');
+test('no feature switch is a money switch any more (Plan B has no wallet switches); every change is an admin change', () => {
+  assert.equal(areaFor(['posting', 'bidding']), 'admin');
   assert.equal(areaFor(['banner_text']), 'admin');
   assert.equal(areaFor([]), 'admin');
 });
 
-test('only money switches need the authenticator code', () => {
-  assert.equal(needsMfa(['withdrawals']), true);
+test('feature switches do not need the authenticator code', () => {
+  assert.equal(needsMfa(['posting']), false);
   assert.equal(needsMfa(['posting', 'maintenance']), false);
 });
 

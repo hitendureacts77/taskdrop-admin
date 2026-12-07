@@ -28,7 +28,6 @@ export const ROUTES = {
   'api/live': { kind: 'staff' },
   'api/audit/export': { kind: 'staff' },
   'api/money/entries/export': { kind: 'staff' },
-  'api/payouts/export': { kind: 'staff' },
   'api/refunds/export': { kind: 'staff' },
   'api/reports/export': { kind: 'staff' },
   'api/search': { kind: 'staff' },

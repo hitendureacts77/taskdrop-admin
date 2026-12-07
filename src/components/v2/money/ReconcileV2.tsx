@@ -24,7 +24,7 @@ type Props = {
   hidden: number;
 };
 
-const lineHref = (r: ReconcileRow) => r.href ?? (r.refType === 'task' ? `/tasks/${r.refId}` : r.refType === 'payout' ? `/payouts/${r.refId}` : null);
+const lineHref = (r: ReconcileRow) => r.href ?? (r.refType === 'task' ? `/tasks/${r.refId}` : null);
 const important = (r: { severity: string }) => r.severity === 'high';
 
 /** Nights (IST days) in the last `span` days with no check of our books. */
@@ -206,7 +206,7 @@ export function ReconcileV2({ days, kind, rows, from, to, runs, notes, refusal, 
                           key: `${r.id}-${i}`,
                           cells: [
                             <v2.Pill key="k" tone={x.severity === 'high' ? 'danger' : 'wait'}>{x.severity === 'high' ? 'Important' : 'Check'}</v2.Pill>,
-                            x.refType === 'task' ? <Link href={`/tasks/${x.refId}`}>Job</Link> : x.refType === 'payout' ? <Link href={`/payouts/${x.refId}`}>Withdrawal</Link> : '—',
+                            x.refType === 'task' ? <Link href={`/tasks/${x.refId}`}>Job</Link> : '—',
                             x.at ? istDate(x.at) : '—',
                             x.amountMinor === null ? '—' : inr(x.amountMinor),
                             x.detail || checkTitle(x.code),

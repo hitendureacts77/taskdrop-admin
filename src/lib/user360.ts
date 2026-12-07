@@ -87,7 +87,7 @@ export async function getUserDevices(userId: string): Promise<UserDevice[] | nul
   return (data ?? []).map((d) => ({ platform: d.platform, registeredAt: d.created_at, lastSeenAt: d.updated_at }));
 }
 
-/** Admin actions recorded against this person (suspensions, notes, wallet changes, deletion), newest first. */
+/** Admin actions recorded against this person (suspensions, notes, deletion), newest first. */
 export async function getUserAudit(userId: string): Promise<UserAuditEntry[]> {
   if (!isUuid(userId)) return [];
   const supabase = await createSessionClient();

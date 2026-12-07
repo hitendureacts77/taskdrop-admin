@@ -6,7 +6,6 @@
 const SINGULAR: [RegExp, string][] = [
   [/(^|[^\d.,])1 new people\b/g, '$11 new person'],
   [/(^|[^\d.,])1 jobs\b/g, '$11 job'],
-  [/(^|[^\d.,])1 withdrawals\b/g, '$11 withdrawal'],
   [/(^|[^\d.,])1 open disputes\b/g, '$11 open dispute'],
   [/(^|[^\d.,])1 open help requests\b/g, '$11 open help request'],
 ];
@@ -63,8 +62,6 @@ export const ALERT_KIND: Record<string, { label: string; tone: AlertTone; money?
   job_failed: { label: 'Background job failed', tone: 'danger', grouped: true },
   outbox_stuck: { label: 'Background jobs not receiving events', tone: 'danger', grouped: true },
   digest: { label: 'Morning brief', tone: 'mut', money: true },
-  withdrawal: { label: 'Withdrawal', tone: 'wait', money: true },
-  payout_failed: { label: 'Payout failed', tone: 'danger', money: true },
   support: { label: 'Help request', tone: 'earn' },
   dispute: { label: 'Dispute', tone: 'bad' },
   reconcile: { label: 'Money check', tone: 'wait', money: true },
@@ -78,10 +75,17 @@ export function alertKind(kind: string): { label: string; tone: AlertTone; money
   return k ? { label: k.label, tone: k.tone, money: Boolean(k.money), grouped: Boolean(k.grouped) } : { label: 'Other alert', tone: 'mut', money: false, grouped: false };
 }
 
-/** Kinds that show company money: left out for a role that may not see money (Sales). */
-export const MONEY_ALERT_KINDS: string[] = Object.entries(ALERT_KIND)
-  .filter(([, v]) => v.money)
-  .map(([k]) => k);
+/**
+ * Kinds that show company money: left out for a role that may not see money (Sales). The two old withdrawal kinds are
+ * no longer written, but alerts already stored keep them out of Sales' sight.
+ */
+const RETIRED_MONEY_ALERT_KINDS = ['withdrawal', 'payout_failed'];
+export const MONEY_ALERT_KINDS: string[] = [
+  ...Object.entries(ALERT_KIND)
+    .filter(([, v]) => v.money)
+    .map(([k]) => k),
+  ...RETIRED_MONEY_ALERT_KINDS,
+];
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const idOf = (v: unknown): string | null => (typeof v === 'string' && UUID.test(v) ? v.toLowerCase() : null);
@@ -104,12 +108,6 @@ export function alertLink(kind: string, data: Record<string, unknown> | null | u
     case 'self_dealing': {
       const t = idOf(d.taskId) ?? idOf(d.task_id);
       return t ? { href: `/tasks/${t}`, label: 'Open the job' } : null;
-    }
-    case 'withdrawal':
-    case 'payout_failed': {
-      if (!seesMoney) return null;
-      const p = idOf(d.payout_id);
-      return p ? { href: `/payouts/${p}`, label: 'Open the withdrawal' } : { href: '/payouts', label: 'Open Payouts' };
     }
     case 'reconcile':
       return seesMoney ? { href: '/money/reconcile', label: 'Open the Money check' } : null;

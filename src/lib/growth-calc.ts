@@ -13,7 +13,6 @@ export type DailyRow = {
   cancellations: number;
   disputesDecided: number;
   fundedMinor: number;
-  topupMinor: number;
   revenueMinor: number;
 };
 
@@ -30,7 +29,7 @@ export function rate(part: number, whole: number): number | null {
 }
 
 export function totalDaily(rows: DailyRow[]): DailyTotals {
-  const t = { newPeople: 0, jobsPosted: 0, jobsFinished: 0, cancellations: 0, disputesDecided: 0, fundedMinor: 0, topupMinor: 0, revenueMinor: 0 };
+  const t = { newPeople: 0, jobsPosted: 0, jobsFinished: 0, cancellations: 0, disputesDecided: 0, fundedMinor: 0, revenueMinor: 0 };
   for (const r of rows) {
     t.newPeople += r.newPeople;
     t.jobsPosted += r.jobsPosted;
@@ -38,7 +37,6 @@ export function totalDaily(rows: DailyRow[]): DailyTotals {
     t.cancellations += r.cancellations;
     t.disputesDecided += r.disputesDecided;
     t.fundedMinor += r.fundedMinor;
-    t.topupMinor += r.topupMinor;
     t.revenueMinor += r.revenueMinor;
   }
   return {
@@ -98,10 +96,11 @@ export function retentionGrid(rows: RetentionRow[], maxOffset = 8): { week: stri
 
 export const RECONCILE_CHECKS: Record<string, { title: string; why: string }> = {
   funded_without_paid_payment: { title: 'Funded without a paid payment', why: 'The job is marked funded but the payment behind it is not paid.' },
-  paid_not_credited: { title: 'Paid but not credited', why: 'Razorpay says it was paid, but no wallet credit or job funding was recorded.' },
+  paid_not_credited: { title: 'Paid but not credited', why: 'Razorpay says it was paid, but no job funding was recorded.' },
   payment_stuck_created: { title: 'Payment never completed', why: 'A payment link was made more than two days ago and never paid.' },
-  payout_waiting_long: { title: 'Withdrawal waiting too long', why: 'A worker asked to withdraw more than three days ago.' },
-  payout_paid_no_reference: { title: 'Paid without a transfer reference', why: 'Marked paid through RazorpayX, but there is no RazorpayX transfer id.' },
+  // Retired checks from the old wallet flow: kept only so an old stored row still gets a readable title.
+  payout_waiting_long: { title: 'Old withdrawal waiting too long (retired)', why: 'From the old wallet flow, which no longer exists.' },
+  payout_paid_no_reference: { title: 'Old payout without a transfer reference (retired)', why: 'From the old wallet flow, which no longer exists.' },
   finished_without_commission: { title: 'Finished with no commission booked', why: 'The job finished but TaskDrop’s commission is missing from the ledger.' },
 };
 
@@ -174,11 +173,10 @@ export function formatWait(seconds: number | null): string {
 }
 
 /** Checks that describe something still unresolved, so they stay on the list however old they are. The rest are closed history and follow the date range. */
-export const OPEN_RECONCILE_CODES: readonly string[] = ['funded_without_paid_payment', 'paid_not_credited', 'payment_stuck_created', 'payout_waiting_long'];
+export const OPEN_RECONCILE_CODES: readonly string[] = ['funded_without_paid_payment', 'paid_not_credited', 'payment_stuck_created'];
 
 export type ReconcileContext = {
   tasks: Map<string, { title: string; poster: string | null; worker: string | null; amountMinor: number | null }>;
-  payouts: Map<string, { person: string }>;
   payments: Map<string, { person: string; taskId: string | null }>;
 };
 
@@ -193,10 +191,7 @@ export function reconcileSubject(
     const who = [t.poster ? `poster ${t.poster}` : '', t.worker ? `worker ${t.worker}` : ''].filter(Boolean);
     return { subject: ['Job “' + t.title + '”', ...who].join(' · '), href: `/tasks/${r.refId}`, amountMinor: r.amountMinor ?? t.amountMinor };
   }
-  if (r.refType === 'payout') {
-    const p = ctx.payouts.get(r.refId);
-    return { subject: p ? `Withdrawal by ${p.person}` : 'Withdrawal (no longer readable)', href: `/payouts/${r.refId}`, amountMinor: r.amountMinor };
-  }
+  if (r.refType === 'payout') return { subject: 'Old withdrawal (retired flow)', href: null, amountMinor: r.amountMinor };
   if (r.refType === 'payment') {
     const p = ctx.payments.get(r.refId);
     if (!p) return { subject: 'Payment (no longer readable)', href: null, amountMinor: r.amountMinor };
@@ -204,22 +199,6 @@ export function reconcileSubject(
     return { subject: `Payment by ${p.person}${t ? ` for “${t.title}”` : ''}`, href: p.taskId ? `/tasks/${p.taskId}` : null, amountMinor: r.amountMinor };
   }
   return { subject: '', href: null, amountMinor: r.amountMinor };
-}
-
-const THREE_DAYS_MS = 3 * 86400000;
-
-/**
- * Withdrawals a person claimed to pay by hand ("processing") and never finished. The database check only looks at
- * "requested" ones, so these (the locked ones Payouts shows in red) would be missing from the list (A1-3).
- */
-export function lockedLateWithdrawals(
-  queue: readonly { id: string; status: string; amount_minor: number; requested_at: string; display_name: string | null }[],
-  nowMs: number,
-  have: ReadonlySet<string>,
-): { code: string; severity: string; refType: string; refId: string; amountMinor: number | null; at: string | null; detail: string }[] {
-  return queue
-    .filter((p) => p.status === 'processing' && nowMs - new Date(p.requested_at).getTime() > THREE_DAYS_MS && !have.has(`payout_waiting_long|payout|${p.id}`))
-    .map((p) => ({ code: 'payout_waiting_long', severity: 'medium', refType: 'payout', refId: p.id, amountMinor: Number(p.amount_minor), at: p.requested_at, detail: 'Claimed for paying by hand and still not paid' }));
 }
 
 /** The sentence System health shows when the Money check has open problems; null when there is nothing to say. */

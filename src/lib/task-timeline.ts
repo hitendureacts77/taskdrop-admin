@@ -30,6 +30,5 @@ export function buildTimeline(t: TimelineJob, hired: { worker: string; createdAt
     ...(t.status === 'WORK_DONE' && t.autoCompleteAt ? [{ label: 'Releases on its own if the poster stays silent', at: null, note: fmt(t.autoCompleteAt) }] : []),
     { label: t.status === 'AUTO_COMPLETED' ? 'Approved automatically' : 'Approved, money released', at: finished ? t.completedAt : null },
     ...(cancelled ? [{ label: 'Cancelled', at: t.completedAt, note: t.completedAt ? undefined : 'Time not recorded' }] : []),
-    { label: 'Worker can withdraw', at: t.clearedAt, note: !t.clearedAt && t.clearAt ? `from ${fmt(t.clearAt)}` : undefined },
   ];
 }

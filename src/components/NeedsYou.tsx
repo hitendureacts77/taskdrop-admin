@@ -39,7 +39,7 @@ function Row({ n, nowMs }: { n: RankedNeed; nowMs: number }) {
 /**
  * Everything waiting on a person, most urgent first, each with how long it has
  * waited and how long is left of the promise TaskDrop makes (24 hours for
- * withdrawals, refunds, help requests and copyright notices; 48 for disputes).
+ * refunds, help requests and copyright notices; 48 for disputes).
  * Updates by itself with the rest of the live panel.
  */
 export function NeedsYou({ limit }: { limit?: number }) {
@@ -69,7 +69,7 @@ export function NeedsYou({ limit }: { limit?: number }) {
   return (
     <Card
       title="Needs you now"
-      sub="Withdrawals, refunds, disputes, help requests and copyright notices, most urgent first."
+      sub="Refunds, disputes, help requests and copyright notices, most urgent first."
       right={pill}
       flush
     >
@@ -95,7 +95,7 @@ export function NeedsYou({ limit }: { limit?: number }) {
           ) : null}
         </>
       ) : (
-        <Empty title="Nothing is waiting on you">Withdrawals, refunds, disputes, help requests and copyright notices appear here the moment they need a person.</Empty>
+        <Empty title="Nothing is waiting on you">Refunds, disputes, help requests and copyright notices appear here the moment they need a person.</Empty>
       )}
     </Card>
   );

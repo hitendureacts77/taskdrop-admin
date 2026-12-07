@@ -182,15 +182,6 @@ export function ReportsV2({
               <Change label="Jobs finished ÷ posted" value={share(t.finishRate)} note={pOk ? `before: ${share(p.finishRate)}` : undefined} />
               <Change label="Cancelled ÷ posted" value={`${share(t.cancelRate)} (${n(t.cancellations)})`} note={pOk ? `before: ${share(p.cancelRate)}` : undefined} />
               <Change label="Disputes decided" value={`${n(t.disputesDecided)} · ${share(t.disputeRate)}`} note="share of jobs that ended" now={t.disputesDecided} before={pOk ? p.disputesDecided : undefined} />
-              <Change
-                label={
-                  <>
-                    Wallet top-ups <v2.OldTag />
-                  </>
-                }
-                value={inr(t.topupMinor)}
-                note="Always ₹0 under Pay per task."
-              />
             </v2.Card>
             {mOk ? (
               <v2.Card title="Do tasks get offers, and get done?" sub="Wait is counted only for tasks that got an offer. A task still being worked on counts as not filled yet.">

@@ -6,8 +6,7 @@ import { staffCan, type StaffArea, type StaffRole } from './staff-roles.ts';
 /**
  * Which live events deserve a sound and a desktop notification, and for whom.
  *
- * Only things a person has to act on: a withdrawal asked for, a payout that
- * failed, a dispute opened, a help request, a copyright notice. Quotes, new
+ * Only things a person has to act on: a dispute opened, a help request, a copyright notice. Quotes, new
  * jobs, reviews and sign-ups stay in the feed without making a noise.
  *
  * Each staff role only hears about what it can act on (staff-roles.ts): finance
@@ -33,12 +32,6 @@ export function alertFor(e: LiveEvent, role: StaffRole): LiveAlert | null {
   let base: Pick<LiveAlert, 'title' | 'urgent' | 'area'> | null = null;
 
   switch (e.kind) {
-    case 'withdrawal_requested':
-      base = { title: 'Withdrawal requested', urgent: false, area: 'money' };
-      break;
-    case 'payout_status':
-      if (s.to === 'failed') base = { title: 'A payout failed', urgent: true, area: 'money' };
-      break;
     case 'task_status':
       if (s.to === 'DISPUTED') base = { title: 'Dispute opened', urgent: true, area: 'money' };
       break;

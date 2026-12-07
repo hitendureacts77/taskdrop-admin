@@ -36,5 +36,5 @@ test('the People export looks contacts up in parallel and stops on a read error'
   assert.ok(!/for \(const r of rows\) \{[\s\S]{0,200}await service\.auth\.admin\.getUserById/.test(exp), 'not one await per person in turn');
   assert.ok(/if \(error\b[^)]*\) throw/.test(exp), 'an Auth read error stops the export');
   const rows = crm.slice(crm.indexOf('async function memberRows'), crm.indexOf('export async function getMembers'));
-  assert.ok(rows.includes('profiles.error') && rows.includes('wallets.error'), 'memberRows checks its reads');
+  assert.ok(rows.includes('profiles.error'), 'memberRows checks its reads');
 });

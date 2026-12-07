@@ -57,20 +57,20 @@ After a schema change run `npm run db:types` (needs `SUPABASE_ACCESS_TOKEN` in y
 | Screen | What you can do |
 | --- | --- |
 | Dashboard | **Live:** a "Right now" strip (online now, getting quotes, in progress, overdue, waiting for OK, disputes, help requests, posted today) and a live feed of everything happening in the app, updating by itself. Then TaskDrop's earnings today and in total, money held in escrow, paid to workers today and in total, what's waiting for you, whose money is in the account |
-| Needs you now | One list of everything waiting on a person (withdrawals, refunds, disputes, help requests, copyright notices), most urgent first, each with how long it has waited and how long is left of TaskDrop's promise (24 hours, 48 for disputes). On the Dashboard and its own page; updates by itself. The **Alerts** button in the top bar gives a chime and a desktop notification for new ones (only the kinds your staff role can act on; your own choice, remembered in this browser; switched off for you if your team setting turns alerts off) |
+| Needs you now | One list of everything waiting on a person (refunds, disputes, help requests, copyright notices), most urgent first, each with how long it has waited and how long is left of TaskDrop's promise (24 hours, 48 for disputes). On the Dashboard and its own page; updates by itself. The **Alerts** button in the top bar gives a chime and a desktop notification for new ones (only the kinds your staff role can act on; your own choice, remembered in this browser; switched off for you if your team setting turns alerts off) |
 | Earnings & escrow | Earnings by type (today / chosen range / total), chart from 7 days to all time with a comparison line, every job in escrow, who each rupee belongs to |
 | Earnings entries | Every line in the company ledger, filterable by day and type |
-| Worker payouts | Withdrawals that need you, ones on the way, and settled ones; check with RazorpayX, pay by hand, or put money back in a worker's earnings |
+| Money (pay per task) | Each task is paid for on its own, held, then released to the worker's UPI or bank: the moves, retries and the money check |
 | Refunds | Posters owed money from cancelled jobs; "Send refund" asks Razorpay to return it |
 | Jobs / a job | Every job with filters; a job's money, timeline, quotes, reviews and dispute decision |
-| People / a person | Everyone, their wallet, jobs posted and worked, withdrawals, ratings, contact details. On a person: private notes with follow-up dates, tags, a message box, an activity timeline, and **Suspend** (blocks sign-in and withdrawals; jobs and money stay put). The list filters by tag or suspended and downloads as a spreadsheet |
+| People / a person | Everyone, jobs posted and worked, payments, ratings, contact details. On a person: private notes with follow-up dates, tags, a message box, an activity timeline, and **Suspend** (blocks sign-in; jobs and money stay put). The list filters by tag or suspended and downloads as a spreadsheet |
 | Disputes | Open disputes, oldest first |
 | Help requests | Read and reply (they get a notification in the app), mark resolved |
 | Promotions | Paid job boosts |
 | Reports | Jobs, people and earnings over 7 days to a year |
 | Admin & configuration | Tabs: **Team & access** (every admin with their staff role, alerts switch, sign-in, allowlist and authenticator status; add someone by @username or Google address with a role, change a role, remove someone), **Money & timing** (service fee, waiting periods and more, each change confirmed first), **App switches** (authenticator requirement, developer sign-in), **Integrations** (Supabase, service key, sign-in allowlist, RazorpayX, Razorpay, push), **System health** (each feature's table or function checked live, queues, latest activity), **Audit log** (every change the database records, with before and after) and **My security** |
 | Customer hub (CRM) | Follow-ups that are due, people who are suspended, every tag, recent notes and the latest messages |
-| Segments (CRM) | Find a group by what they do (role, joined, not seen for N days, tag, wallet, never posted, available now), save it, message it, download it |
+| Segments (CRM) | Find a group by what they do (role, joined, not seen for N days, tag, never posted, available now), save it, message it, download it |
 | Messages (CRM) | Send a message to a person, a tag, a saved segment, everyone or your current filters. The count is shown before you confirm; it lands in their notifications and sends a phone push |
 | Search | Jobs and people by name |
 
@@ -83,14 +83,14 @@ Every admin holds `admin` in `user_roles`; `admin_staff` (migration `089_staff_r
 | Role | Can change |
 | --- | --- |
 | Admin (default, no row) | Everything |
-| Finance | Payouts, refunds, wallet changes, dispute decisions |
+| Finance | Refunds, held payments, dispute decisions |
 | Support | Help requests, CRM notes, tags, segments and messages, suspensions, copyright |
 | Sales | Customers, notes, follow-ups, leads, tags, messages and moderation (the People area, like Support); no money, settings, switches, team or automation rules; gets no alerts |
 | Viewer | Nothing; sees everything |
 
 Settings, app switches, the team and deleting accounts are Admin only. The database enforces this with a trigger on each table those actions write (`private.require_staff_permission`), so it holds whatever client calls. The panel checks first (`src/lib/staff.ts`) to say so plainly, and is the only check for refunds and RazorpayX, which run through edge functions as the service role. Changing a role needs an authenticator code; there is always at least one full Admin, and nobody can change their own role.
 
-`admin_staff.notify` sends staff alerts (an in-app notification and push, kind `staff_alert`): withdrawals and disputes to Admin and Finance, help requests to Admin and Support. Anyone can switch their own alerts on or off.
+`admin_staff.notify` sends staff alerts (an in-app notification and push, kind `staff_alert`): disputes and refunds to Admin and Finance, help requests to Admin and Support. Anyone can switch their own alerts on or off.
 
 ## CRM
 

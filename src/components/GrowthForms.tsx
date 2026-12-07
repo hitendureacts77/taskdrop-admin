@@ -26,7 +26,7 @@ export function FollowUpForm({ staff, me, userId }: { staff: { id: string; name:
       <label className="sr-only" htmlFor={`${id}-title`}>
         What needs doing
       </label>
-      <input id={`${id}-title`} name="title" className="field" maxLength={200} required placeholder="What needs doing? e.g. Call about the stuck withdrawal" />
+      <input id={`${id}-title`} name="title" className="field" maxLength={200} required placeholder="What needs doing? e.g. Call about the stuck payment" />
       <label className="sr-only" htmlFor={`${id}-detail`}>
         Details
       </label>
