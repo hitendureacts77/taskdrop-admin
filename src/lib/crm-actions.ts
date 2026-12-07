@@ -5,7 +5,7 @@ import { requireAdmin, isUuid } from './data';
 import { createClient } from './supabase/server';
 import { createClient as createServiceClient } from './supabase/service';
 import { contactQuery } from './contact-query';
-import { parseCriteria, type Criteria } from './crm';
+import { isOldWalletSegment, parseCriteria, type Criteria } from './crm';
 import { staffGate } from './staff';
 import { actionLimit, broadcastDuplicate } from './action-guard';
 import type { ActionResult } from '@/components/ConfirmAction';
@@ -373,6 +373,7 @@ export async function sendBroadcast(_prev: ActionResult, form: FormData): Promis
       .eq('id', id)
       .maybeSingle();
     if (!data) return { ok: false, message: 'That segment no longer exists. Refresh the page.' };
+    if (isOldWalletSegment(data.criteria)) return { ok: false, message: 'That segment used the old wallet filter and no longer works. Make a new one.' };
     args.p_criteria = data.criteria;
   } else {
     return { ok: false, message: 'Choose who this goes to.' };

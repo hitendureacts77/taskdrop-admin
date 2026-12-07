@@ -328,13 +328,17 @@ export async function getMembers(c: Criteria, page: number, pageSize = 30, owner
   return { total: ids.length, rows: await memberRows(sorted.slice(page * pageSize, (page + 1) * pageSize)) };
 }
 
+/** Saved before the wallet was removed (plan 1.40 C), with a wallet condition the app no longer knows. */
+export const isOldWalletSegment = (c: unknown) => Boolean(c && typeof c === 'object' && 'min_wallet_minor' in c);
+
 export type Segment = { id: string; name: string; criteria: Criteria; description: string; people: number; createdAt: string };
 
 export async function getSegments(tags: Tag[], opts?: { hideTest?: boolean }): Promise<Segment[]> {
   const supabase = await db();
   const { data, error } = await supabase.from('crm_segments').select('id, name, criteria, created_at').order('created_at', { ascending: false });
   if (error) throw new Error(`Could not read segments: ${error.message}`);
-  const rows = (data ?? []) as { id: string; name: string; criteria: Criteria; created_at: string }[];
+  // A segment saved with the old wallet filter is left out: without that filter it would open as a wider list of people.
+  const rows = ((data ?? []) as { id: string; name: string; criteria: Criteria; created_at: string }[]).filter((r) => !isOldWalletSegment(r.criteria));
   return Promise.all(
     rows.map(async (r) => ({ id: r.id, name: r.name, criteria: r.criteria, description: describeCriteria(r.criteria, tags), people: await countMatching(r.criteria, opts).catch(() => 0), createdAt: r.created_at })),
   );
