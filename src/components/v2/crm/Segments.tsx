@@ -4,7 +4,7 @@ import * as v2 from '@/components/v2/ui';
 import { Confirm } from '@/components/v2/Confirm';
 import { criteriaToQuery, describeCriteria, hasFilters, type Criteria, type MemberRow, type Segment, type TagWithCount } from '@/lib/crm';
 import { deleteSegment } from '@/lib/crm-actions';
-import { inr, istDate, timeAgo } from '@/lib/format';
+import { istDate, timeAgo } from '@/lib/format';
 import { isTestUserId } from '@/lib/test-data';
 import { OwnerBarV2, PickV2, SaveSegmentV2 } from './forms';
 import { CUSTOMERS_CRUMB, Who, nf } from './shared';
@@ -23,7 +23,6 @@ export type SegmentsV2Data = {
   staff: { id: string; name: string }[];
   me: string;
   canEdit: boolean;
-  hideMoney: boolean;
   hideTest: boolean;
 };
 
@@ -52,7 +51,6 @@ export function SegmentsV2({ d }: { d: SegmentsV2Data }) {
     ...(d.canEdit ? [{ label: 'Tick' }] : []),
     { label: 'Name' },
     { label: 'Does' },
-    ...(d.hideMoney ? [] : [{ label: 'Wallet', right: true }]),
     { label: 'Joined' },
     { label: 'Last seen' },
     { label: 'Owner' },
@@ -101,12 +99,6 @@ export function SegmentsV2({ d }: { d: SegmentsV2Data }) {
               ))}
             </select>
           </div>
-          {d.hideMoney ? null : (
-            <div>
-              <label htmlFor="sg-wallet">Wallet holds at least (₹)</label>
-              <input id="sg-wallet" name="minwallet" type="number" min={0} step="1" defaultValue={c.min_wallet_minor ? c.min_wallet_minor / 100 : ''} placeholder="any amount" />
-            </div>
-          )}
           <div>
             <label htmlFor="sg-platform">Uses</label>
             <select id="sg-platform" name="platform" defaultValue={c.platform ?? ''}>
@@ -195,7 +187,6 @@ export function SegmentsV2({ d }: { d: SegmentsV2Data }) {
                   <v2.Pill tone={u.isWorker ? 'earn' : 'ok'}>{u.isWorker ? 'Worker' : 'Poster'}</v2.Pill>
                   {u.suspended ? <v2.Pill tone="danger">Suspended</v2.Pill> : null}
                 </span>,
-                ...(d.hideMoney ? [] : [inr(u.walletMinor + u.clearingMinor)]),
                 <span key="j" className="wp6-small">
                   {istDate(u.joinedAt)}
                 </span>,
@@ -213,7 +204,7 @@ export function SegmentsV2({ d }: { d: SegmentsV2Data }) {
       </div>
 
       <div className="wp6-gap">
-        <v2.Card title="Saved segments" sub={`Counts are live.${d.hideMoney ? ' Segments that filter by wallet are hidden for your role.' : ''}`}>
+        <v2.Card title="Saved segments" sub="Counts are live.">
           <v2.DataTable
             caption="Saved segments"
             columns={[{ label: 'Name' }, { label: 'People now', right: true }, { label: 'Saved' }, { label: '' }]}

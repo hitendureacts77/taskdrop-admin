@@ -17,7 +17,6 @@
  *   Payment Link (pay-per-task opens a hold; the old wallet flow pays from the wallet), so the hire step is
  *   written the way lock_bid writes it (assignment + LOCKED), by the service key, on a fake poster with an
  *   empty wallet. Everything after it is real: link, test payment, sync, cancel, refund, ledger.
- * - makeWithdrawal: a ₹100 withdrawal of a fake seed worker through the api.
  */
 import type { Browser } from '@playwright/test';
 import { Blocked } from './act';
@@ -27,10 +26,8 @@ import { CUSTOMER_URL } from './env';
 export const PAIR = { poster: '5eed0000-0000-4000-8000-000000000001', worker: '5eed0000-0000-4000-8000-000000000002' };
 /** A fake seed poster with an empty wallet (so nothing is ever paid from a wallet for the refund job). */
 export const REFUND_POSTER = SEED(0x0a);
-/** A fake seed worker with money ready and one UPI destination. */
+/** A fake seed worker with a UPI payout account. */
 export const WITHDRAW_WORKER = SEED(0x19);
-
-const FAKE = /^(fa4e0001-|5eed0000-)/;
 
 /** Pays a Razorpay test-mode Payment Link with the demo bank. Throws when Razorpay does not show test mode. */
 export async function payRazorpayTestLink(browser: Browser, url: string, phone = '9888000001'): Promise<void> {
@@ -134,8 +131,6 @@ export async function makeActivePromotion(browser: Browser): Promise<{ promotion
 
 export async function makeRefundDue(browser: Browser): Promise<{ taskId: string; title: string; dueMinor: number; paymentId: string }> {
   const db = service();
-  const { data: w } = await db.from('wallets').select('balance_minor, credits_minor').eq('user_id', REFUND_POSTER).maybeSingle();
-  if (w && (Number(w.balance_minor) > 0 || Number(w.credits_minor) > 0)) throw new Blocked('the refund test poster has money in the wallet; pick another empty fake poster');
   const p = await customer(REFUND_POSTER);
   const wk = await customer(PAIR.worker);
   const title = `[e2e] admin v2 refund ${Date.now().toString(36)}`;
@@ -160,14 +155,6 @@ export async function makeRefundDue(browser: Browser): Promise<{ taskId: string;
     return data && Number(data.due_minor) > 0 ? Number(data.due_minor) : null;
   }, 20_000);
   return { taskId: task.id, title, dueMinor: due, paymentId: link.body.paymentId };
-}
-
-/** A ₹100 withdrawal of a fake seed worker (refused while money is paused). */
-export async function makeWithdrawal(userId = WITHDRAW_WORKER, amountMinor = 10000) {
-  if (!FAKE.test(userId)) throw new Error('fake seed people only');
-  const s = await customer(userId);
-  const { data: d } = await service().from('payout_destinations').select('id').eq('user_id', userId).limit(1);
-  return api<{ id: string }>(s, 'wallet/requestWithdrawal', { amountMinor, destinationId: (d ?? [])[0]?.id });
 }
 
 /** Reads a settings value straight from the database (for the "put back" checks). */

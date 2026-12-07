@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cleanSearch, likeTerm, openFirst, titleMatches } from './search.ts';
+import { cleanSearch, likeTerm, titleMatches } from './search.ts';
 
 test('cleanSearch drops characters that break a filter string but keeps % and _ for escaping', () => {
   assert.equal(cleanSearch(`a,b(c)"d'e`), 'a b c  d e');
@@ -48,12 +48,4 @@ test('searchPlan reads words, a pasted id and a rupee amount', async () => {
   assert.equal(searchPlan(undefined).term, '');
   assert.equal(typeaheadReady(' a '), false);
   assert.equal(typeaheadReady('ab'), true);
-});
-
-test('openFirst lists waiting withdrawals before newer finished ones, without repeats (B7)', () => {
-  const waiting = [{ id: 'w1' }];
-  const newest = [{ id: 'n1' }, { id: 'n2' }, { id: 'w1' }, { id: 'n3' }];
-  assert.deepEqual(openFirst(waiting, newest, 3).map((r) => r.id), ['w1', 'n1', 'n2']);
-  assert.deepEqual(openFirst([], newest, 2).map((r) => r.id), ['n1', 'n2']);
-  assert.deepEqual(openFirst(waiting, [], 10).map((r) => r.id), ['w1']);
 });

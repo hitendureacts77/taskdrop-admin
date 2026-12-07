@@ -14,8 +14,6 @@ import {
   getMoneyHeld,
   getMoneySettings,
   getNavCounts,
-  getPayoutQueue,
-  getPayoutTotals,
   getTodayCounts,
   requireAdmin,
 } from '@/lib/data';
@@ -40,13 +38,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
   const range = parseRange(sp.range, 'month');
   // Admin v2 Hide test data (always false with the gate off): the held-money figures are added up with it.
   const hideTest = v2 ? await getHideTestData() : false;
-  const [earnings, allTime, settings, escrow, queue, payoutTotals, held, today, movements, nav] = await Promise.all([
+  const [earnings, allTime, settings, escrow, held, today, movements, nav] = await Promise.all([
     getEarningsSeries(range),
     getAllTimeEarnings(),
     getMoneySettings(),
     getEscrowTotals(hideTest),
-    getPayoutQueue(),
-    getPayoutTotals(),
     getMoneyHeld(),
     getTodayCounts(),
     getLatestMovements(8),
@@ -58,8 +54,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
     allTime,
     settings,
     escrow,
-    queue,
-    payoutTotals,
     held,
     today,
     movements,

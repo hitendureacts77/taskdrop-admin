@@ -1,13 +1,12 @@
 import { NextResponse } from 'next/server';
 import { checkAdmin } from '@/lib/auth';
 import { csvResponse } from '@/lib/csv';
-import { parseOwnerFilter, withoutWallet } from '@/lib/crm-calc';
+import { parseOwnerFilter } from '@/lib/crm-calc';
 import { applyOwnerFilter } from '@/lib/crm-owners';
 import { filterNames } from '@/lib/export-audit';
 import { exportCsv, idsForCriteria, idsSuspended, idsWithTag, parseCriteria } from '@/lib/crm';
 import { getUsers, isUuid, parseUserFilter } from '@/lib/data';
 import { TOO_FAST, withinRate } from '@/lib/rate-limit';
-import { staffCanSee } from '@/lib/staff-roles';
 import { createClient } from '@/lib/supabase/server';
 import { isTestUserId } from '@/lib/test-data';
 import { getHideTestData } from '@/lib/v2-gate-server';
@@ -30,17 +29,15 @@ export async function GET(req: Request) {
   if (!(await withinRate(who.user.id, 'admin-export', 10))) return NextResponse.json({ error: TOO_FAST }, { status: 429 });
 
   const sp = new URL(req.url).searchParams;
-  const noWallet = !staffCanSee(who.user.staffRole, 'money');
   // Admin v2 "Hide test data" (only ever on with the v2 gate): the spreadsheet matches the list on screen.
   const hideTest = await getHideTestData();
   let ids: string[];
   if (sp.get('segment') === '1') {
-    ids = await applyOwnerFilter(await idsForCriteria(noWallet ? withoutWallet(parseCriteria(Object.fromEntries(sp))) : parseCriteria(Object.fromEntries(sp))), parseOwnerFilter(sp.get('owner') ?? undefined), who.user.id);
+    ids = await applyOwnerFilter(await idsForCriteria(parseCriteria(Object.fromEntries(sp))), parseOwnerFilter(sp.get('owner') ?? undefined), who.user.id);
     if (hideTest) ids = ids.filter((id) => !isTestUserId(id));
   } else {
     const parsedFilter = parseUserFilter(sp.get('filter') ?? undefined);
-    // Same clamp as the People page: Sales gets Everyone, not the people with money (S7-13).
-    const filter = noWallet && parsedFilter === 'money' ? 'all' : parsedFilter;
+    const filter = parsedFilter;
     const tag = sp.get('tag') ?? '';
     let restrict: string[] | null = null;
     if (filter === 'suspended') restrict = await idsSuspended();
@@ -57,7 +54,7 @@ export async function GET(req: Request) {
   }
 
   // Test people are dropped while the file is built (their phone is only known then), so the record counts the file's rows.
-  const file = await exportCsv(ids, { role: who.user.staffRole, hideMoney: noWallet, hideTest });
+  const file = await exportCsv(ids, { role: who.user.staffRole, hideTest });
 
   // Every export of people's details is recorded: who, which view, how many.
   // A failure to record it stops the export -- an unaudited download of personal

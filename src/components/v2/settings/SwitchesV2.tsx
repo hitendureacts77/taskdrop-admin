@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import * as v2 from '@/components/v2/ui';
 import { Confirm } from '@/components/v2/Confirm';
 import { istDateTime } from '@/lib/format';
@@ -20,7 +19,6 @@ const changed = (at: string | null | undefined) => (at ? `Last changed ${istDate
 export function SwitchesV2({
   role,
   switches,
-  payoutMethod,
   withMfa,
   team,
   money,
@@ -31,7 +29,6 @@ export function SwitchesV2({
 }: {
   role: StaffRole;
   switches: Record<SwitchKey, Switch>;
-  payoutMethod: 'manual' | 'razorpayx';
   withMfa: number | null;
   team: number;
   money: Record<'money_paused' | 'money_flow' | 'money_provider', SettingValue>;
@@ -42,7 +39,7 @@ export function SwitchesV2({
 }) {
   const dev = switches.dev_otp_for_all;
   const paused = money.money_paused?.value === true;
-  const flow = money.money_flow?.value === 'plan_b' ? 'Pay per task' : money.money_flow?.value === 'wallet' ? 'Wallet (before Plan B)' : 'Not set';
+  const flow = money.money_flow?.value === 'plan_b' ? 'Pay per task' : 'Not set';
   const provider = money.money_provider?.value === 'razorpay' ? 'Razorpay' : money.money_provider?.value === 'simulated' ? 'Simulated (test)' : 'Not set';
 
   return (
@@ -86,15 +83,6 @@ export function SwitchesV2({
                 <div className="v2-muted wp8a-small">{changed(switches.admin_require_mfa.updatedAt)}</div>
               </div>
               <button type="button" className={`v2-tg${switches.admin_require_mfa.on ? ' on' : ''}`} role="switch" aria-checked={switches.admin_require_mfa.on} aria-label="Authenticator code for money actions" disabled title="Off for now: turn on later, after every staff member sets one up" />
-            </div>
-            <div className="wp8a-swrow">
-              <div className="tx">
-                <b>How withdrawals are paid</b>
-                <div className="d">{payoutMethod === 'razorpayx' ? 'Automatically through RazorpayX.' : 'By hand. RazorpayX is not set up.'}</div>
-              </div>
-              <Link className="v2-btn sm" href="/payouts">
-                Change on Payouts
-              </Link>
             </div>
           </v2.Card>
           <AiHelperV2 read={ai} />

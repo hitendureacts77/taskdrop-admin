@@ -39,7 +39,7 @@ export function SuspensionBanner({ userId, name, crm }: { userId: string; name: 
   return (
     <Notice tone="red" title={`${name} is suspended`} icon="alert">
       <p>
-        “{s.reason}” — by {s.by}, {istDateTime(s.at)}. {first} can’t sign in or withdraw. Their jobs and money are exactly where they were.
+        “{s.reason}” — by {s.by}, {istDateTime(s.at)}. {first} can’t sign in. Their jobs and money are exactly where they were.
       </p>
       {isAgeLock(s.reason) ? (
         <FixBirthDate userId={userId} />
@@ -72,7 +72,7 @@ export function SuspendButton({ userId, name, isAdmin, crm }: { userId: string; 
       title={`Suspend ${name}?`}
       consequence={
         <>
-          {first} is signed out now and can’t sign in or withdraw until you let them back in. Their jobs and wallet money <strong>stay exactly as they are</strong>; you decide what to do with those. You can undo this any time.
+          {first} is signed out now and can’t sign in until you let them back in. Their jobs and held money <strong>stay exactly as they are</strong>; you decide what to do with those. You can undo this any time.
         </>
       }
       field={{ name: 'reason', label: 'Why? (kept on their record)', placeholder: 'e.g. posting spam jobs', required: true }}
@@ -89,7 +89,7 @@ export function DeletedBanner({ deletion }: { deletion: UserDetail['deletion'] }
       <p>
         {deletion.by ? <>Deleted by {deletion.by}</> : <>The person deleted it themselves</>}, {istDateTime(deletion.at)}
         {deletion.reason ? <> — “{deletion.reason}”</> : null}. Their name, contact details and sign-in are gone and it can’t be
-        signed in to again. Paid jobs, payments and withdrawals stay below for the records, as “Deleted user”.
+        signed in to again. Paid jobs and payments stay below for the records, as “Deleted user”.
       </p>
     </Notice>
   );
@@ -98,11 +98,11 @@ export function DeletedBanner({ deletion }: { deletion: UserDetail['deletion'] }
 /** What each blocker means for the admin (the database words it for the person). */
 const BLOCKER_FOR_ADMIN: Record<string, (first: string) => string> = {
   ADMIN: (f) => `${f} is an admin. Remove the admin role first.`,
-  BALANCE: (f) => `${f}’s wallet isn’t at zero. Pay it out to them, or settle it, first.`,
-  CLEARING: (f) => `Some of ${f}’s earnings are still clearing into their wallet.`,
-  PAYOUT: (f) => `A withdrawal is still on its way to ${f}.`,
+  BALANCE: (f) => `${f} still has money held for them. Let it be paid out or settled first.`,
+  CLEARING: (f) => `Some of ${f}’s earnings are still on their way to them.`,
+  PAYOUT: (f) => `A payment is still on its way to ${f}.`,
   TASKS_ACTIVE: (f) => `A job ${f} posted is in progress or in dispute.`,
-  TASKS_FUNDED: (f) => `An open job ${f} posted is already paid for. Cancel it so the money goes back to their wallet.`,
+  TASKS_FUNDED: (f) => `An open job ${f} posted is already paid for. Cancel it so the money goes back to them.`,
   WORK_ACTIVE: (f) => `${f} is working on a job right now.`,
   PROMOTION: (f) => `A promotion of ${f}’s is still running or not settled yet.`,
   PAYMENT_PENDING: (f) => `A payment ${f} started in the last hour is still going through.`,
@@ -134,8 +134,8 @@ export function DeleteAccountCard({ userId, name, blockers }: { userId: string; 
           title={`Delete ${name}’s account?`}
           consequence={
             <>
-              {first} is signed out everywhere and their name, photo, contact details, saved payout details and sign-in methods are removed.
-              Jobs that went ahead, payments and withdrawals stay, shown as “Deleted user”. <strong>This can’t be undone.</strong> Their phone
+              {first} is signed out everywhere and their name, photo, contact details, saved payment details and sign-in methods are removed.
+              Jobs that went ahead and payments stay, shown as “Deleted user”. <strong>This can’t be undone.</strong> Their phone
               number or Google account would make a new, empty account if used again.
             </>
           }

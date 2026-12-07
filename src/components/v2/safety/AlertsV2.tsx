@@ -16,7 +16,6 @@ function iconFor(kind: string): string {
   if (kind === 'self_dealing') return 'people';
   if (kind === 'support') return 'help';
   if (kind === 'dispute') return 'scale';
-  if (kind === 'withdrawal' || kind === 'payout_failed') return 'bank';
   if (kind === 'reconcile') return 'money';
   return 'bell';
 }
@@ -70,7 +69,7 @@ export function AlertsV2({ view, read, now: nowIso, canMark, seesMoney }: { view
             Team alerts <span className="wp5-was">was “Alerts”</span>
           </>
         }
-        sub="Messages the background jobs left for the team: waiting withdrawals, failed payouts, help requests, disputes, failed background jobs and the daily digest."
+        sub="Messages the background jobs left for the team: help requests, disputes, failed background jobs and the daily digest."
         right={
           canMark && read.unread > 0 ? (
             <Confirm
@@ -214,7 +213,7 @@ export function AlertsV2({ view, read, now: nowIso, canMark, seesMoney }: { view
                     </li>
                   ))}
               </ul>
-              <p className="v2-muted wp5-small">Shown in plain words. Each alert links to the job, help request or withdrawal it is about.</p>
+              <p className="v2-muted wp5-small">Shown in plain words. Each alert links to the job or help request it is about.</p>
             </v2.Card>
             {noisy.length ? (
               <v2.Note tone="orange" title="Worth a look">

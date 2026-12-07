@@ -9,7 +9,6 @@ import {
   needsFilterHref,
   needsSummary,
   parseNeedsFilter,
-  payoutNeed,
   rankNeeds,
   refundNeed,
   slaOf,
@@ -30,17 +29,17 @@ const item = (kind: NeedsItem['kind'], hours: number, id = kind + hours): NeedsI
   area: 'money',
 });
 
-test('a withdrawal has 24 hours; a dispute has 48', () => {
-  assert.equal(slaOf(item('payout', 1), NOW).state, 'ok');
+test('a refund has 24 hours; a dispute has 48', () => {
+  assert.equal(slaOf(item('refund', 1), NOW).state, 'ok');
   assert.equal(slaOf(item('dispute', 30), NOW).state, 'ok');
-  assert.equal(slaOf(item('payout', 25), NOW).state, 'late');
+  assert.equal(slaOf(item('refund', 25), NOW).state, 'late');
   assert.equal(slaOf(item('dispute', 49), NOW).state, 'late');
 });
 
 test('the last quarter of the window is "soon"', () => {
-  assert.equal(slaOf(item('payout', 17), NOW).state, 'ok'); // 7 h left of 24
-  assert.equal(slaOf(item('payout', 18), NOW).state, 'soon'); // exactly 6 h left
-  assert.equal(slaOf(item('payout', 23.9), NOW).state, 'soon');
+  assert.equal(slaOf(item('refund', 17), NOW).state, 'ok'); // 7 h left of 24
+  assert.equal(slaOf(item('refund', 18), NOW).state, 'soon'); // exactly 6 h left
+  assert.equal(slaOf(item('refund', 23.9), NOW).state, 'soon');
   assert.equal(slaOf(item('dispute', 36), NOW).state, 'soon'); // 12 h left of 48
   assert.equal(slaOf(item('dispute', 35), NOW).state, 'ok');
 });
@@ -52,25 +51,25 @@ test('exactly at the deadline is not yet late; a second after is', () => {
 });
 
 test('a missing or unreadable date counts as just now, never as overdue', () => {
-  assert.equal(slaOf({ kind: 'payout', since: '' }, NOW).state, 'ok');
-  assert.equal(slaOf({ kind: 'payout', since: 'not a date' }, NOW).state, 'ok');
+  assert.equal(slaOf({ kind: 'refund', since: '' }, NOW).state, 'ok');
+  assert.equal(slaOf({ kind: 'refund', since: 'not a date' }, NOW).state, 'ok');
 });
 
 test('ranking: most overdue first, then about to be, then the oldest of the rest', () => {
   const ranked = rankNeeds(
-    [item('help', 2, 'fresh help'), item('payout', 30, 'very late payout'), item('dispute', 40, 'dispute 8h left'), item('help', 25, 'late help'), item('payout', 20, 'payout soon')],
+    [item('help', 2, 'fresh help'), item('refund', 30, 'very late refund'), item('dispute', 40, 'dispute 8h left'), item('help', 25, 'late help'), item('refund', 20, 'refund soon')],
     NOW,
   );
   assert.deepEqual(
     ranked.map((r) => r.id),
-    ['very late payout', 'late help', 'payout soon', 'dispute 8h left', 'fresh help'],
+    ['very late refund', 'late help', 'refund soon', 'dispute 8h left', 'fresh help'],
   );
 });
 
-test('a late dispute does not jump a later payout just because its window is longer', () => {
-  // dispute: 50 h old, 2 h late. payout: 30 h old, 6 h late. The payout is more overdue.
-  const ranked = rankNeeds([item('dispute', 50, 'dispute'), item('payout', 30, 'payout')], NOW);
-  assert.deepEqual(ranked.map((r) => r.id), ['payout', 'dispute']);
+test('a late dispute does not jump a later refund just because its window is longer', () => {
+  // dispute: 50 h old, 2 h late. refund: 30 h old, 6 h late. The refund is more overdue.
+  const ranked = rankNeeds([item('dispute', 50, 'dispute'), item('refund', 30, 'refund')], NOW);
+  assert.deepEqual(ranked.map((r) => r.id), ['refund', 'dispute']);
 });
 
 test('ties are broken by age, then id, so the order never flickers', () => {
@@ -81,16 +80,16 @@ test('ties are broken by age, then id, so the order never flickers', () => {
 });
 
 test('the summary counts late and soon', () => {
-  const s = needsSummary(rankNeeds([item('payout', 30), item('payout', 20), item('payout', 1), item('help', 26)], NOW));
+  const s = needsSummary(rankNeeds([item('refund', 30), item('refund', 20), item('refund', 1), item('help', 26)], NOW));
   assert.deepEqual(s, { total: 4, late: 2, soon: 1 });
 });
 
 test('deadlines read in plain words', () => {
-  assert.equal(describeSla(slaOf(item('payout', 19), NOW)), '5 h left');
-  assert.equal(describeSla(slaOf(item('payout', 26), NOW)), '2 h late');
-  assert.equal(describeSla(slaOf(item('payout', 23.5), NOW)), '30 min left');
-  assert.equal(describeSla(slaOf(item('payout', 100), NOW)), '3 days late');
-  assert.equal(describeSla(slaOf(item('payout', 24.001), NOW)), 'just overdue');
+  assert.equal(describeSla(slaOf(item('refund', 19), NOW)), '5 h left');
+  assert.equal(describeSla(slaOf(item('refund', 26), NOW)), '2 h late');
+  assert.equal(describeSla(slaOf(item('refund', 23.5), NOW)), '30 min left');
+  assert.equal(describeSla(slaOf(item('refund', 100), NOW)), '3 days late');
+  assert.equal(describeSla(slaOf(item('refund', 24.001), NOW)), 'just overdue');
 });
 
 test('waiting time reads in plain words', () => {
@@ -103,11 +102,6 @@ test('waiting time reads in plain words', () => {
 });
 
 test('the sentences name the person and the rupees, and link to where to act', () => {
-  const p = payoutNeed({ id: 'p1', name: 'Meena', amountMinor: 120000, since: hoursAgo(1), stageLabel: 'Pay by hand' });
-  assert.equal(p.title, 'Withdrawal of ₹1,200.00 by Meena');
-  assert.equal(p.href, '/payouts/p1');
-  assert.equal(p.area, 'money');
-
   const r = refundNeed({ taskId: 't1', poster: 'Ravi', dueMinor: 45000, title: 'Fix tap', since: null }, new Date(NOW).toISOString());
   assert.equal(r.title, 'Send ₹450.00 back to Ravi');
   assert.equal(r.since, new Date(NOW).toISOString());
@@ -127,7 +121,6 @@ test('the sentences name the person and the rupees, and link to where to act', (
 
 test('missing names never read as "undefined" or "null"', () => {
   const all = [
-    payoutNeed({ id: '1', name: null, amountMinor: 100, since: hoursAgo(1), stageLabel: '' }),
     refundNeed({ taskId: '2', poster: null, dueMinor: 100, title: '', since: null }, new Date(NOW).toISOString()),
     disputeNeed({ taskId: '3', title: '', poster: null, worker: null, frozenMinor: 0, since: hoursAgo(1) }),
     helpNeed({ id: '4', user: null, subject: '', since: hoursAgo(1) }),
@@ -140,8 +133,9 @@ test('missing names never read as "undefined" or "null"', () => {
 
 
 test('parseNeedsFilter: design names, code names, junk', () => {
-  assert.equal(parseNeedsFilter('withdrawal'), 'payout');
-  assert.equal(parseNeedsFilter('payout'), 'payout');
+  // The old withdrawal address no longer has a list of its own: it shows everything.
+  assert.equal(parseNeedsFilter('withdrawal'), 'all');
+  assert.equal(parseNeedsFilter('refund'), 'refund');
   assert.equal(parseNeedsFilter('Dispute'), 'dispute');
   assert.equal(parseNeedsFilter(['help', 'refund']), 'help');
   assert.equal(parseNeedsFilter(undefined), 'all');
@@ -150,26 +144,26 @@ test('parseNeedsFilter: design names, code names, junk', () => {
 });
 
 test('needsFilterHref round-trips through parseNeedsFilter', () => {
-  for (const f of ['all', 'payout', 'refund', 'dispute', 'help', 'copyright'] as const) {
+  for (const f of ['all', 'refund', 'dispute', 'help', 'copyright'] as const) {
     const q = new URL(needsFilterHref(f), 'http://x').searchParams.get('kind') ?? undefined;
     assert.equal(parseNeedsFilter(q), f);
   }
-  assert.equal(needsFilterHref('payout'), '/needs-you?kind=withdrawal');
+  assert.equal(needsFilterHref('refund'), '/needs-you?kind=refund');
 });
 
 test('visibleNeeds hides test rows before counting and filtering', () => {
   const items: NeedsItem[] = [
-    { ...item('payout', 30, 'p1'), test: true },
-    item('payout', 2, 'p2'),
+    { ...item('refund', 30, 'p1'), test: true },
+    item('refund', 2, 'p2'),
     item('dispute', 50, 'd1'),
     { ...item('help', 1, 'h1'), test: true },
   ];
   const shown = visibleNeeds(items, { hideTest: true, filter: 'all' });
   assert.equal(shown.rows.length, 2);
   assert.equal(shown.hidden, 2);
-  assert.equal(shown.counts.payout, 1);
+  assert.equal(shown.counts.refund, 1);
   assert.equal(shown.counts.help, 0);
-  const pay = visibleNeeds(items, { hideTest: false, filter: 'payout' });
+  const pay = visibleNeeds(items, { hideTest: false, filter: 'refund' });
   assert.deepEqual(pay.rows.map((r) => r.id), ['p1', 'p2']);
   assert.equal(pay.hidden, 0);
   assert.equal(pay.all.length, 4);
@@ -180,6 +174,6 @@ test('the dashboard headline counts late items, else says when the next promise 
   // A help request has 24 hours: 21 waited, 3 left. The dispute has more time.
   assert.deepEqual(lateHeadline(rankNeeds([item('dispute', 1), item('help', 21)], NOW)), { late: 0, line: 'Nothing late. Next promise due in 3 h.' });
   assert.deepEqual(lateHeadline(rankNeeds([item('help', 30)], NOW)), { late: 1, line: 'item is past the promised time.' });
-  assert.deepEqual(lateHeadline(rankNeeds([item('help', 30), item('payout', 26), item('dispute', 1)], NOW)), { late: 2, line: 'items are past the promised time, 1 more waiting.' });
+  assert.deepEqual(lateHeadline(rankNeeds([item('help', 30), item('refund', 26), item('dispute', 1)], NOW)), { late: 2, line: 'items are past the promised time, 1 more waiting.' });
   assert.equal(lateHeadline(rankNeeds([item('help', 24)], NOW)).line, 'Nothing late. The next promise is due now.');
 });

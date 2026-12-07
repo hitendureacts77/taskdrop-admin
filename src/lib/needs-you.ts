@@ -9,13 +9,13 @@ import type { StaffArea } from './staff-roles.ts';
  *
  * The deadlines are TaskDrop's own promises to people (docs/ADMIN_BUILD_PROMPT.md,
  * section 3.1):
- *   withdrawals and refunds   24 hours   (someone is waiting for their money)
+ *   refunds                   24 hours   (someone is waiting for their money)
  *   help requests             24 hours
  *   disputes                  48 hours   (the money stays frozen until you decide)
  *   copyright notices         24 hours   (a takedown has to be prompt to be of use)
  */
 
-export type NeedsKind = 'payout' | 'refund' | 'dispute' | 'help' | 'copyright';
+export type NeedsKind = 'refund' | 'dispute' | 'help' | 'copyright';
 
 export type NeedsItem = {
   /** Unique within its kind. */
@@ -33,7 +33,6 @@ export type NeedsItem = {
 };
 
 export const NEEDS_DEADLINE_HOURS: Record<NeedsKind, number> = {
-  payout: 24,
   refund: 24,
   dispute: 48,
   help: 24,
@@ -41,7 +40,6 @@ export const NEEDS_DEADLINE_HOURS: Record<NeedsKind, number> = {
 };
 
 export const NEEDS_AREA: Record<NeedsKind, StaffArea> = {
-  payout: 'money',
   refund: 'money',
   dispute: 'money',
   help: 'people',
@@ -49,7 +47,6 @@ export const NEEDS_AREA: Record<NeedsKind, StaffArea> = {
 };
 
 export const NEEDS_ICON: Record<NeedsKind, string> = {
-  payout: 'send',
   refund: 'undo',
   dispute: 'scale',
   help: 'help',
@@ -57,7 +54,6 @@ export const NEEDS_ICON: Record<NeedsKind, string> = {
 };
 
 export const NEEDS_LABEL: Record<NeedsKind, string> = {
-  payout: 'Withdrawal',
   refund: 'Refund',
   dispute: 'Dispute',
   help: 'Help request',
@@ -139,18 +135,6 @@ export function waitingFor(since: string, nowMs: number): string {
 
 const nameOr = (v: string | null | undefined, fallback: string) => (v && v.trim() ? v.trim() : fallback);
 
-export function payoutNeed(p: { id: string; name: string | null; amountMinor: number; since: string; stageLabel: string }): NeedsItem {
-  return {
-    id: p.id,
-    kind: 'payout',
-    title: `Withdrawal of ${inr(p.amountMinor)} by ${nameOr(p.name, 'someone')}`,
-    sub: p.stageLabel,
-    since: p.since,
-    href: `/payouts/${p.id}`,
-    area: NEEDS_AREA.payout,
-  };
-}
-
 export function refundNeed(r: { taskId: string; poster: string | null; dueMinor: number; title: string; since: string | null }, nowIso: string): NeedsItem {
   return {
     id: r.taskId,
@@ -204,12 +188,10 @@ export function copyrightNeed(n: { id: string; complainant: string | null; work:
 
 // ------------------------------------------------------------ admin v2 list --
 
-/** The kind filter on /needs-you (admin v2). The address says "withdrawal", the code says "payout". */
+/** The kind filter on /needs-you (admin v2). An old ?kind=withdrawal address shows everything. */
 export type NeedsFilter = 'all' | NeedsKind;
 
 const FILTER_PARAM: Record<string, NeedsFilter> = {
-  withdrawal: 'payout',
-  payout: 'payout',
   refund: 'refund',
   dispute: 'dispute',
   help: 'help',
@@ -222,13 +204,12 @@ export function parseNeedsFilter(v: string | string[] | undefined): NeedsFilter 
   return (raw && Object.hasOwn(FILTER_PARAM, raw.toLowerCase()) ? FILTER_PARAM[raw.toLowerCase()] : null) || 'all';
 }
 
-/** The address for a filter ("withdrawal" for payouts, as the design names it). */
+/** The address for a filter. */
 export function needsFilterHref(f: NeedsFilter): string {
-  return f === 'all' ? '/needs-you' : `/needs-you?kind=${f === 'payout' ? 'withdrawal' : f}`;
+  return f === 'all' ? '/needs-you' : `/needs-you?kind=${f}`;
 }
 
 export const NEEDS_FILTER_LABEL: Record<NeedsKind, string> = {
-  payout: 'Withdrawals',
   dispute: 'Disputes',
   refund: 'Refunds',
   help: 'Help requests',
@@ -236,7 +217,7 @@ export const NEEDS_FILTER_LABEL: Record<NeedsKind, string> = {
 };
 
 /** The order of the filter chips: money kinds first, as the design shows them. */
-export const NEEDS_FILTER_ORDER: NeedsKind[] = ['payout', 'dispute', 'refund', 'help', 'copyright'];
+export const NEEDS_FILTER_ORDER: NeedsKind[] = ['dispute', 'refund', 'help', 'copyright'];
 
 /**
  * What the v2 list shows: test rows left out when "Hide test data" is on, then
@@ -248,7 +229,7 @@ export function visibleNeeds<T extends NeedsItem>(
   opts: { hideTest: boolean; filter: NeedsFilter },
 ): { rows: T[]; all: T[]; hidden: number; counts: Record<NeedsKind, number> } {
   const all = opts.hideTest ? items.filter((i) => !i.test) : items;
-  const counts: Record<NeedsKind, number> = { payout: 0, refund: 0, dispute: 0, help: 0, copyright: 0 };
+  const counts: Record<NeedsKind, number> = { refund: 0, dispute: 0, help: 0, copyright: 0 };
   for (const i of all) counts[i.kind] += 1;
   const rows = opts.filter === 'all' ? all : all.filter((i) => i.kind === opts.filter);
   return { rows, all, hidden: items.length - all.length, counts };

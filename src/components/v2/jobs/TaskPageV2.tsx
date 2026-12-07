@@ -62,7 +62,7 @@ export function TaskPageV2({
   t: TaskDetail;
   settings: MoneySettings;
   now: string;
-  /** Plan B hold, null for an older wallet job or when the service key is missing. */
+  /** Plan B hold, null for an older job or when the service key is missing. */
   hold: TaskHold | null;
   dispute: DisputeReason | null;
   moderation: { hidden: boolean; reason: string | null; setup: boolean } | null;
@@ -80,7 +80,7 @@ export function TaskPageV2({
   const cancelled = t.status === 'CANCELLED';
   const test = isTestRow({ posterId: t.posterId, title: t.title });
 
-  // Money numbers: a Plan B hold says exactly; an older wallet job is worked out as today.
+  // Money numbers: a Plan B hold says exactly; an older job is worked out from its locked amount.
   const escrow = a?.escrowMinor ?? null;
   const walletFee = escrow !== null && t.lockedMinor !== null ? Math.max(0, escrow - t.lockedMinor) : null;
   const walletNet = t.lockedMinor !== null ? Math.round(t.lockedMinor * (1 - settings.commissionPct)) : null;
@@ -97,7 +97,7 @@ export function TaskPageV2({
   else if (!t.fundedAt) where = { tone: 'plain', text: `${a.worker} is hired, but ${t.poster} hasn’t paid yet. Nothing is held.` };
   else if (disputed) where = { tone: 'orange', text: 'Frozen until an admin decides the dispute.' };
   else if (HOLDING.has(a.status)) where = { tone: 'gold', text: `Held by TaskDrop since ${istDateTime(t.fundedAt)}. It still belongs to ${t.poster} until they approve the work.` };
-  else if (finished) where = { tone: 'jade', text: `Released${t.completedAt ? ` on ${istDateTime(t.completedAt)}` : ''} to ${a.worker}’s TaskDrop wallet${t.clearAt && !t.clearedAt ? `, withdrawable from ${istDateTime(t.clearAt)}` : ''}.` };
+  else if (finished) where = { tone: 'jade', text: `Released${t.completedAt ? ` on ${istDateTime(t.completedAt)}` : ''} to ${a.worker}.` };
   else if (cancelled)
     where = {
       tone: 'plain',
@@ -107,7 +107,7 @@ export function TaskPageV2({
         ) : t.payment ? (
           <>Cancelled. What {t.poster} paid by card is owed back. Send it from <Link href="/refunds">Refunds</Link>.</>
         ) : (
-          `Cancelled. Everything ${t.poster} paid went back to their TaskDrop wallet.`
+          `Cancelled. Everything ${t.poster} paid went back to them.`
         ),
     };
   else where = { tone: 'plain', text: '—' };
@@ -155,8 +155,8 @@ export function TaskPageV2({
               worker={a.worker}
               workerGets={workerGets}
               posterGets={paidTotal}
-              workerWhen={hold ? 'sent to their bank or UPI' : `withdrawable after ${settings.clearingDays} days`}
-              posterWhere={hold ? 'back to the card or UPI they paid with' : 'back to their TaskDrop wallet'}
+              workerWhen="sent to their bank or UPI"
+              posterWhere="back to the card or UPI they paid with"
               hold={holdHeld && hold ? { offerMinor: hold.offerMinor, chargedMinor: hold.chargedMinor, workerShareMinor: hold.workerShareMinor } : null}
             />
           ) : (

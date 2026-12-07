@@ -17,7 +17,7 @@ test.describe('dashboard: (a) pages per role', () => {
 const rupees = (s: string) => Number((s.match(/₹\s?([\d,]+(?:\.\d+)?)/)?.[1] ?? '0').replace(/,/g, ''));
 
 test.describe('dashboard: (b) admin → customer and (c) customer → admin', () => {
-  test('Needs you lists withdrawals, disputes, help requests and copyright with kind and promise', async ({ browser }) => {
+  test('Needs you lists disputes, help requests and copyright with kind and promise', async ({ browser }) => {
     await check({ area: AREA, feature: 'Needs you: kinds and promise hours', fid: 'F060', direction: 'customer→admin' }, async () => {
       const s = await customer(SEED(14));
       const t = await api<any>(s, 'support/openTicket', { category: 'other', body: `e2e v2 help request ${Date.now()}: please ignore, staging test.` });
@@ -28,9 +28,9 @@ test.describe('dashboard: (b) admin → customer and (c) customer → admin', ()
       const body = await w.page.locator('main').innerText();
       const ev = await shot(w.page, AREA, 'needs-you');
       await w.context.close();
-      const kinds = { Withdrawal: /Withdrawal ·/.test(body), Dispute: /Dispute ·/.test(body), 'Help request': /Help request ·/.test(body), Copyright: /Copyright ·/.test(body) };
+      const kinds = { Dispute: /Dispute ·/.test(body), 'Help request': /Help request ·/.test(body), Copyright: /Copyright ·/.test(body) };
       const promises = { '24 h': /24 h promise/.test(body), '48 h': /48 h promise/.test(body) };
-      assert(kinds.Withdrawal && kinds.Dispute && kinds['Help request'], `missing kinds: ${JSON.stringify(kinds)}`);
+      assert(kinds.Dispute && kinds['Help request'], `missing kinds: ${JSON.stringify(kinds)}`);
       assert(promises['24 h'] && promises['48 h'], `missing promise hours: ${JSON.stringify(promises)}`);
       return `kinds ${JSON.stringify(kinds)} (no copyright notice is open on staging if false); promises ${JSON.stringify(promises)}; new help ticket ${t.data?.id ?? t.data}; ${ev}`;
     });

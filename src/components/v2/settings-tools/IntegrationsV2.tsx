@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import * as v2 from '@/components/v2/ui';
 import type { Integrations } from '@/lib/admin-config';
 import { allowlistCount } from '@/lib/allowlist';
-import { inr, istDateTime, timeAgo } from '@/lib/format';
+import { istDateTime, timeAgo } from '@/lib/format';
 import type { StaffRole } from '@/lib/staff-roles';
 import { SettingsToolsHead } from './SettingsToolsHead';
 
@@ -29,7 +29,6 @@ function Box({ name, status, tone, rows, children }: { name: string; status: str
 export function IntegrationsV2({ i, role, idleSetting }: { i: Integrations; role: StaffRole; idleSetting: number | null }) {
   const n = allowlistCount(i.allowlist);
   const allow = n > 1 ? `${n} accounts` : i.allowlist.emails[0] || (i.allowlist.phones[0] ? `+91 ${i.allowlist.phones[0]}` : '');
-  const rx = i.razorpayx;
   const idleDiffers = idleSetting !== null && idleSetting !== i.idleMinutes;
   return (
     <>
@@ -81,19 +80,6 @@ export function IntegrationsV2({ i, role, idleSetting }: { i: Integrations; role
           </p>
         </Box>
         <Box
-          name="RazorpayX payouts"
-          status={!rx.configured ? 'Not set up' : rx.error ? 'Error' : 'Connected'}
-          tone={!rx.configured ? 'mut' : rx.error ? 'danger' : 'ok'}
-          rows={[
-            ['Withdrawals paid', i.payoutMethod === 'razorpayx' ? 'Through RazorpayX' : 'By hand'],
-            ['Balance', rx.configured ? (rx.balanceMinor !== null ? inr(rx.balanceMinor) : <span className="v2-muted">{rx.error ?? '—'}</span>) : <span className="v2-muted">Not connected</span>],
-          ]}
-        >
-          <p className="v2-muted wp8b-sm wp8b-gap">
-            Sends workers’ withdrawals to their bank or UPI automatically once its keys are added. See <Link href="/payouts">Payouts</Link>.
-          </p>
-        </Box>
-        <Box
           name="Razorpay payments"
           status={i.lastPayment ? 'Receiving' : i.serviceKey ? 'No payments yet' : 'Unknown'}
           tone={i.lastPayment ? 'ok' : 'mut'}
@@ -107,7 +93,7 @@ export function IntegrationsV2({ i, role, idleSetting }: { i: Integrations; role
           status={i.pushDevices === null ? 'Unknown' : i.pushDevices > 0 ? 'Active' : 'No devices'}
           tone={i.pushDevices ? 'ok' : 'mut'}
           rows={[
-            ['What it does', 'Phone notifications for quotes, messages, payouts and your customer messages'],
+            ['What it does', 'Phone notifications for quotes, messages, payments and your customer messages'],
             ['Phones registered', i.pushDevices === null ? '—' : i.pushDevices.toLocaleString('en-IN')],
           ]}
         />

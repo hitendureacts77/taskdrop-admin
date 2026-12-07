@@ -29,8 +29,7 @@ export function DisputesView({ rows, total = null, now: nowIso }: { rows: Disput
             <strong>Pay the worker</strong> if the work was done: they get their share and TaskDrop keeps its commission.
           </>,
           <>
-            <strong>Refund the poster</strong> if it wasn’t: the job is cancelled and everything they paid, service fee included, goes straight back to their
-            TaskDrop wallet. (An older job paid by card shows up in <Link href="/refunds">Refunds</Link> instead.)
+            <strong>Refund the poster</strong> if it wasn’t: the job is cancelled and everything they paid, service fee included, is owed back to them. It shows up in <Link href="/refunds">Refunds</Link> to send.
           </>,
         ]}
       />

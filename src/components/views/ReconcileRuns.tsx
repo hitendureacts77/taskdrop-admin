@@ -6,7 +6,7 @@ import { KIND_LABEL, razorpayLine, type ReconRun, type RunDifference } from '@/l
 import { Card, Empty, Pill } from '../ui';
 import { ReadError, SetupNotice } from './SetupNotice';
 
-const href = (type: string, id: string) => (type === 'task' ? `/tasks/${id}` : type === 'payout' ? `/payouts/${id}` : null);
+const href = (type: string, id: string) => (type === 'task' ? `/tasks/${id}` : null);
 
 function Difference({ d }: { d: RunDifference }) {
   if (d.kind === 'razorpay') {

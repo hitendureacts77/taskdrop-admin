@@ -6,7 +6,7 @@ import { isTestRow } from '@/lib/test-data';
 
 /**
  * v2 Disputes (design #/disputes, F155–F157). Oldest first; the frozen amount is the Plan B hold
- * when there is one (heldByTask), else what an older wallet job's assignment holds.
+ * when there is one (heldByTask), else what an older job's assignment holds.
  */
 export function DisputesV2({
   rows,

@@ -15,7 +15,7 @@ export function SecurityV2({ email, role, state, idleMinutes, sessionHours }: { 
       <SettingsHead active="/security" role={role} sub="Your own sign-in." />
       {state.required && !state.verified ? (
         <v2.Note tone="gold" title="Money actions are locked for this session.">
-          Payouts, refunds, dispute decisions, wallet changes, settings and admin roles need a code from your authenticator app.
+          Refunds, dispute decisions, settings and admin roles need a code from your authenticator app.
         </v2.Note>
       ) : null}
       <v2.Grid cols={2}>

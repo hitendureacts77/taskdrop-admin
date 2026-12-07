@@ -6,8 +6,8 @@
  */
 import type { StaffRole } from '../../lib/staff-roles.ts';
 
-/** Badge keys. payouts/refunds/disputes/support come from today's nav counts; needs from the live panel; the rest from getV2NavCounts (WP10). */
-export type V2CountKey = 'needs' | 'payouts' | 'refunds' | 'disputes' | 'support' | 'check' | 'flags' | 'copyright' | 'alerts' | 'feedback' | 'catalog';
+/** Badge keys. refunds/disputes/support come from today's nav counts; needs from the live panel; the rest from getV2NavCounts (WP10). */
+export type V2CountKey = 'needs' | 'refunds' | 'disputes' | 'support' | 'check' | 'flags' | 'copyright' | 'alerts' | 'feedback' | 'catalog';
 export type V2Counts = Partial<Record<V2CountKey, number>>;
 
 /** Who may see an item: both 'money' and 'admin' items are hidden from Sales (staffCanSee). */
@@ -29,7 +29,6 @@ export const V2_NAV: V2NavGroup[] = [
     see: 'money',
     items: [
       { href: '/money', label: 'Earnings & escrow', icon: 'money' },
-      { href: '/payouts', label: 'Payouts', icon: 'send', count: 'payouts' },
       { href: '/refunds', label: 'Refunds', icon: 'undo', count: 'refunds' },
       { href: '/disputes', label: 'Disputes', icon: 'scale', count: 'disputes' },
       { href: '/money/reconcile', label: 'Money check', icon: 'check', count: 'check' },

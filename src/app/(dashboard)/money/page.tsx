@@ -1,6 +1,6 @@
 import { MoneyView } from '@/components/views/MoneyView';
 import { PlanBMovesV2 } from '@/components/v2/money/PlanBMovesV2';
-import { getAllTimeEarnings, getEscrowJobs, getLedger, getMoneyHeld, getMoneySettings, getPayoutQueue, getPlanBMoves, getPlanBOverview, requireSeeing } from '@/lib/data';
+import { getAllTimeEarnings, getEscrowJobs, getLedger, getMoneyHeld, getMoneySettings, getPlanBMoves, getPlanBOverview, requireSeeing } from '@/lib/data';
 import { getEarningsSeries, parseRange } from '@/lib/earnings';
 import { isTestRow } from '@/lib/test-data';
 import { getHideTestData, getV2 } from '@/lib/v2-gate-server';
@@ -14,14 +14,13 @@ export default async function MoneyPage({ searchParams }: { searchParams: SP }) 
   const sp = await searchParams;
   const range = parseRange(sp.range, 'month');
   const view = sp.view === 'types' ? 'types' : 'total';
-  const [earnings, everything, allTime, settings, escrowAll, held, queue, ledgerAll, v2, hide] = await Promise.all([
+  const [earnings, everything, allTime, settings, escrowAll, held, ledgerAll, v2, hide] = await Promise.all([
     getEarningsSeries(range),
     range === 'all' ? null : getEarningsSeries('all'),
     getAllTimeEarnings(),
     getMoneySettings(),
     getEscrowJobs(),
     getMoneyHeld(),
-    getPayoutQueue(),
     getLedger({ limit: 10 }),
     getV2(),
     getHideTestData(),
@@ -41,7 +40,6 @@ export default async function MoneyPage({ searchParams }: { searchParams: SP }) 
         settings,
         escrow,
         held,
-        queueMinor: queue.reduce((a, p) => a + p.amount_minor, 0),
         ledger,
       }}
       afterEscrow={moves ? <PlanBMovesV2 overview={moves[0]} moves={moves[1]} hide={hide} /> : undefined}

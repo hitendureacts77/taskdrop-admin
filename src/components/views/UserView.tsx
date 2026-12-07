@@ -1,10 +1,9 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { PersonCrm, TimelineEvent } from '@/lib/crm';
 import { ClickCard, ClickRow } from '../Clickable';
-import type { MoneySettings, UserDetail } from '@/lib/data';
-import { istDate, istDateTime, phone, timeAgo } from '@/lib/format';
-import { initials, payoutStatus, taskStatus } from '@/lib/labels';
+import type { UserDetail } from '@/lib/data';
+import { istDate, phone, timeAgo } from '@/lib/format';
+import { initials, taskStatus } from '@/lib/labels';
 import { Card, Empty, JobLink, KV, Money, PageHeader, Pill, Tabs } from '../ui';
 import { USER_TABS, type UserTab } from './UserTabs';
 import {
@@ -23,7 +22,6 @@ import {
 
 export function UserView({
   u,
-  settings,
   now: nowIso,
   crm,
   timeline,
@@ -32,7 +30,6 @@ export function UserView({
   hideMoney = false,
 }: {
   u: UserDetail;
-  settings: MoneySettings;
   now: string;
   crm: PersonCrm;
   timeline: TimelineEvent[];
@@ -40,7 +37,7 @@ export function UserView({
   tab?: UserTab;
   /** The body of the Money, Devices or Audit tab, built by the page. */
   extra?: ReactNode;
-  /** Sales does not see a person's wallet, payouts or what posters paid (staff-roles.ts, staffCanSee). */
+  /** Sales does not see what posters paid (staff-roles.ts, staffCanSee). */
   hideMoney?: boolean;
 }) {
   const now = new Date(nowIso);
@@ -85,40 +82,6 @@ export function UserView({
 
       {tab !== 'overview' ? extra : <div className="grid-main-side">
         <div className="stack">
-          {hideMoney ? null : <Card title={`${first}’s wallet`} sub="Money TaskDrop holds for this person. It is theirs, not TaskDrop’s.">
-            <div className="figures">
-              <ClickCard className="figure" href="#withdrawals">
-                <span className="figure-label">Ready to withdraw</span>
-                <Money minor={u.walletMinor} className="figure-num" />
-                <span className="muted small">They can ask for this any time.</span>
-                <a href="#withdrawals" className="figure-link">
-                  Their withdrawals →
-                </a>
-              </ClickCard>
-              <div className="figure">
-                <span className="figure-label">Still clearing</span>
-                <Money minor={u.clearingMinor} className="figure-num" />
-                <span className="muted small">From approved jobs. Withdrawable {settings.clearingDays} days after approval.</span>
-              </div>
-            </div>
-            {u.adjustments.length ? (
-              <>
-                <h3 className="sub-head">Manual corrections</h3>
-                <ul className="plain-list">
-                  {u.adjustments.map((x, i) => (
-                    <li key={i}>
-                      <span>
-                        {x.reason}
-                        <span className="muted small block">{istDateTime(x.createdAt)}</span>
-                      </span>
-                      <Money minor={x.deltaMinor} />
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : null}
-          </Card>}
-
           <NotesCard userId={u.id} crm={crm} now={now} />
 
           <Card title={`Jobs ${first} posted`} flush>
@@ -245,32 +208,6 @@ export function UserView({
             ) : null}
           </Card>
 
-          {hideMoney ? null : <Card title="Withdrawals" sub="Click one to see it, or pay it if it is waiting." id="withdrawals">
-            {u.payouts.length ? (
-              <ul className="plain-list">
-                {u.payouts.map((p) => {
-                  const st = payoutStatus(p.status, first);
-                  return (
-                    <ClickCard as="li" key={p.id} href={`/payouts/${p.id}`}>
-                      <span>
-                        <Link href={`/payouts/${p.id}`}>
-                          <Pill tone={st.tone}>{st.label}</Pill>
-                        </Link>
-                        <span className="muted small block">
-                          {istDateTime(p.updated_at)}
-                          {p.reference ? ` · ref ${p.reference}` : ''}
-                          {p.failure_note ? ` · ${p.failure_note}` : ''}
-                        </span>
-                      </span>
-                      <Money minor={p.amount_minor} />
-                    </ClickCard>
-                  );
-                })}
-              </ul>
-            ) : (
-              <p className="muted small">Never withdrawn.</p>
-            )}
-          </Card>}
           <SuspensionHistory crm={crm} />
           {u.deletion || hideMoney ? null : <DeleteAccountCard userId={u.id} name={u.name} blockers={u.deletionBlockers} />}
           <p className="muted small">Person id {u.id}</p>

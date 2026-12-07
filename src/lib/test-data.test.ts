@@ -45,8 +45,3 @@ test('Jobs: the held total hides the same jobs as the list (a test poster or an 
   assert.match(page, /isTestJob\(\{ posterId: j\.posterId, title: j\.title \}\)/);
   assert.doesNotMatch(page, /isTestRow\(\{ title: j\.title \}\)/);
 });
-
-test('Payouts: the day chart counts with Hide test data, like the day list it opens', () => {
-  assert.match(read('./data/payouts.ts'), /if \(hideTest && isTestRow\(\{ userId: p\.user_id \}\)\) continue;/);
-  assert.match(read('../app/(dashboard)/payouts/page.tsx'), /hiding\.then\(\(h\) => getWithdrawalRequestsDaily\(days, h\)\)/);
-});

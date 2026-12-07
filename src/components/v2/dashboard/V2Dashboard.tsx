@@ -7,8 +7,7 @@ import { earningsChart, rangeTabs, versus } from '@/components/earningsChart';
 import type { DashboardData } from '@/components/views/DashboardView';
 import type { Movement } from '@/lib/data';
 import { inr, istTime, pct, prettyDayKey, timeAgo } from '@/lib/format';
-import { payoutStage, PAYOUT_STAGE } from '@/lib/labels';
-import { isTestRow, isTestTitle, isTestUserId } from '@/lib/test-data';
+import { isTestTitle, isTestUserId } from '@/lib/test-data';
 import * as v2 from '../ui';
 import { DevSignInBlocker, greeting, longDate, TodayStats } from './parts';
 import { V2LiveFeed } from './V2LiveFeed';
@@ -46,18 +45,14 @@ export function V2Dashboard({
   hideTest: boolean;
 }) {
   const now = new Date(d.now);
-  const nowMs = Date.parse(d.now);
   const e = d.earnings;
   const chart = earningsChart(e, 'total');
 
   // Lists respect "Hide test data"; the tiles built from them use the same filtered lists. The held-money figures
   // arrive already added up with the same choice.
-  const queue = hideTest ? d.queue.filter((p) => !isTestRow({ userId: p.user_id })) : d.queue;
   const movements = d.movements.map((m) => ({ m, test: isTestMovement(m) })).filter((x) => !hideTest || !x.test);
 
   const { fundedCount, fundedMinor: escrowMinor, unfundedCount, unfundedMinor } = d.escrow;
-  const queueMinor = queue.reduce((a, p) => a + p.amount_minor, 0);
-  const needsYou = queue.filter((p) => PAYOUT_STAGE[payoutStage(p, nowMs)].needsYou);
   const commissionPct = pct(d.settings.commissionPct);
   const feePct = pct(d.settings.posterFeePct);
   const workerPct = pct(1 - d.settings.commissionPct);
@@ -102,7 +97,7 @@ export function V2Dashboard({
       </v2.Grid>
 
       <v2.SectionTitle>Money</v2.SectionTitle>
-      <v2.Grid cols={4} className="wp4-keep2">
+      <v2.Grid cols={2} className="wp4-keep2">
         <v2.Tile
           tone="jade"
           label="TaskDrop’s earnings today"
@@ -132,45 +127,6 @@ export function V2Dashboard({
               <br />
               <Link href="/tasks?filter=escrow">See the {plural(fundedCount, 'job')}</Link>
             </>
-          }
-        />
-        <v2.Tile
-          tone="blue"
-          label="Paid out to people"
-          value={inr(d.payoutTotals.todayMinor)}
-          foot={
-            <>
-              Today · {plural(d.payoutTotals.todayCount, 'payout')}
-              <br />
-              In total · {plural(d.payoutTotals.totalCount, 'payout')} · {inr(d.payoutTotals.totalMinor)}
-              <br />
-              <Link href="/payouts#history">See every payout</Link>
-            </>
-          }
-        />
-        <v2.Tile
-          tone={needsYou.length ? 'orange' : undefined}
-          label="Withdrawals on the way"
-          value={inr(queueMinor)}
-          foot={
-            queue.length ? (
-              <>
-                {plural(queue.length, 'withdrawal')} out of people’s earnings{needsYou.length ? (
-                  <>
-                    {' '}
-                    · <b>{needsYou.length} need you</b>
-                  </>
-                ) : null}
-                <br />
-                <Link href={needsYou.length ? '/needs-you?kind=withdrawal' : '/payouts'}>{needsYou.length ? 'See what needs you' : 'Open payouts'}</Link>
-              </>
-            ) : (
-              <>
-                Nothing on its way.
-                <br />
-                <Link href="/payouts">Open payouts</Link>
-              </>
-            )
           }
         />
       </v2.Grid>
@@ -216,7 +172,7 @@ export function V2Dashboard({
 
       <v2.Grid cols={2} className="wp4-mt">
         <v2.Card title="Whose money is in TaskDrop’s account" id="whose" sub="All of it sits in one account. Each line is who it belongs to.">
-          <V2WhoseMoney ownMinor={d.allTime.total} escrowMinor={escrowMinor} held={d.held} queueMinor={queueMinor} clearingDays={d.settings.clearingDays} />
+          <V2WhoseMoney ownMinor={d.allTime.total} escrowMinor={escrowMinor} held={d.held} />
         </v2.Card>
         <v2.Card
           title="Latest money movements"
@@ -251,14 +207,14 @@ export function V2Dashboard({
                 </v2.Pill>,
               ],
             }))}
-            empty="No money has moved yet. Earnings and payouts show up here as they happen."
+            empty="No money has moved yet. Earnings show up here as they happen."
           />
         </v2.Card>
       </v2.Grid>
 
       {hideTest ? (
         <p className="wp4-foot">
-          Test data is hidden from the lists, escrow and withdrawals above. Earnings, payouts paid, today’s counts and the Right now numbers are added up by the database and still include it.
+          Test data is hidden from the lists and escrow above. Earnings, today’s counts and the Right now numbers are added up by the database and still include it.
         </p>
       ) : null}
     </>

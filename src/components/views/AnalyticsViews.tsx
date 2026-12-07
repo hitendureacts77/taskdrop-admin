@@ -121,11 +121,6 @@ export function GrowthReports({
             <span className="figure-num">{t.disputesDecided}</span>
             <span className="muted small">{t.disputeRate === null ? '—' : pct(t.disputeRate)} of jobs that ended</span>
           </div>
-          <div className="figure">
-            <span className="figure-label">Wallet top-ups</span>
-            <Money minor={t.topupMinor} className="figure-num" />
-            <Delta current={t.topupMinor} previous={p.topupMinor} versus="the days before" />
-          </div>
         </div>
       </Card>
 
@@ -226,7 +221,7 @@ export function GrowthReports({
 export function ReconcileView({ days, rows, from, to, runs, refusal }: { days: number; rows: Read<ReconcileRow[]>; from: string; to: string; runs: OpsRead<ReconRun[]>; refusal: string }) {
   const counts = new Map<string, number>();
   for (const r of rows.data) counts.set(r.code, (counts.get(r.code) ?? 0) + 1);
-  const href = (r: ReconcileRow) => r.href ?? (r.refType === 'task' ? `/tasks/${r.refId}` : r.refType === 'payout' ? `/payouts/${r.refId}` : null);
+  const href = (r: ReconcileRow) => r.href ?? (r.refType === 'task' ? `/tasks/${r.refId}` : null);
   return (
     <>
       <PageHeader

@@ -36,7 +36,6 @@ export type Criteria = {
   joined_within_days?: number;
   inactive_days?: number;
   tag_id?: string;
-  min_wallet_minor?: number;
   never_posted?: boolean;
   available_now?: boolean;
   include_suspended?: boolean;
@@ -68,8 +67,6 @@ export function parseCriteria(sp: SP): Criteria {
   if (inactive) c.inactive_days = inactive;
   const tag = first(sp.tag);
   if (tag && isUuid(tag)) c.tag_id = tag;
-  const rupees = Number(first(sp.minwallet));
-  if (Number.isFinite(rupees) && rupees > 0) c.min_wallet_minor = Math.round(Math.min(rupees, 1e7) * 100);
   if (first(sp.never_posted) === '1') c.never_posted = true;
   if (first(sp.live) === '1') c.available_now = true;
   if (first(sp.suspended) === '1') c.include_suspended = true;
@@ -86,7 +83,6 @@ export function criteriaToQuery(c: Criteria): string {
   if (c.joined_within_days) p.set('joined', String(c.joined_within_days));
   if (c.inactive_days) p.set('inactive', String(c.inactive_days));
   if (c.tag_id) p.set('tag', c.tag_id);
-  if (c.min_wallet_minor) p.set('minwallet', String(c.min_wallet_minor / 100));
   if (c.never_posted) p.set('never_posted', '1');
   if (c.available_now) p.set('live', '1');
   if (c.include_suspended) p.set('suspended', '1');
@@ -101,7 +97,6 @@ export function describeCriteria(c: Criteria, tags: Tag[]): string {
   if (c.joined_within_days) parts.push(`joined in the last ${c.joined_within_days} day${c.joined_within_days === 1 ? '' : 's'}`);
   if (c.inactive_days) parts.push(`not seen for ${c.inactive_days}+ days`);
   if (c.tag_id) parts.push(`tagged “${tags.find((t) => t.id === c.tag_id)?.name ?? 'a deleted tag'}”`);
-  if (c.min_wallet_minor) parts.push(`₹${(c.min_wallet_minor / 100).toLocaleString('en-IN')}+ in their wallet`);
   if (c.never_posted) parts.push('never posted a job');
   if (c.available_now) parts.push('available now');
   if (c.include_suspended) parts.push('including suspended');
@@ -234,20 +229,18 @@ export async function getPersonCrm(userId: string): Promise<PersonCrm> {
 export type TimelineEvent = { at: string; label: string; detail?: string; href?: string; tone: 'blue' | 'green' | 'gold' | 'red' | 'grey' };
 
 /** Everything that has happened to a person, newest first, from the records already in the database. */
-export async function getTimeline(userId: string, joinedAt: string, opts: { hideMoney?: boolean } = {}): Promise<TimelineEvent[]> {
+export async function getTimeline(userId: string, joinedAt: string): Promise<TimelineEvent[]> {
   const supabase = await db();
-  const [posted, worked, reviews, payouts, tickets, notes, susp, msgs] = await Promise.all([
+  const [posted, worked, reviews, tickets, notes, susp, msgs] = await Promise.all([
     supabase.from('tasks').select('id, title, status, created_at').eq('poster_id', userId).order('created_at', { ascending: false }).limit(15),
     supabase.from('assignments').select('created_at, tasks(id, title)').eq('worker_id', userId).order('created_at', { ascending: false }).limit(15),
     supabase.from('reviews').select('rating, about_role, created_at, task_id').eq('subject_id', userId).order('created_at', { ascending: false }).limit(10),
-    supabase.from('payouts').select('id, amount_minor, status, created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(10),
     supabase.from('support_tickets').select('id, subject, created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(10),
     supabase.from('crm_notes').select('body, created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(10),
     supabase.from('user_suspensions').select('reason, suspended_at, lifted_at').eq('user_id', userId).order('suspended_at', { ascending: false }).limit(10),
     supabase.from('crm_broadcasts').select('id, title, sent_at').eq('to_user', userId).order('sent_at', { ascending: false }).limit(10),
   ]);
   const ev: TimelineEvent[] = [{ at: joinedAt, label: 'Joined TaskDrop', tone: 'green' }];
-  const inr = (m: number) => `₹${(m / 100).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
   for (const t of (posted.data ?? []) as { id: string; title: string; created_at: string }[]) ev.push({ at: t.created_at, label: 'Posted a job', detail: t.title, href: `/tasks/${t.id}`, tone: 'blue' });
   type W = { created_at: string; tasks: { id: string; title: string } | { id: string; title: string }[] | null };
   for (const a of (worked.data ?? []) as unknown as W[]) {
@@ -256,9 +249,6 @@ export async function getTimeline(userId: string, joinedAt: string, opts: { hide
   }
   for (const r of (reviews.data ?? []) as { rating: number; about_role: string; created_at: string; task_id: string }[]) {
     ev.push({ at: r.created_at, label: `Got a ${r.rating}★ review as a ${r.about_role}`, href: `/tasks/${r.task_id}`, tone: r.rating >= 4 ? 'green' : r.rating <= 2 ? 'red' : 'grey' });
-  }
-  for (const p of opts.hideMoney ? [] : ((payouts.data ?? []) as { amount_minor: number; status: string; created_at: string }[])) {
-    ev.push({ at: p.created_at, label: `Asked to withdraw ${inr(Number(p.amount_minor))}`, detail: p.status, tone: 'gold' });
   }
   for (const t of (tickets.data ?? []) as { id: string; subject: string; created_at: string }[]) ev.push({ at: t.created_at, label: 'Asked for help', detail: t.subject, href: `/support/${t.id}`, tone: 'gold' });
   for (const n of (notes.data ?? []) as { body: string; created_at: string }[]) ev.push({ at: n.created_at, label: 'Admin note added', detail: n.body.length > 90 ? `${n.body.slice(0, 90)}…` : n.body, tone: 'grey' });
@@ -279,8 +269,6 @@ export type MemberRow = {
   place: string | null;
   joinedAt: string;
   lastSeenAt: string | null;
-  walletMinor: number;
-  clearingMinor: number;
   tags: Tag[];
   suspended: boolean;
   owner: OwnerRef | null;
@@ -308,17 +296,14 @@ export async function countMatching(c: Criteria, opts?: { hideTest?: boolean }):
 async function memberRows(ids: string[]): Promise<MemberRow[]> {
   if (!ids.length) return [];
   const supabase = await db();
-  const [profiles, wallets, tags, susp, owners] = await Promise.all([
+  const [profiles, tags, susp, owners] = await Promise.all([
     supabase.from('profiles').select('id, display_name, loc_label, created_at, last_seen_at, worker_onboarded_at').in('id', ids),
-    supabase.from('wallets').select('user_id, balance_minor, clearing_minor').in('user_id', ids),
     getTagsFor(ids),
     getSuspendedAmong(ids),
     getOwnerMap(ids),
   ]);
   // A failed read must not quietly drop people from a list or an export (B125).
   if (profiles.error) throw new Error(`Could not read people: ${profiles.error.message}`);
-  if (wallets.error) throw new Error(`Could not read wallets: ${wallets.error.message}`);
-  const w = new Map(((wallets.data ?? []) as { user_id: string; balance_minor: number; clearing_minor: number }[]).map((x) => [x.user_id, x]));
   const rows = ((profiles.data ?? []) as { id: string; display_name: string; loc_label: string | null; created_at: string; last_seen_at: string | null; worker_onboarded_at: string | null }[]).map((p) => ({
     id: p.id,
     name: p.display_name,
@@ -326,8 +311,6 @@ async function memberRows(ids: string[]): Promise<MemberRow[]> {
     place: p.loc_label,
     joinedAt: p.created_at,
     lastSeenAt: p.last_seen_at,
-    walletMinor: Number(w.get(p.id)?.balance_minor ?? 0),
-    clearingMinor: Number(w.get(p.id)?.clearing_minor ?? 0),
     tags: tags.get(p.id) ?? [],
     suspended: susp.has(p.id),
     owner: owners.get(p.id) ?? null,
@@ -446,11 +429,9 @@ export async function getCrmOverview(opts?: { hideTest?: boolean }): Promise<Crm
 export type Audience = { key: string; label: string; group: string; count: number };
 
 /** The audiences a message can go to, each with how many people it would reach today. */
-export async function getAudiences(extra?: Criteria, opts?: { hideMoney?: boolean }): Promise<Audience[]> {
+export async function getAudiences(extra?: Criteria): Promise<Audience[]> {
   const tags = await getTags();
-  const allSegments = await getSegments(tags);
-  // A money-blind role does not see segments that filter on the wallet (S7-26).
-  const segments = opts?.hideMoney ? allSegments.filter((s) => !s.criteria.min_wallet_minor) : allSegments;
+  const segments = await getSegments(tags);
   const [everyone, workers, posters] = await Promise.all([countMatching({}), countMatching({ role: 'worker' }), countMatching({ role: 'poster' })]);
   const out: Audience[] = [];
   if (extra && hasFilters(extra)) out.push({ key: 'filters', label: `Your filters: ${describeCriteria(extra, tags)}`, group: 'From the Segments page', count: await countMatching(extra) });
@@ -480,8 +461,7 @@ export async function exportCsv(ids: string[], opts: { role: StaffRole; hideMone
   } catch {
     service = null;
   }
-  const money = !opts.hideMoney;
-  const head = ['Name', 'Does', 'Place', 'Joined (India)', 'Last seen (India)', ...(money ? ['Wallet ₹', 'Clearing ₹'] : []), 'Tags', 'Suspended', 'Owner', ...(service ? ['Email', 'Phone'] : []), 'Person id'];
+  const head = ['Name', 'Does', 'Place', 'Joined (India)', 'Last seen (India)', 'Tags', 'Suspended', 'Owner', ...(service ? ['Email', 'Phone'] : []), 'Person id'];
   // Contacts come from Supabase Auth one person per call, so they are read 10 at a time instead of in turn (B125). An
   // Auth read error stops the export rather than leaving blank cells; only "no such sign-in" (404) is an empty contact.
   const auth = service;
@@ -498,7 +478,7 @@ export async function exportCsv(ids: string[], opts: { role: StaffRole; hideMone
     const email = contacts[i]?.email ?? '';
     const phone = contacts[i]?.phone ?? '';
     if (opts.hideTest && isTestPerson({ id: r.id, name: r.name, phone })) continue;
-    lines.push([r.name, r.isWorker ? 'Worker' : 'Poster', r.place ?? '', csvDay(r.joinedAt), csvDay(r.lastSeenAt), ...(money ? [(r.walletMinor / 100).toFixed(2), (r.clearingMinor / 100).toFixed(2)] : []), r.tags.map((t) => t.name).join('; '), r.suspended ? 'Yes' : 'No', r.owner?.name ?? '', ...(service ? exportContactCells(opts.role, email, phone) : []), r.id]);
+    lines.push([r.name, r.isWorker ? 'Worker' : 'Poster', r.place ?? '', csvDay(r.joinedAt), csvDay(r.lastSeenAt), r.tags.map((t) => t.name).join('; '), r.suspended ? 'Yes' : 'No', r.owner?.name ?? '', ...(service ? exportContactCells(opts.role, email, phone) : []), r.id]);
   }
   return { csv: toCsv(head, lines), count: lines.length };
 }

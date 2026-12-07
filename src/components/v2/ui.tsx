@@ -3,7 +3,7 @@
  * the names never clash with today's components/ui.tsx:
  *
  *   import * as v2 from '@/components/v2/ui';
- *   <v2.PageHeader title="Payouts" crumbs={[{ label: 'Payouts' }]} />
+ *   <v2.PageHeader title="Money" crumbs={[{ label: 'Money' }]} />
  *
  * Every one of them renders v2-* classes from src/app/v2.css, which only
  * match inside the v2 gate. Use them only on the v2 path of a page.
@@ -217,7 +217,7 @@ export function KV({ rows }: { rows: [ReactNode, ReactNode][] }) {
   );
 }
 
-/** One change in plain words: "Payout method: Paid by hand → RazorpayX". */
+/** One change in plain words: "Setting: Off → On". */
 export function BeforeAfter({ label, before, after }: { label?: ReactNode; before: ReactNode; after: ReactNode }) {
   const empty = (v: ReactNode) => (v === null || v === undefined || v === '' ? <em>nothing</em> : v);
   return (
@@ -297,7 +297,7 @@ export type Row = {
   href?: string;
   /** Seed / e2e row: adds the TEST label to the first cell. */
   test?: boolean;
-  /** Red row: past its promise (e.g. a withdrawal older than 7 days). */
+  /** Red row: past its promise (e.g. a refund older than 7 days). */
   late?: boolean;
   /** A tick box in a column of its own, before the row link (bulk actions). Only when the table has `selectable`. */
   select?: ReactNode;

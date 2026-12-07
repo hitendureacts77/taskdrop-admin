@@ -11,7 +11,7 @@ import { Card, Empty } from './ui';
 
 /**
  * What's happening in the app, newest first, as plain sentences. Each line
- * opens the job, person, payout or help request it is about. Pausing holds
+ * opens the job, person or help request it is about. Pausing holds
  * new lines back (they're counted) so a busy minute doesn't scroll away what
  * you're reading.
  */
@@ -84,7 +84,7 @@ export function LiveFeed({ limit = 25 }: { limit?: number }) {
           })}
         </ul>
       ) : (
-        <Empty title={group === 'all' ? 'Quiet for now' : 'Nothing of this kind yet'}>New sign-ups, jobs, quotes, payouts and help requests show up here the moment they happen.</Empty>
+        <Empty title={group === 'all' ? 'Quiet for now' : 'Nothing of this kind yet'}>New sign-ups, jobs, quotes and help requests show up here the moment they happen.</Empty>
       )}
     </Card>
   );

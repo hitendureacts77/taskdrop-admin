@@ -66,12 +66,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <LiveIndicator />
             <AlertsToggle />
               {seesMoney ? (
-                <Link href="/payouts" className="chip" title="Workers' withdrawals are sent by RazorpayX or paid by hand. Open Payouts for anything that needs you.">
-                  <span className="chip-dot" aria-hidden="true" /> Payouts
+                <Link href="/money" className="chip" title="Earnings, escrow and the pay per task moves.">
+                  <span className="chip-dot" aria-hidden="true" /> Money
                 </Link>
               ) : null}
               {seesMoney && mfa.required && !mfa.verified ? (
-                <Link href="/security" className="chip" title="Payouts, refunds, disputes, wallet changes, settings and roles need a code from your authenticator app.">
+                <Link href="/security" className="chip" title="Refunds, disputes, settings and roles need a code from your authenticator app.">
                   <Icon name="shield" size={14} /> Unlock money actions
                 </Link>
               ) : null}

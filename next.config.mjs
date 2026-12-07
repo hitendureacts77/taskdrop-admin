@@ -5,6 +5,14 @@ const nextConfig = {
   // Do not advertise the framework.
   poweredByHeader: false,
 
+  // The Payouts (withdrawals) pages are gone: there is no wallet any more, money is paid per task (Plan B). Old links land on Money.
+  async redirects() {
+    return [
+      { source: '/payouts', destination: '/money', permanent: false },
+      { source: '/payouts/:path*', destination: '/money', permanent: false },
+    ];
+  },
+
   // This console is for staff only -- keep it out of search indexes
   // regardless of what host it ends up deployed behind. The rest are the
   // response headers every page should carry; the Content-Security-Policy is

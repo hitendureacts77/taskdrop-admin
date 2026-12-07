@@ -7,8 +7,6 @@ import { createClient as createServiceClient } from './supabase/service';
 import { contactQuery } from './contact-query';
 import { parseCriteria, type Criteria } from './crm';
 import { staffGate } from './staff';
-import { staffCanSee, type StaffRole } from './staff-roles';
-import { withoutWallet } from './crm-calc';
 import { actionLimit, broadcastDuplicate } from './action-guard';
 import type { ActionResult } from '@/components/ConfirmAction';
 
@@ -183,7 +181,7 @@ export async function suspendUser(_prev: ActionResult, form: FormData): Promise<
   revalidatePath(`/users/${userId}`);
   revalidatePath('/users');
   revalidatePath('/crm');
-  return { ok: true, message: `${name} is suspended. They are signed out and cannot sign in or withdraw.` };
+  return { ok: true, message: `${name} is suspended. They are signed out and cannot sign in.` };
 }
 
 export async function unsuspendUser(_prev: ActionResult, form: FormData): Promise<ActionResult> {
@@ -295,19 +293,17 @@ export async function deleteAccount(_prev: ActionResult, form: FormData): Promis
 
 // -------------------------------------------------------------- segments --
 
-function criteriaFrom(form: FormData, role?: StaffRole): Criteria {
+function criteriaFrom(form: FormData): Criteria {
   const raw = str(form, 'query');
-  const c = parseCriteria(Object.fromEntries(new URLSearchParams(raw)));
-  // Sales is money-blind: a typed-in wallet filter is dropped on the server too (S7-26).
-  return role && !staffCanSee(role, 'money') ? withoutWallet(c) : c;
+  return parseCriteria(Object.fromEntries(new URLSearchParams(raw)));
 }
 
 export async function saveSegment(_prev: ActionResult, form: FormData): Promise<ActionResult> {
-  const me = await requireAdmin();
+  await requireAdmin();
   const denied = await staffGate('people');
   if (denied) return { ok: false, message: denied };
   const name = str(form, 'name');
-  const criteria = criteriaFrom(form, me.staffRole);
+  const criteria = criteriaFrom(form);
   if (!name) return { ok: false, message: 'Give the segment a name.' };
   const r = await call('crm_save_segment', { p_name: name.slice(0, 60), p_criteria: criteria });
   if (r.error) return { ok: false, message: r.error };
@@ -366,7 +362,7 @@ export async function sendBroadcast(_prev: ActionResult, form: FormData): Promis
     if (!isUuid(id)) return { ok: false, message: 'That tag id looks wrong. Refresh the page.' };
     args.p_criteria = { tag_id: id };
   } else if (audience === 'filters') {
-    args.p_criteria = criteriaFrom(form, me.staffRole);
+    args.p_criteria = criteriaFrom(form);
   } else if (audience.startsWith('segment:')) {
     const id = audience.slice(8);
     if (!isUuid(id)) return { ok: false, message: 'That segment id looks wrong. Refresh the page.' };
@@ -377,7 +373,6 @@ export async function sendBroadcast(_prev: ActionResult, form: FormData): Promis
       .eq('id', id)
       .maybeSingle();
     if (!data) return { ok: false, message: 'That segment no longer exists. Refresh the page.' };
-    if (data.criteria?.min_wallet_minor && !staffCanSee(me.staffRole, 'money')) return { ok: false, message: 'That segment is not available to your staff role.' };
     args.p_criteria = data.criteria;
   } else {
     return { ok: false, message: 'Choose who this goes to.' };

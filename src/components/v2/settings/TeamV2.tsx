@@ -227,7 +227,7 @@ export function TeamV2({
       <div className="wp8a-mt">
         <v2.Card
           title="What each role can do"
-          sub="Money = payouts, refunds, wallet changes, disputes. People = help, notes, follow-ups, tags, messages, leads, moderation, suspensions, copyright. Admin = settings, app switches, team, deleting accounts. Viewer sees everything and changes nothing."
+          sub="Money = refunds, disputes, held payments. People = help, notes, follow-ups, tags, messages, leads, moderation, suspensions, copyright. Admin = settings, app switches, team, deleting accounts. Viewer sees everything and changes nothing."
         >
           <v2.DataTable
             columns={[{ label: 'Role' }, { label: 'Money' }, { label: 'People' }, { label: 'Admin' }]}

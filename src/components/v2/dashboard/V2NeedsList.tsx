@@ -25,15 +25,15 @@ import { useV2 } from '../V2Frame';
 import * as v2 from '../ui';
 
 /**
- * Admin v2 "Needs you": the one list of waiting work (withdrawals, refunds,
+ * Admin v2 "Needs you": the one list of waiting work (refunds,
  * disputes, help requests, copyright notices), most urgent first. Same live
  * data as today's NeedsYou (LiveProvider), with the kind filter, the
  * "Hide test data" switch and a promise bar per row.
  */
 
 const SLA_TONE = { late: 'danger', soon: 'bad', ok: 'ok' } as const;
-const ICON_TONE: Record<NeedsKind, string> = { payout: 'gold', refund: 'jade', dispute: 'orange', help: 'blue', copyright: 'red' };
-const ACTION: Record<NeedsKind, string> = { payout: 'Pay', refund: 'Review', dispute: 'Decide', help: 'Reply', copyright: 'Decide' };
+const ICON_TONE: Record<NeedsKind, string> = { refund: 'jade', dispute: 'orange', help: 'blue', copyright: 'red' };
+const ACTION: Record<NeedsKind, string> = { refund: 'Review', dispute: 'Decide', help: 'Reply', copyright: 'Decide' };
 const HOUR = 3_600_000;
 
 function useNow() {
@@ -149,7 +149,7 @@ export function V2NeedsCard({ limit = 6, sales = false }: { limit?: number; sale
   return (
     <v2.Card
       title="Needs you now"
-      sub={sales ? 'Help requests and copyright notices, most urgent first.' : 'Withdrawals, refunds, disputes, help requests and copyright notices, most urgent first.'}
+      sub={sales ? 'Help requests and copyright notices, most urgent first.' : 'Refunds, disputes, help requests and copyright notices, most urgent first.'}
       right={
         <span className="wp4-pills">
           {s ? s.late ? <v2.Pill tone="danger">{s.late} late</v2.Pill> : s.total === 0 ? <v2.Pill tone="ok">All clear</v2.Pill> : null : null}
@@ -191,7 +191,7 @@ export function V2NeedsBoard({ filter }: { filter: NeedsFilter }) {
   }
   const view = visibleNeeds(live.needs, { hideTest, filter });
   const money = staffCanSee(role, 'money');
-  const kinds = NEEDS_FILTER_ORDER.filter((k) => money || (k !== 'payout' && k !== 'refund' && k !== 'dispute'));
+  const kinds = NEEDS_FILTER_ORDER.filter((k) => money || (k !== 'refund' && k !== 'dispute'));
   const s = needsSummary(view.all);
 
   return (
@@ -220,12 +220,12 @@ export function V2NeedsBoard({ filter }: { filter: NeedsFilter }) {
           </ul>
         ) : (
           <v2.Empty title="Nothing is waiting on you" icon="check">
-            When a withdrawal, refund, dispute, help request or copyright notice comes in, it shows here.
+            When a refund, dispute, help request or copyright notice comes in, it shows here.
           </v2.Empty>
         )}
       </v2.Card>
       <p className="wp4-foot">
-        Promise: 24 hours for withdrawals, refunds, help requests and copyright notices; 48 hours for disputes. Red rows are past the promise. This list updates by itself.
+        Promise: 24 hours for refunds, help requests and copyright notices; 48 hours for disputes. Red rows are past the promise. This list updates by itself.
       </p>
     </>
   );

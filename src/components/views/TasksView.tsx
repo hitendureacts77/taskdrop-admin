@@ -23,7 +23,7 @@ const INTRO: Partial<Record<TaskFilter, string>> = {
   active: 'A worker is hired. The job is under way or about to start.',
   waiting: 'The worker says it’s done. The poster has to approve before the money is released.',
   disputed: 'Poster and worker disagree. The money is frozen until you decide.',
-  finished: 'Approved and paid out to the worker’s wallet.',
+  finished: 'Approved and paid out to the worker.',
   finished_today: 'Approved today (Indian time).',
   posted_today: 'Posted today (Indian time).',
   cancelled: 'Called off. Any money held went back to the poster.',

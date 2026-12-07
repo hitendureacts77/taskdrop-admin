@@ -33,25 +33,16 @@ test('the first quote is called out; later quotes are not', () => {
   assert.match(later.text, /^Asha quoted ₹400\.00/);
 });
 
-test('a dispute is red and a failed payout is red', () => {
+test('a dispute is red', () => {
   assert.equal(describeLive(ev('task_status', { title: 'Paint', to: 'DISPUTED' })).tone, 'red');
-  const p = describeLive(ev('payout_status', { who: 'Meena', amount_minor: 120000, to: 'failed' }, 'p1'));
-  assert.equal(p.tone, 'red');
-  assert.equal(p.text, 'Payout of ₹1,200.00 to Meena failed');
-  assert.equal(p.href, '/payouts/p1');
 });
 
 test('missing names and titles read naturally, never "undefined"', () => {
-  for (const kind of ['signup', 'task_posted', 'quote', 'task_status', 'withdrawal_requested', 'payout_status', 'help_request', 'proof', 'review', 'copyright_notice', 'wallet_adjustment']) {
+  for (const kind of ['signup', 'task_posted', 'quote', 'task_status', 'help_request', 'proof', 'review', 'copyright_notice']) {
     const l = describeLive(ev(kind, {}));
     assert.doesNotMatch(l.text, /undefined|null|NaN/, kind);
     assert.ok(l.text.length > 3, kind);
   }
-});
-
-test('a wallet adjustment shows the sign: added versus took', () => {
-  assert.match(describeLive(ev('wallet_adjustment', { who: 'Dev', amount_minor: 5000, reason: 'Goodwill' })).text, /^Added ₹50\.00 to Dev’s wallet: Goodwill$/);
-  assert.match(describeLive(ev('wallet_adjustment', { who: 'Dev', amount_minor: -5000 })).text, /^Took ₹50\.00 from Dev’s wallet$/);
 });
 
 test('an unknown kind still shows something', () => {

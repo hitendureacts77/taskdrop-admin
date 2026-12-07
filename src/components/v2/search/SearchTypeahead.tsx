@@ -13,7 +13,7 @@ const MIN = 2;
 const WAIT_MS = 200;
 
 /**
- * Admin v2 top-bar search with instant results (people, jobs, payouts, help
+ * Admin v2 top-bar search with instant results (people, jobs, help
  * requests) from /api/search. Still a plain GET form to /search, so Enter (and
  * a browser without scripts) opens the full search page. Arrow keys move
  * through the results, Enter opens the highlighted one, Escape closes the list.
@@ -150,8 +150,8 @@ export function SearchTypeahead({ inputRef }: { inputRef: RefObject<HTMLInputEle
         name="q"
         value={q}
         autoComplete="off"
-        placeholder="Search people, jobs, payouts, help requests"
-        aria-label="Search people, jobs, payouts and help requests"
+        placeholder="Search people, jobs, help requests"
+        aria-label="Search people, jobs and help requests"
         role="combobox"
         aria-autocomplete="list"
         aria-expanded={showList}

@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import type { AllTime, EscrowTotals, MoneyHeld, MoneySettings, Movement, PayoutTotals, QueuedPayout, TodayCounts } from '@/lib/data';
+import type { AllTime, EscrowTotals, MoneyHeld, MoneySettings, Movement, TodayCounts } from '@/lib/data';
 import type { EarningsSeries } from '@/lib/earnings';
 import { istTime, pct, prettyDayKey, timeAgo } from '@/lib/format';
-import { CHART_COLORS, payoutStage, PAYOUT_STAGE } from '@/lib/labels';
+import { CHART_COLORS } from '@/lib/labels';
 import { ClickCard, ClickRow } from '../Clickable';
 import { Icon } from '../Icon';
 import { LineChart } from '../LineChart';
@@ -20,8 +20,6 @@ export type DashboardData = {
   allTime: AllTime;
   settings: MoneySettings;
   escrow: EscrowTotals;
-  queue: QueuedPayout[];
-  payoutTotals: PayoutTotals;
   held: MoneyHeld;
   today: TodayCounts;
   movements: Movement[];
@@ -39,25 +37,12 @@ export function DashboardView({ d, health, devices }: { d: DashboardData; health
   const e = d.earnings;
   const chart = earningsChart(e, 'total');
   const { fundedCount, fundedMinor: escrowMinor, unfundedCount, unfundedMinor } = d.escrow;
-  const queueMinor = d.queue.reduce((a, p) => a + p.amount_minor, 0);
-  const nowMs = Date.parse(d.now);
-  const needsYou = d.queue.filter((p) => PAYOUT_STAGE[payoutStage(p, nowMs)].needsYou);
   const commissionPct = pct(d.settings.commissionPct);
   const feePct = pct(d.settings.posterFeePct);
   const workerPct = pct(1 - d.settings.commissionPct);
   const since = e.firstEarningDay ? prettyDayKey(e.firstEarningDay) : null;
 
   const todo = [
-    {
-      n: needsYou.length,
-      icon: 'send',
-      title: needsYou.length === 1 ? '1 withdrawal needs you' : `${needsYou.length} withdrawals need you`,
-      sub: needsYou.length
-        ? 'Waiting for you to pay by hand, or stuck in RazorpayX.'
-        : 'No withdrawals are waiting to be paid.',
-      href: '/payouts',
-      cta: 'Open',
-    },
     {
       n: d.disputes,
       icon: 'scale',
@@ -162,48 +147,6 @@ export function DashboardView({ d, health, devices }: { d: DashboardData; health
             </Link>
           </div>
         </ClickCard>
-
-        <ClickCard className="tile tile-paid" href="/payouts#history">
-          <div className="tile-body">
-            <div className="tile-label">
-              <Icon name="send" size={18} /> Paid out to people
-            </div>
-            <div className="tile-pair">
-              <div>
-                <span className="tile-cap">Today · {d.payoutTotals.todayCount} payout{d.payoutTotals.todayCount === 1 ? '' : 's'}</span>
-                <Money minor={d.payoutTotals.todayMinor} className="tile-num" />
-              </div>
-              <div>
-                <span className="tile-cap">In total · {d.payoutTotals.totalCount} payout{d.payoutTotals.totalCount === 1 ? '' : 's'}</span>
-                <Money minor={d.payoutTotals.totalMinor} className="tile-num" />
-              </div>
-            </div>
-          </div>
-          <div className="tile-foot">
-            <Link href="/payouts#history">
-              See every payout <Icon name="arrow" size={14} />
-            </Link>
-          </div>
-        </ClickCard>
-
-        <ClickCard className={`tile ${needsYou.length ? 'tile-send' : 'tile-calm'}`} href="/payouts">
-          <div className="tile-body">
-            <div className="tile-label">
-              <Icon name="clock" size={18} /> Withdrawals on the way
-            </div>
-            <Money minor={queueMinor} className="tile-num" />
-            <p className="tile-text">
-              {d.queue.length
-                ? `${d.queue.length} withdrawal${d.queue.length === 1 ? '' : 's'} already out of people’s earnings, waiting to be paid${needsYou.length ? `; ${needsYou.length} need${needsYou.length === 1 ? 's' : ''} you` : ''}.`
-                : 'No withdrawal is on its way. New requests appear here to be paid by hand or sent by RazorpayX.'}
-            </p>
-          </div>
-          <div className="tile-foot">
-            <Link href="/payouts">
-              {needsYou.length ? 'See what needs you' : 'Open payouts'} <Icon name="arrow" size={14} />
-            </Link>
-          </div>
-        </ClickCard>
       </div>
 
       <div className="stats">
@@ -299,7 +242,7 @@ export function DashboardView({ d, health, devices }: { d: DashboardData; health
         </Card>
 
         <Card title="Whose money is in TaskDrop’s account" sub="All of it sits in one account. The panel keeps track of who each rupee belongs to.">
-          <WhoseMoney ownMinor={d.allTime.total} escrowMinor={escrowMinor} held={d.held} queueMinor={queueMinor} clearingDays={d.settings.clearingDays} />
+          <WhoseMoney ownMinor={d.allTime.total} escrowMinor={escrowMinor} held={d.held} />
         </Card>
       </div>
 
@@ -343,7 +286,7 @@ export function DashboardView({ d, health, devices }: { d: DashboardData; health
             </table>
           </div>
         ) : (
-          <Empty title="No money has moved yet">Earnings and payouts will show up here as they happen.</Empty>
+          <Empty title="No money has moved yet">Earnings will show up here as they happen.</Empty>
         )}
       </Card>
     </>

@@ -31,36 +31,23 @@ function paymentStatus(status: string): { label: string; tone: Tone } {
   return { label: 'Waiting', tone: 'gold' };
 }
 
-/** Everything about this person's money in one place: totals, what they paid in, and what they took out. */
+/** What this person paid in, in one place. */
 export function MoneyTab({ u, payments }: { u: UserDetail; payments: UserPayment[] | null }) {
   const first = u.name.split(' ')[0] ?? u.name;
   const paid = (payments ?? []).filter((p) => p.status === 'paid');
   const paidIn = paid.reduce((s, p) => s + p.amountMinor, 0);
-  const withdrawn = u.payouts.filter((p) => p.status === 'paid').reduce((s, p) => s + p.amount_minor, 0);
   return (
     <div className="stack">
       <Card title={`${first}’s money at a glance`} sub="All amounts are in rupees.">
         <div className="figures">
           <div className="figure">
-            <span className="figure-label">Ready to withdraw</span>
-            <Money minor={u.walletMinor} className="figure-num" />
-          </div>
-          <div className="figure">
-            <span className="figure-label">Still clearing</span>
-            <Money minor={u.clearingMinor} className="figure-num" />
-          </div>
-          <div className="figure">
             <span className="figure-label">Paid in (shown payments)</span>
             {payments ? <Money minor={paidIn} className="figure-num" /> : <span className="muted">Hidden</span>}
-          </div>
-          <div className="figure">
-            <span className="figure-label">Withdrawn (shown withdrawals)</span>
-            <Money minor={withdrawn} className="figure-num" />
           </div>
         </div>
       </Card>
 
-      <Card title="Payments in" sub="Funding a job or topping up. The latest 50." flush>
+      <Card title="Payments in" sub="What they paid for jobs. The latest 50." flush>
         {payments === null ? (
           NEEDS_KEY
         ) : payments.length ? (
@@ -80,7 +67,7 @@ export function MoneyTab({ u, payments }: { u: UserDetail; payments: UserPayment
                   return (
                     <tr key={p.id}>
                       <td className="td nowrap">{istDateTime(p.paidAt ?? p.createdAt)}</td>
-                      <td className="td">{p.purpose === 'escrow' ? p.taskId ? <JobLink id={p.taskId} title="Funding a job" /> : 'Funding a job' : 'Wallet top-up'}</td>
+                      <td className="td">{p.purpose === 'escrow' ? p.taskId ? <JobLink id={p.taskId} title="Funding a job" /> : 'Funding a job' : 'Another payment'}</td>
                       <td className="td">
                         <Pill tone={st.tone}>{st.label}</Pill>
                       </td>
@@ -98,23 +85,6 @@ export function MoneyTab({ u, payments }: { u: UserDetail; payments: UserPayment
         )}
       </Card>
 
-      <Card title="Manual corrections" sub="Changes an admin made to their wallet.">
-        {u.adjustments.length ? (
-          <ul className="plain-list">
-            {u.adjustments.map((x, i) => (
-              <li key={i}>
-                <span>
-                  {x.reason}
-                  <span className="muted small block">{istDateTime(x.createdAt)}</span>
-                </span>
-                <Money minor={x.deltaMinor} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="muted small">None.</p>
-        )}
-      </Card>
     </div>
   );
 }

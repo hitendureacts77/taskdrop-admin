@@ -71,28 +71,6 @@ export function disputeOutcome(
   }
 }
 
-/**
- * A withdrawal's status in words that always say whose money it is. A failed
- * or cancelled withdrawal goes back into the worker's own TaskDrop wallet --
- * never to the poster, and never to TaskDrop.
- */
-export function payoutStatus(status: string, name = 'the worker'): { label: string; tone: Tone } {
-  switch (status) {
-    case 'requested':
-      return { label: 'Waiting for you to send', tone: 'gold' };
-    case 'processing':
-      return { label: 'You are sending it', tone: 'blue' };
-    case 'paid':
-      return { label: `Sent to ${name}`, tone: 'green' };
-    case 'failed':
-      return { label: `Didn't go through · back in ${name}'s earnings`, tone: 'red' };
-    case 'cancelled':
-      return { label: `${name} cancelled · back in their earnings`, tone: 'grey' };
-    default:
-      return { label: status, tone: 'grey' };
-  }
-}
-
 export const LEDGER_KIND: Record<string, { label: string; short: string; tone: Tone; hint: string }> = {
   worker_commission: { label: 'Commission', short: 'Commission', tone: 'green', hint: "TaskDrop's cut of the job price, taken when a job is approved." },
   poster_fee: { label: 'Service fee', short: 'Service fee', tone: 'blue', hint: 'The small extra a poster pays on top of the job price.' },
@@ -131,46 +109,4 @@ export const CHART_COLORS = {
   promotions: '#E0A85A',
   previous: '#8A8A8A',
   escrow: '#9A6A1F',
-};
-
-/**
- * Where an open withdrawal stands, in words an admin can act on. Shared by the
- * Payouts page, the dashboard and the sidebar count so they always agree.
- */
-export type PayoutStage = 'manual' | 'not-sent' | 'sending' | 'stuck' | 'queued' | 'approval' | 'check' | 'with-bank';
-
-type OpenPayout = {
-  status: string;
-  requested_at: string;
-  via?: string | null;
-  last_attempt_at?: string | null;
-  provider_payout_id?: string | null;
-  provider_status?: string | null;
-  failure_note?: string | null;
-};
-
-export function payoutStage(p: OpenPayout, nowMs: number, rxOn = true): PayoutStage {
-  const MIN = 60000;
-  if ((p.via ?? 'manual') === 'manual') return 'manual';
-  if (p.failure_note?.startsWith('RazorpayX reported a second payout')) return 'check';
-  // A request a minute old is normally being sent right now by the worker's app.
-  if (p.status === 'requested') return rxOn && nowMs - (Date.parse(p.requested_at) || nowMs) < 10 * MIN ? 'sending' : 'not-sent';
-  if (!p.provider_payout_id) {
-    const since = Date.parse(p.last_attempt_at ?? p.requested_at) || nowMs;
-    return nowMs - since > 30 * MIN || !rxOn ? 'stuck' : 'sending';
-  }
-  if (p.provider_status === 'queued') return 'queued';
-  if (p.provider_status === 'pending') return 'approval';
-  return 'with-bank';
-}
-
-export const PAYOUT_STAGE: Record<PayoutStage, { label: string; tone: Tone; needsYou: boolean }> = {
-  manual: { label: 'Pay by hand', tone: 'gold', needsYou: true },
-  'not-sent': { label: 'Not sent to RazorpayX yet', tone: 'gold', needsYou: true },
-  sending: { label: 'Sending to RazorpayX', tone: 'blue', needsYou: false },
-  stuck: { label: 'No answer from RazorpayX', tone: 'red', needsYou: true },
-  queued: { label: 'Waiting for money in RazorpayX', tone: 'red', needsYou: true },
-  approval: { label: 'Waiting for approval in RazorpayX', tone: 'gold', needsYou: true },
-  check: { label: 'Check in RazorpayX', tone: 'red', needsYou: true },
-  'with-bank': { label: 'With the bank', tone: 'blue', needsYou: false },
 };

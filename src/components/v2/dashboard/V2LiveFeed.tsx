@@ -103,7 +103,7 @@ export function V2LiveFeed({ limit = 25 }: { limit?: number }) {
         </ul>
       ) : (
         <v2.Empty title={group === 'all' ? 'Quiet for now' : 'Nothing of this kind yet'} icon="check">
-          New sign-ups, jobs, quotes, payouts and help requests show up here the moment they happen.
+          New sign-ups, jobs, quotes and help requests show up here the moment they happen.
         </v2.Empty>
       )}
     </v2.Card>

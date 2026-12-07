@@ -5,7 +5,7 @@ import { HISTORY_EVENTS, HISTORY_SETTING_KEYS, toHistoryRow, type HistoryRow } f
 
 // --------------------------------------------------------------- settings --
 
-export type MoneySettings = { commissionPct: number; posterFeePct: number; clearingDays: number; reviewDays: number };
+export type MoneySettings = { commissionPct: number; posterFeePct: number; reviewDays: number };
 
 /** The live percentages and waiting periods, so every explanation on screen matches the database. */
 export async function getMoneySettings(): Promise<MoneySettings> {
@@ -13,7 +13,7 @@ export async function getMoneySettings(): Promise<MoneySettings> {
   const { data } = await supabase
     .from('settings')
     .select('key, value')
-    .in('key', ['worker_commission_pct', 'poster_service_fee_pct', 'clearing_period_days', 'review_window_days']);
+    .in('key', ['worker_commission_pct', 'poster_service_fee_pct', 'review_window_days']);
   const map = new Map(((data ?? []) as { key: string; value: unknown }[]).map((r) => [r.key, Number(r.value)]));
   const val = (k: string, fallback: number) => {
     const v = map.get(k);
@@ -22,7 +22,6 @@ export async function getMoneySettings(): Promise<MoneySettings> {
   return {
     commissionPct: val('worker_commission_pct', 0.2), // the database's own fallback
     posterFeePct: val('poster_service_fee_pct', 0.03),
-    clearingDays: val('clearing_period_days', 7),
     reviewDays: val('review_window_days', 3),
   };
 }

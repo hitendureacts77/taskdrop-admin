@@ -3,7 +3,7 @@
  * rules in staff-roles.ts decide; this only words them for a locked button.
  * The server action must still check (requireAdmin + staffCan): this is UI only.
  *
- *   money  -> Admin, Finance            (payouts, refunds, disputes, wallet, promotions stop)
+ *   money  -> Admin, Finance            (refunds, disputes, held payments, promotions stop)
  *   people -> Admin, Support, Sales     (help requests, CRM, suspend/warn, copyright, moderation)
  *   admin  -> Admin                     (settings, switches, team, delete account)
  *   any    -> every role except Viewer  (tags, notes, follow-ups, alert switch)

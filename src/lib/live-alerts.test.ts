@@ -13,41 +13,32 @@ const ev = (kind: string, summary: Record<string, unknown>, record_id: string | 
   created_at: '2026-10-13T10:00:00Z',
 });
 
-const withdrawal = ev('withdrawal_requested', { who: 'Meena', amount_minor: 120000 });
-const failed = ev('payout_status', { who: 'Meena', amount_minor: 120000, to: 'failed' });
-const paid = ev('payout_status', { who: 'Meena', amount_minor: 120000, to: 'paid' });
 const dispute = ev('task_status', { title: 'Paint', to: 'DISPUTED' });
 const completed = ev('task_status', { title: 'Paint', to: 'COMPLETED' });
 const help = ev('help_request', { who: 'Kiran', subject: 'Payment missing' });
 const notice = ev('copyright_notice', { work: 'Sunset' });
 
 test('things a person has to act on make a noise, with the plain sentence as the body', () => {
-  assert.equal(alertFor(withdrawal, 'admin')?.title, 'Withdrawal requested');
-  assert.equal(alertFor(withdrawal, 'admin')?.body, 'Meena asked to withdraw ₹1,200.00');
-  assert.equal(alertFor(failed, 'admin')?.title, 'A payout failed');
   assert.equal(alertFor(dispute, 'admin')?.title, 'Dispute opened');
   assert.equal(alertFor(help, 'admin')?.title, 'New help request');
   assert.equal(alertFor(notice, 'admin')?.title, 'Copyright notice received');
 });
 
-test('failures, disputes and copyright notices are urgent; a request is not', () => {
-  assert.equal(alertFor(failed, 'admin')?.urgent, true);
+test('disputes and copyright notices are urgent; a help request is not', () => {
   assert.equal(alertFor(dispute, 'admin')?.urgent, true);
   assert.equal(alertFor(notice, 'admin')?.urgent, true);
-  assert.equal(alertFor(withdrawal, 'admin')?.urgent, false);
   assert.equal(alertFor(help, 'admin')?.urgent, false);
 });
 
 test('good news and chatter stay quiet', () => {
-  assert.equal(alertFor(paid, 'admin'), null);
   assert.equal(alertFor(completed, 'admin'), null);
-  for (const kind of ['signup', 'task_posted', 'quote', 'proof', 'review', 'wallet_adjustment', 'something_new']) {
+  for (const kind of ['signup', 'task_posted', 'quote', 'proof', 'review', 'withdrawal_requested', 'payout_status', 'wallet_adjustment', 'something_new']) {
     assert.equal(alertFor(ev(kind, {}), 'admin'), null, kind);
   }
 });
 
 test('finance hears the money ones, support hears the people ones', () => {
-  for (const e of [withdrawal, failed, dispute]) {
+  for (const e of [dispute]) {
     assert.ok(alertFor(e, 'finance'), e.kind);
     assert.equal(alertFor(e, 'support'), null, e.kind);
   }
@@ -58,7 +49,7 @@ test('finance hears the money ones, support hears the people ones', () => {
 });
 
 test('a viewer can change nothing, so is told nothing', () => {
-  for (const e of [withdrawal, failed, dispute, help, notice]) assert.equal(alertFor(e, 'viewer'), null, e.kind);
+  for (const e of [dispute, help, notice]) assert.equal(alertFor(e, 'viewer'), null, e.kind);
 });
 
 test('a notification links to where to act, and one thing never stacks twice', () => {
@@ -69,7 +60,7 @@ test('a notification links to where to act, and one thing never stacks twice', (
 });
 
 test('an event with no summary at all does not break', () => {
-  const bare = { ...withdrawal, summary: undefined as unknown as Record<string, unknown> };
+  const bare = { ...dispute, summary: undefined as unknown as Record<string, unknown> };
   assert.doesNotThrow(() => alertFor(bare, 'admin'));
   assert.doesNotMatch(alertFor(bare, 'admin')?.body ?? '', /undefined|null|NaN/);
 });

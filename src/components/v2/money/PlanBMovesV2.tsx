@@ -51,7 +51,6 @@ export function PlanBMovesV2({ overview, moves, hide }: { overview: V2Read<PlanB
       <v2.Note tone="blue">
         The server sends releases (to workers) and refunds (to posters) through Razorpay. If one fails it tries again, up to 5 times. You can retry it now: it uses
         the same key, so it can never be paid twice.
-        {o && o.flow !== 'plan_b' ? <> Pay per task is not switched on yet (money flow: wallet), so this list may be empty.</> : null}
         {o?.paused ? <> <b>All money is paused</b>: nothing moves until it is switched back on.</> : null}
       </v2.Note>
       <v2.Grid cols={4}>

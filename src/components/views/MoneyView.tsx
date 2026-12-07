@@ -20,7 +20,6 @@ export type MoneyData = {
   settings: MoneySettings;
   escrow: EscrowJob[];
   held: MoneyHeld;
-  queueMinor: number;
   ledger: LedgerEntry[];
 };
 
@@ -64,7 +63,7 @@ export function MoneyView({ d, afterEscrow }: { d: MoneyData; afterEscrow?: Reac
       <PageHeader
         crumbs={[{ label: 'Earnings & escrow' }]}
         title="Earnings & escrow"
-        sub="What TaskDrop has earned, the posters’ money it is holding, and who every rupee in the account belongs to."
+        sub="What TaskDrop has earned, the posters’ money it is holding, and who each held rupee belongs to."
       />
 
       <HowItWorks
@@ -75,12 +74,8 @@ export function MoneyView({ d, afterEscrow }: { d: MoneyData; afterEscrow?: Reac
           </>,
           <>The worker does the job and marks it done.</>,
           <>
-            The poster approves, or {s.reviewDays} days pass with no reply. The worker gets <strong>{pct(1 - s.commissionPct)}</strong> of the price in their TaskDrop
-            wallet. TaskDrop keeps <strong>{pct(s.commissionPct)} commission</strong> plus the service fee.
-          </>,
-          <>
-            {s.clearingDays > 0 ? `${s.clearingDays} days later` : 'Straight away'} the worker can withdraw. It is paid to their bank or UPI, by RazorpayX or by hand; follow it
-            on <Link href="/payouts">Payouts</Link>.
+            The poster approves, or {s.reviewDays} days pass with no reply. TaskDrop sends the worker <strong>{pct(1 - s.commissionPct)}</strong> of the price to their UPI or
+            bank account. TaskDrop keeps <strong>{pct(s.commissionPct)} commission</strong> plus the service fee. Each one is followed under the pay per task moves below.
           </>,
         ]}
       />
@@ -301,10 +296,10 @@ export function MoneyView({ d, afterEscrow }: { d: MoneyData; afterEscrow?: Reac
 
       <Card
         id="whose"
-        title="3. Who the money in the account belongs to"
-        sub="Razorpay settles every payment into TaskDrop’s one bank account. The panel keeps track of whose each rupee is."
+        title="3. Who the held money belongs to"
+        sub="Each job is paid for on its own and held until it is released to the worker or refunded to the poster."
       >
-        <WhoseMoney ownMinor={d.allTime.total} escrowMinor={escrowMinor} held={d.held} queueMinor={d.queueMinor} clearingDays={s.clearingDays} />
+        <WhoseMoney ownMinor={d.allTime.total} escrowMinor={escrowMinor} held={d.held} />
       </Card>
 
       <Card title="Latest earnings entries" sub="Each line is one earning booked to TaskDrop, with the job it came from." right={<Link href="/money/entries">All entries →</Link>} flush>

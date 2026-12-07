@@ -168,29 +168,25 @@ test.describe('settings: (b) admin → customer and (c) customer → admin', () 
     });
   });
 
-  test('Money settings reach the app (clearing days, restored after)', async ({ browser }) => {
+  test('Money settings are saved (review window days, restored after)', async ({ browser }) => {
     await check({ area: AREA, feature: 'Settings values reach the app', fid: 'F370', direction: 'admin→customer' }, async () => {
-      const before = Number(await setting('clearing_period_days'));
+      const before = Number(await setting('review_window_days'));
       const want = before + 1;
-      const s = await customer(SEED(24));
       const w = await adminAs(browser, 'admin');
       const changeTo = async (n: number) => {
         await w.page.goto('/settings');
         await settle(w.page);
-        const row = w.page.locator('.wp8a-swrow').filter({ hasText: 'Days before a worker can withdraw' });
+        const row = w.page.locator('.wp8a-swrow').filter({ hasText: 'Days a poster has to approve' });
         return confirmAct(w.page, row.getByRole('button', { name: 'Change' }), { word: 'CHANGE', fill: async (m) => m.locator('input[name="value"]').fill(String(n)), reason: 'e2e v2 settings test, restored after' });
       };
       try {
         const r = await changeTo(want);
         assert(r.ok, `change refused: ${r.message}`);
-        const fees = await until(async () => {
-          const f = await api<any>(s, 'platform/platformFees', {});
-          return f.ok && Number(f.data?.clearingDays) === want ? f.data : null;
-        }, 30_000);
-        return `clearing_period_days ${before} → ${want}; platformFees.clearingDays ${fees.clearingDays}`;
+        const saved = await until(async () => (Number(await setting('review_window_days')) === want ? want : null), 30_000);
+        return `review_window_days ${before} → ${saved}`;
       } finally {
         const back = await changeTo(before).catch(() => ({ ok: false }));
-        if (!back.ok || Number(await setting('clearing_period_days')) !== before) await service().from('settings').update({ value: before }).eq('key', 'clearing_period_days');
+        if (!back.ok || Number(await setting('review_window_days')) !== before) await service().from('settings').update({ value: before }).eq('key', 'review_window_days');
         await w.context.close();
       }
     });

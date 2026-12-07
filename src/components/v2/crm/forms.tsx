@@ -58,7 +58,7 @@ export function AddFollowUpV2({ staff, me }: { staff: Staff[]; me: string }) {
   return (
     <form action={formAction} ref={ref} className="wp6-form">
       <label htmlFor={`${id}-t`}>What needs doing</label>
-      <input id={`${id}-t`} name="title" maxLength={200} required placeholder="Call about the stuck withdrawal" disabled={Boolean(locked)} />
+      <input id={`${id}-t`} name="title" maxLength={200} required placeholder="Call about the stuck payment" disabled={Boolean(locked)} />
       <label htmlFor={`${id}-d`}>
         Details <span className="v2-muted">(optional)</span>
       </label>

@@ -14,7 +14,7 @@ export default async function ReconcilePage({ searchParams }: { searchParams: Pr
   const sp = await searchParams;
   const raw = Number(sp.days);
   const days = [7, 30, 90].includes(raw) ? raw : 30;
-  // Still-open problems (a withdrawal waiting, a payment never credited) are listed whatever their date: the range only narrows closed history.
+  // Still-open problems (a payment never completed, a job funded without a paid payment) are listed whatever their date: the range only narrows closed history.
   const [{ read: rows, from, to }, runs, v2] = await Promise.all([getMoneyCheckRows(days), getReconciliationRuns(20), getV2()]);
   const refusal = `Your staff role (${roleLabel(me.staffRole)}) can’t see this. Ask a full admin.`;
   if (!v2) return <ReconcileView days={days} rows={rows} from={from} to={to} runs={runs} refusal={refusal} />;

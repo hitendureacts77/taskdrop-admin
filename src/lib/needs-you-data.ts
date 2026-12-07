@@ -1,14 +1,13 @@
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { getDisputes, getPayoutQueue, getRefundsOwed, getTickets, type RefundOwed } from './data';
-import { PAYOUT_STAGE, payoutStage } from './labels';
-import { copyrightNeed, disputeNeed, helpNeed, payoutNeed, refundNeed, type NeedsItem } from './needs-you';
+import { getDisputes, getRefundsOwed, getTickets, type RefundOwed } from './data';
+import { copyrightNeed, disputeNeed, helpNeed, refundNeed, type NeedsItem } from './needs-you';
 import { staffCanSee, type StaffRole } from './staff-roles';
 import { isTestRow } from './test-data';
 import { createClient as createSessionClient } from './supabase/server';
 
 /**
- * Everything waiting on a person, from the same reads the Payouts, Refunds,
+ * Everything waiting on a person, from the same reads the Refunds,
  * Disputes, Help requests and Copyright pages use, so this list can never
  * disagree with them. Ranking and deadlines are in needs-you.ts.
  *
@@ -36,30 +35,21 @@ async function waitingNotices(): Promise<NeedsItem[]> {
 
 /** `refundsRead`: a caller that already started the refund list's read hands it in, so it is not read twice. */
 export async function getNeedsYou(role: StaffRole = 'admin', refundsRead?: Promise<RefundOwed[] | null>): Promise<NeedsItem[] | null> {
-  const nowMs = Date.now();
-  const nowIso = new Date(nowMs).toISOString();
+  const nowIso = new Date().toISOString();
 
   // A role that cannot see company money never reads those sources (the database refuses it too, migration 099).
   const money = staffCanSee(role, 'money');
   const none = Promise.resolve(null);
-  const [payouts, refunds, disputes, tickets, notices] = await Promise.allSettled([
-    money ? getPayoutQueue() : Promise.resolve([] as Awaited<ReturnType<typeof getPayoutQueue>>),
+  const [refunds, disputes, tickets, notices] = await Promise.allSettled([
     money ? (refundsRead ?? getRefundsOwed()) : none,
     money ? getDisputes() : Promise.resolve([] as Awaited<ReturnType<typeof getDisputes>>),
     getTickets('waiting'),
     waitingNotices(),
   ]);
-  if ([payouts, refunds, disputes, tickets, notices].every((r) => r.status === 'rejected')) return null;
+  if ([refunds, disputes, tickets, notices].every((r) => r.status === 'rejected')) return null;
 
   const items: NeedsItem[] = [];
 
-  if (payouts.status === 'fulfilled') {
-    for (const p of payouts.value) {
-      const stage = payoutStage(p, nowMs);
-      if (!PAYOUT_STAGE[stage].needsYou) continue;
-      items.push({ ...payoutNeed({ id: p.id, name: p.display_name, amountMinor: p.amount_minor, since: p.requested_at, stageLabel: PAYOUT_STAGE[stage].label }), test: isTestRow({ userId: p.user_id }) });
-    }
-  }
   // Null without the service key: refunds can't be listed, so none are claimed.
   if (refunds.status === 'fulfilled' && refunds.value) {
     for (const r of refunds.value) {
@@ -87,6 +77,6 @@ export async function getNeedsYou(role: StaffRole = 'admin', refundsRead?: Promi
   }
   if (notices.status === 'fulfilled') items.push(...notices.value);
 
-  // Withdrawals, refunds and disputes are company money: a role that cannot see money gets none of them.
+  // Refunds and disputes are company money: a role that cannot see money gets none of them.
   return staffCanSee(role, 'money') ? items : items.filter((i) => i.area !== 'money');
 }

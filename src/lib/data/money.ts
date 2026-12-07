@@ -82,69 +82,21 @@ export async function getEscrowTotals(hideTest: boolean): Promise<EscrowTotals> 
   return figures(data, ESCROW_KEYS);
 }
 
-// -------------------------------------------------------- money held for users --
+// -------------------------------------------------------- money owed back to posters --
 
 export type MoneyHeld = {
-  walletBalances: number;
-  /** Posters' wallet money (top-ups, refunds): spent on jobs only, never withdrawn. */
-  credits: number;
-  clearing: number;
-  walletsWithMoney: number;
   /** Null when the service key isn't configured (refunds_outstanding is operator-only). */
   refundsOwed: number | null;
   refundsCount: number | null;
 };
 
-/** Users' money sitting in TaskDrop's account. */
+/** What is still owed back to posters (money held per task is the escrow figures). */
 export async function getMoneyHeld(): Promise<MoneyHeld> {
-  // Started now so it runs beside the wallet totals. A refund list that fails
-  // still fails the card, as before: it is awaited after them.
-  const refundsRead = getRefundsOwed();
-  refundsRead.catch(() => undefined);
-  const wallets = await getWalletTotals();
-  const refunds = await refundsRead;
+  const refunds = await getRefundsOwed();
   return {
-    ...wallets,
     refundsOwed: refunds ? refunds.reduce((a, r) => a + r.dueMinor, 0) : null,
     refundsCount: refunds ? refunds.length : null,
   };
-}
-
-const WALLET_KEYS = ['walletBalances', 'credits', 'clearing', 'walletsWithMoney'] as const;
-
-/** Every wallet added up by the database (migration 276). */
-async function getWalletTotals(): Promise<Pick<MoneyHeld, (typeof WALLET_KEYS)[number]>> {
-  const supabase = await createSessionClient();
-  const { data, error } = await supabase.rpc('admin_wallet_totals' as never);
-  if (isMissingFunction(error)) return addUpWallets();
-  if (error) throw new Error(`Could not read wallets: ${error.message}`);
-  return figures(data, WALLET_KEYS);
-}
-
-/** Before migration 276 is in the database: the wallets a thousand at a time, added up here. */
-async function addUpWallets(): Promise<Pick<MoneyHeld, (typeof WALLET_KEYS)[number]>> {
-  const supabase = await createSessionClient();
-  let walletBalances = 0;
-  let clearing = 0;
-  let credits = 0;
-  let walletsWithMoney = 0;
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await supabase
-      .from('wallets')
-      .select('balance_minor, clearing_minor, credits_minor')
-      .order('user_id', { ascending: true })
-      .range(from, from + 999);
-    if (error) throw new Error(`Could not read wallets: ${error.message}`);
-    const page = (data ?? []) as { balance_minor: number; clearing_minor: number; credits_minor?: number | null }[];
-    for (const w of page) {
-      walletBalances += Number(w.balance_minor);
-      clearing += Number(w.clearing_minor);
-      credits += Number(w.credits_minor ?? 0);
-      if (Number(w.balance_minor) + Number(w.clearing_minor) + Number(w.credits_minor ?? 0) > 0) walletsWithMoney += 1;
-    }
-    if (page.length < 1000) break;
-  }
-  return { walletBalances, credits, clearing, walletsWithMoney };
 }
 
 export type RefundOwed = {
@@ -222,7 +174,6 @@ const sn = (v: unknown): string | null => (typeof v === 'string' && v ? v : null
 const n = (v: unknown): number => (v == null ? 0 : Number(v) || 0);
 
 export type PlanBOverview = {
-  flow: 'plan_b' | 'wallet';
   provider: string;
   paused: boolean;
   heldMinor: number;
@@ -235,7 +186,7 @@ export async function getPlanBOverview(): Promise<V2Read<PlanBOverview | null>> 
     const o = (raw ?? {}) as Record<string, unknown>;
     const counts: Record<string, number> = {};
     for (const [k, v] of Object.entries((o.counts ?? {}) as Record<string, unknown>)) counts[k] = n(v);
-    return { flow: o.flow === 'plan_b' ? 'plan_b' : 'wallet', provider: s(o.provider), paused: o.paused === true, heldMinor: n(o.held_minor), counts };
+    return { provider: s(o.provider), paused: o.paused === true, heldMinor: n(o.held_minor), counts };
   });
 }
 

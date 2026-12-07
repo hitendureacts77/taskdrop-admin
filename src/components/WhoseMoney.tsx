@@ -4,21 +4,17 @@ import { CHART_COLORS } from '@/lib/labels';
 import { Money, StackBar, Swatch } from './ui';
 
 /**
- * Everything in TaskDrop's one bank account, split by who it belongs to. Only
- * the first line is TaskDrop's; the rest is held for posters and workers.
+ * TaskDrop's money, split by who it belongs to. Only the first line is
+ * TaskDrop's; the rest is held for posters (each job is paid for on its own).
  */
 export function WhoseMoney({
   ownMinor,
   escrowMinor,
   held,
-  queueMinor,
-  clearingDays,
 }: {
   ownMinor: number;
   escrowMinor: number;
   held: MoneyHeld;
-  queueMinor: number;
-  clearingDays: number;
 }) {
   const rows = [
     {
@@ -28,13 +24,7 @@ export function WhoseMoney({
       color: CHART_COLORS.total,
       href: '/money',
     },
-    { label: 'Posters’ money held for jobs (escrow)', hint: 'Not yours yet. Released to the worker when the poster approves.', value: escrowMinor, color: CHART_COLORS.escrow, href: '/tasks?filter=escrow' },
-    { label: 'Earnings, ready to withdraw', hint: 'Workers’ earnings. Theirs to withdraw any time; you pay it by hand or RazorpayX sends it.', value: held.walletBalances, color: '#2F5BEA', href: '/users?filter=money' },
-    ...(held.credits
-      ? [{ label: 'Posters’ wallet money', hint: 'Top-ups and refunds. Spent on jobs only; it can’t be withdrawn.', value: held.credits, color: '#5B7BE0', href: '/users?filter=money' }]
-      : []),
-    { label: 'Workers’ earnings still clearing', hint: `The workers’. Can be withdrawn ${clearingDays} days after a job is approved.`, value: held.clearing, color: '#8FA8F5', href: '/users?filter=money' },
-    { label: 'Withdrawals on their way', hint: 'The workers’. Already out of their wallets, waiting to be paid.', value: queueMinor, color: '#E0724A', href: '/payouts' },
+    { label: 'Posters’ money held for jobs (escrow)', hint: 'Not yours yet. Released to the worker’s UPI or bank when the poster approves.', value: escrowMinor, color: CHART_COLORS.escrow, href: '/tasks?filter=escrow' },
     ...(held.refundsOwed !== null
       ? [{ label: 'Refunds owed to posters', hint: 'The posters’. From cancelled jobs.', value: held.refundsOwed, color: '#E0A85A', href: '/refunds' }]
       : []),
@@ -47,7 +37,7 @@ export function WhoseMoney({
       <div className="whose-total">
         <Money minor={total} className="big-num" />
         <span className="muted">
-          in total before anything is moved out, of which <Money minor={notOurs} /> belongs to posters and workers
+          in total before anything is moved out, of which <Money minor={notOurs} /> belongs to posters
         </span>
       </div>
       <StackBar label="Money in TaskDrop's account, by owner" parts={rows.map((r) => ({ value: r.value, color: r.color, label: r.label }))} />

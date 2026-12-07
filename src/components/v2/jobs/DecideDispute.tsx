@@ -34,9 +34,9 @@ export function DecideDispute({
   workerGets: number | null;
   /** What the poster gets back if refunded, in paise, or null when unknown. */
   posterGets: number | null;
-  /** "sent to their bank or UPI" (Plan B) or "withdrawable after 7 days" (wallet). */
+  /** "sent to their bank or UPI" (Plan B). */
   workerWhen: string;
-  /** "back to the card or UPI they paid with" (Plan B) or "back to their TaskDrop wallet". */
+  /** "back to the card or UPI they paid with" (Plan B). */
   posterWhere: string;
   /** Plan B hold amounts; null hides Split. */
   hold: HoldAmounts | null;

@@ -63,8 +63,7 @@ export function TaskView({
   else if (finished)
     whereNow = (
       <>
-        Released{t.completedAt ? ` on ${istDateTime(t.completedAt)}` : ''}. {a.worker} got {workerNet !== null ? inr(workerNet) : 'their share'} in their TaskDrop wallet
-        {t.clearedAt ? ' and can withdraw it' : t.clearAt ? `, withdrawable from ${istDateTime(t.clearAt)}` : ''}. TaskDrop kept {inr(bookedCommission + bookedFee)}.
+        Released{t.completedAt ? ` on ${istDateTime(t.completedAt)}` : ''}. {a.worker} got {workerNet !== null ? inr(workerNet) : 'their share'}. TaskDrop kept {inr(bookedCommission + bookedFee)}.
       </>
     );
   else if (t.status === 'CANCELLED')
@@ -76,7 +75,7 @@ export function TaskView({
           Cancelled. {t.poster} paid by card, so what they paid is owed back to that card or UPI. Send it from <Link href="/refunds">Refunds</Link>.
         </>
       ) : t.fundedAt ? (
-        <>Cancelled. Everything {t.poster} paid, service fee included, went back to their TaskDrop wallet.</>
+        <>Cancelled. Everything {t.poster} paid, service fee included, went back to them.</>
       ) : (
         'Cancelled before the poster paid, so no money was involved.'
       );
@@ -114,7 +113,7 @@ export function TaskView({
             <div className="decide-option">
               <strong>The work stands: pay {a.worker}</strong>
               <p>
-                {workerNet !== null ? inr(workerNet) : 'Their share'} goes into {a.worker}’s TaskDrop wallet, withdrawable after {settings.clearingDays} days. TaskDrop keeps{' '}
+                {workerNet !== null ? inr(workerNet) : 'Their share'} is sent to {a.worker}’s bank or UPI. TaskDrop keeps{' '}
                 {inr(commission)} commission{fee ? ` and the ${inr(fee)} service fee` : ''}. The job is marked finished.
               </p>
               <ConfirmAction
@@ -124,7 +123,7 @@ export function TaskView({
                 title={`Decide for ${a.worker}?`}
                 consequence={
                   <>
-                    {workerNet !== null ? inr(workerNet) : 'Their share'} goes to <strong>{a.worker}’s wallet</strong>. {t.poster} gets nothing back. This can’t be undone.
+                    {workerNet !== null ? inr(workerNet) : 'Their share'} is sent to <strong>{a.worker}</strong>. {t.poster} gets nothing back. This can’t be undone.
                   </>
                 }
                 field={{ name: 'note', label: 'Reason (saved with the decision)', placeholder: 'e.g. photos show the work was done', required: true }}
@@ -134,8 +133,8 @@ export function TaskView({
             <div className="decide-option">
               <strong>Refund {t.poster}</strong>
               <p>
-                {escrow !== null ? inr(escrow) : 'The money held'} goes back to {t.poster}’s TaskDrop wallet, service fee included. {a.worker} gets nothing, TaskDrop
-                earns nothing, and the job is cancelled. (A job paid by card before wallets existed appears under <Link href="/refunds">Refunds</Link> instead.)
+                {escrow !== null ? inr(escrow) : 'The money held'} goes back to {t.poster}, service fee included. {a.worker} gets nothing, TaskDrop
+                earns nothing, and the job is cancelled.
               </p>
               <ConfirmAction
                 action={resolveDispute}
@@ -145,7 +144,7 @@ export function TaskView({
                 title={`Decide for ${t.poster}?`}
                 consequence={
                   <>
-                    The job is cancelled and {escrow !== null ? inr(escrow) : 'the money held'} goes back to <strong>{t.poster}</strong>’s TaskDrop wallet, fee
+                    The job is cancelled and {escrow !== null ? inr(escrow) : 'the money held'} goes back to <strong>{t.poster}</strong>, fee
                     included. {a.worker} is paid nothing. This can’t be undone.
                   </>
                 }
@@ -267,7 +266,7 @@ export function TaskView({
                 trigger="Cancel and refund"
                 tone="danger"
                 title="Cancel this job and refund the poster?"
-                consequence={<>The job closes and nobody can offer on it. If the poster paid from their TaskDrop wallet, the whole amount goes back there now, with no fine. A job paid by card is refunded from the Refunds page. The poster{a ? ' and the hired worker are' : ' is'} told. This cannot be undone.</>}
+                consequence={<>The job closes and nobody can offer on it. A job the poster paid for is refunded from the Refunds page. The poster{a ? ' and the hired worker are' : ' is'} told. This cannot be undone.</>}
                 field={{ name: 'reason', label: 'Why (the poster sees this)', placeholder: 'e.g. posted twice by mistake', required: true }}
                 confirmLabel="Cancel the job"
               />

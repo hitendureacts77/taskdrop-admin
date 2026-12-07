@@ -2,7 +2,7 @@ import * as v2 from '@/components/v2/ui';
 import { TagChip } from '@/components/views/PersonCrm';
 import { INTRO, type UsersData } from '@/components/views/UsersView';
 import { USER_FILTERS, isTestName } from '@/lib/data';
-import { inr, istDate, timeAgo } from '@/lib/format';
+import { istDate, timeAgo } from '@/lib/format';
 import { initials } from '@/lib/labels';
 import { isTestUserId } from '@/lib/test-data';
 import { FindByContact } from './FindByContact';
@@ -33,7 +33,7 @@ export function PeopleList({ d, hideTest, contactsInExport }: { d: UsersData; hi
   if (d.q) exportQs.set('q', d.q);
   if (d.tag) exportQs.set('tag', d.tag);
 
-  const columns: v2.Column[] = [{ label: 'Name' }, { label: 'Does' }, { label: 'Rating' }, ...(d.hideMoney ? [] : [{ label: 'Wallet', right: true }]), { label: 'Joined' }, { label: 'Last seen' }];
+  const columns: v2.Column[] = [{ label: 'Name' }, { label: 'Does' }, { label: 'Rating' }, { label: 'Joined' }, { label: 'Last seen' }];
   const rows: v2.Row[] = d.rows.map((u) => ({
     key: u.id,
     href: `/users/${u.id}`,
@@ -80,14 +80,6 @@ export function PeopleList({ d, hideTest, contactsInExport }: { d: UsersData; hi
         ) : null}
         {!u.workerReviews && !u.posterReviews ? <span className="v2-muted">No reviews</span> : null}
       </span>,
-      ...(d.hideMoney
-        ? []
-        : [
-            <span key="w">
-              <b>{inr(u.walletMinor)}</b>
-              {u.clearingMinor ? <span className="small v2-muted block">+ {inr(u.clearingMinor)} clearing</span> : null}
-            </span>,
-          ]),
       <span key="j" className="small nowrap">
         {istDate(u.joinedAt)}
       </span>,
@@ -102,11 +94,7 @@ export function PeopleList({ d, hideTest, contactsInExport }: { d: UsersData; hi
       <v2.PageHeader
         crumbs={[{ label: 'People' }]}
         title="People"
-        sub={
-          d.hideMoney
-            ? 'Everyone who uses TaskDrop, as a poster, a worker or both. Click a name to see their jobs.'
-            : 'Everyone who uses TaskDrop, as a poster, a worker or both. Click a name to see their jobs, wallet and payouts.'
-        }
+        sub="Everyone who uses TaskDrop, as a poster, a worker or both. Click a name to see their jobs."
         right={
           <div className="v2-row">
             <v2.TableSearch action="/users" value={d.q} placeholder="Search by name or username" keep={{ filter: d.filter !== 'all' ? d.filter : undefined, tag: d.tag || undefined }} />
@@ -125,7 +113,7 @@ export function PeopleList({ d, hideTest, contactsInExport }: { d: UsersData; hi
       <FindByContact />
       <v2.Tabs
         label="Show"
-        items={USER_FILTERS.filter((f) => !(d.hideMoney && f.key === 'money')).map((f) => ({ href: href({ filter: f.key, page: 0 }), label: f.label, active: f.key === d.filter, hot: f.key === 'suspended' }))}
+        items={USER_FILTERS.map((f) => ({ href: href({ filter: f.key, page: 0 }), label: f.label, active: f.key === d.filter, hot: f.key === 'suspended' }))}
       />
       {d.allTags.length ? (
         <div className="wp3-tagfilter">
@@ -163,8 +151,7 @@ export function PeopleList({ d, hideTest, contactsInExport }: { d: UsersData; hi
       </v2.Card>
       <p className="small v2-muted wp3-foot">
         The spreadsheet has the current view: name, does, place, joined, last seen, tags, suspended, owner
-        {d.hideMoney ? '' : ', wallet and clearing'}
-        {contactsInExport ? ', email and phone' : ''}. {d.hideMoney ? 'Money columns are left out for Sales. ' : ''}Every download is written to the audit log; at most 10 a minute.
+        {contactsInExport ? ', email and phone' : ''}. Every download is written to the audit log; at most 10 a minute.
       </p>
     </>
   );

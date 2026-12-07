@@ -68,7 +68,7 @@ export function MoneyTimingV2({ rows, role, update, serverIdle }: { rows: Settin
                     confirmLabel="Save change"
                   />
                 ) : (
-                  <span className="v2-muted wp8a-small wp8a-ro">Read-only here: changed by the developer when nothing is clearing.</span>
+                  <span className="v2-muted wp8a-small wp8a-ro">Read-only here: changed by the developer when no job is waiting to be released.</span>
                 )}
               </div>
             );
