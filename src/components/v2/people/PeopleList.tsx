@@ -57,7 +57,7 @@ export function PeopleList({ d, hideTest, contactsInExport, canExport }: { d: Us
       </span>,
       <span key="d" className="v2-row wp3-pills">
         {u.isWorker ? <v2.Pill tone="earn">Worker</v2.Pill> : null}
-        <v2.Pill tone="ok">Poster</v2.Pill>
+        <v2.Pill tone="ok">Customer</v2.Pill>
         {u.availableNow ? <v2.Pill tone="ok">Available now</v2.Pill> : null}
         {d.suspended[u.id] !== undefined ? (
           <v2.Pill tone="danger" title={`Suspended: ${d.suspended[u.id]}`}>
@@ -75,7 +75,7 @@ export function PeopleList({ d, hideTest, contactsInExport, canExport }: { d: Us
         {u.workerReviews && u.posterReviews ? <br /> : null}
         {u.posterReviews ? (
           <>
-            Poster <b>{u.posterRating.toFixed(1)}★</b> ({u.posterReviews})
+            Customer <b>{u.posterRating.toFixed(1)}★</b> ({u.posterReviews})
           </>
         ) : null}
         {!u.workerReviews && !u.posterReviews ? <span className="v2-muted">No reviews</span> : null}
@@ -94,7 +94,7 @@ export function PeopleList({ d, hideTest, contactsInExport, canExport }: { d: Us
       <v2.PageHeader
         crumbs={[{ label: 'People' }]}
         title="People"
-        sub="Everyone who uses TaskDrop, as a poster, a worker or both. Click a name to see their jobs."
+        sub="Everyone who uses TaskDrop, as a customer, a worker or both. Click a name to see their tasks."
         right={
           <div className="v2-row">
             <v2.TableSearch action="/users" value={d.q} placeholder="Search by name or username" keep={{ filter: d.filter !== 'all' ? d.filter : undefined, tag: d.tag || undefined }} />

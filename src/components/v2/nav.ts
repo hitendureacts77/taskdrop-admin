@@ -28,7 +28,7 @@ export const V2_NAV: V2NavGroup[] = [
     title: 'Money',
     see: 'money',
     items: [
-      { href: '/money', label: 'Earnings & escrow', icon: 'money' },
+      { href: '/money', label: 'Earnings & held money', icon: 'money' },
       { href: '/payouts', label: 'Payouts', icon: 'send', count: 'payouts' },
       { href: '/refunds', label: 'Refunds', icon: 'undo', count: 'refunds' },
       { href: '/disputes', label: 'Disputes', icon: 'scale', count: 'disputes' },
@@ -37,9 +37,9 @@ export const V2_NAV: V2NavGroup[] = [
     ],
   },
   {
-    title: 'Jobs & people',
+    title: 'Tasks & people',
     items: [
-      { href: '/tasks', label: 'Jobs', icon: 'jobs' },
+      { href: '/tasks', label: 'Tasks', icon: 'jobs' },
       { href: '/users', label: 'People', icon: 'people' },
       { href: '/devices', label: 'Devices', icon: 'device' },
     ],

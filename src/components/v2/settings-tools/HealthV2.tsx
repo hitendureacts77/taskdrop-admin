@@ -17,7 +17,7 @@ const PLAIN: Record<string, string> = {
   'Copyright notices': 'Reads the notices list',
   'Account deletion': 'Reads deletion requests',
   'Audit log': 'Reads the latest lines',
-  'Service key': 'The server-only key is set on this server',
+  'Service key': 'The private access key is set',
 };
 
 const SLOW_MS = 1000;
@@ -34,9 +34,9 @@ function CheckLine({ c }: { c: Check }) {
       <span className="tx">
         <b>{c.name}</b>
         <span className="v2-muted wp8b-sm">
-          {PLAIN[c.name] ?? tech} <span className="v2-mono">({tech})</span>
+          {PLAIN[c.name] ?? tech}
         </span>
-        {!c.ok ? <span className="wp8b-err wp8b-sm">{missing ? 'Not set up on this server yet.' : <span className="v2-mono">{c.detail}</span>}</span> : null}
+        {!c.ok ? <span className="wp8b-err wp8b-sm">{missing ? 'Not set up yet. Tell your developer.' : 'Something went wrong. Tell your developer.'}</span> : null}
       </span>
       {!c.ok ? (
         <v2.Pill tone="danger">Failing</v2.Pill>

@@ -8,6 +8,7 @@ import { Icon } from '@/components/Icon';
 import { LiveIndicator } from '@/components/LiveIndicator';
 import { useLive } from '@/components/LiveProvider';
 import { roleLabel } from '@/lib/staff-roles';
+import { PageHelp } from './PageHelp';
 import { SearchTypeahead } from './search/SearchTypeahead';
 import { setPrefCookie, useV2 } from './V2Frame';
 
@@ -102,7 +103,7 @@ export function V2TopBar({
           <AlertsToggle />
         </span>
         {seesMoney ? (
-          <Link href="/money" className="v2-iconbtn hide-sm" title="Earnings, escrow and the pay per task moves">
+          <Link href="/money" className="v2-iconbtn hide-sm" title="Earnings, held money and the pay per task moves">
             <Icon name="send" size={16} /> Money
           </Link>
         ) : null}
@@ -120,6 +121,7 @@ export function V2TopBar({
           <Icon name="inbox" size={16} />
           {needs && needs.total > 0 ? <span className={`dot${needs.late ? ' red' : ''}`}>{needs.total}</span> : null}
         </Link>
+        <PageHelp />
         <span className="v2-datechip">{today}</span>
         <button type="button" className="v2-iconbtn" aria-label="Switch light or dark" title="Switch light or dark" onClick={() => applyTheme(isDark() ? 'light' : 'dark')}>
           <Icon name={isDark() ? 'sun' : 'moon'} size={16} />
@@ -143,6 +145,9 @@ export function V2TopBar({
               <button type="button" role="menuitem" onClick={() => applyTheme('system')} aria-current={theme === 'system' ? 'true' : undefined}>
                 <Icon name="device" size={16} /> Theme: follow this device{theme === 'system' ? ' ✓' : ''}
               </button>
+              <Link href="/help" role="menuitem">
+                <Icon name="help" size={16} /> How your admin works
+              </Link>
               <Link href="/security" role="menuitem">
                 <Icon name="shield" size={16} /> My security
               </Link>

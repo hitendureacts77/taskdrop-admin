@@ -14,7 +14,7 @@ import * as v2 from '../ui';
 
 const KIND: Record<string, { label: string; icon: string; tone: string }> = {
   user: { label: 'Person', icon: 'people', tone: 'bad' },
-  task: { label: 'Job', icon: 'jobs', tone: 'wait' },
+  task: { label: 'Task', icon: 'jobs', tone: 'wait' },
   message: { label: 'Message', icon: 'send', tone: 'earn' },
   review: { label: 'Review', icon: 'star', tone: 'mut' },
 };
@@ -53,7 +53,7 @@ export function FlaggedV2({ view, reports, now, canAct, openCount }: { view: 'op
             Flagged content <span className="wp5-was">was “Reports”</span>
           </>
         }
-        sub="Things people flagged as wrong: jobs, messages, reviews and people. Look, decide, and close each one."
+        sub="Things people flagged as wrong: tasks, messages, reviews and people. Look, decide, and close each one."
       />
       <v2.Tabs
         label="Show"
@@ -159,7 +159,7 @@ export function FlaggedV2({ view, reports, now, canAct, openCount }: { view: 'op
               </ul>
             ) : (
               <v2.Empty title={view === 'open' ? 'Nothing is flagged' : 'Nothing handled yet'} icon="check">
-                <p className="v2-muted">When someone reports a job, a message, a review or a person, it shows here.</p>
+                <p className="v2-muted">When someone reports a task, a message, a review or a person, it shows here.</p>
               </v2.Empty>
             )}
           </BulkSelect>
@@ -283,7 +283,7 @@ function actions(r: ReportRow) {
         area="people"
         small
         title="Mark this report as acted on?"
-        body={<p>Use this once you have done something about it (hid the job, suspended the person, messaged them). It moves to Handled with your name. Nothing else changes.</p>}
+        body={<p>Use this once you have done something about it (hid the task, suspended the person, messaged them). It moves to Handled with your name. Nothing else changes.</p>}
         reason={{ label: 'What you did (optional)', optional: true }}
         confirmLabel="Mark acted on"
       />,

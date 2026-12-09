@@ -58,20 +58,20 @@ export function SearchPageV2({ q, found }: { q: string; found: SearchResults | n
     <>
       <v2.PageHeader
         title="Search"
-        sub="Jobs, people and help requests in one place."
+        sub="Tasks, people and help requests in one place."
         crumbs={[{ label: 'Search' }]}
-        right={<v2.TableSearch action="/search" value={q} placeholder="Type a job title or a person's name" />}
+        right={<v2.TableSearch action="/search" value={q} placeholder="Type a task title or a person's name" />}
       />
       {!q || !found ? (
         <v2.Card>
-          <v2.Empty title="Type a job title or a person's name" icon="search">
+          <v2.Empty title="Type a task title or a person's name" icon="search">
             <p>Or a full id or an @username.</p>
           </v2.Empty>
         </v2.Card>
       ) : (
         <v2.Grid cols={2}>
           <Section
-            title="Jobs"
+            title="Tasks"
             group={found.jobs}
             allHref={`/tasks?q=${enc}`}
             row={(t) => {

@@ -14,7 +14,7 @@ export function RefundsV2({ rows, all, sendRefund }: { rows: RefundOwed[] | null
     <>
       <v2.PageHeader
         title="Refunds"
-        sub="Money from cancelled jobs paid by card before pay per task that still has to go back. Pay per task refunds go back by themselves."
+        sub="Money from cancelled tasks paid by card before pay per task that still has to go back. Pay per task refunds go back by themselves."
         crumbs={[{ label: 'Money', href: '/money' }, { label: 'Refunds' }]}
         right={
           rows === null ? null : (
@@ -31,19 +31,19 @@ export function RefundsV2({ rows, all, sendRefund }: { rows: RefundOwed[] | null
           <details className="v2-how">
             <summary>How it works</summary>
             <ol>
-              <li>When a paid job is cancelled, the poster is owed what they paid, minus what was kept for the worker (the cancel fee).</li>
+              <li>When a paid task is cancelled, the customer is owed what they paid, minus what was kept for the worker (the cancel fee).</li>
               <li>
-                <b>Send refund</b> asks Razorpay to return it to the card or UPI the poster paid with. The amount is worked out by the database, not typed in.
+                <b>Send refund</b> asks Razorpay to return it to the card or UPI the customer paid with. The amount is worked out by the database, not typed in.
               </li>
-              <li>It is marked refunded only after Razorpay accepts it. Money usually reaches the poster in 5–7 working days.</li>
+              <li>It is marked refunded only after Razorpay accepts it. Money usually reaches the customer in 5–7 working days.</li>
             </ol>
           </details>
-          {hidden ? <p className="v2-muted small">{hidden} refund{hidden === 1 ? '' : 's'} for test jobs hidden.</p> : null}
+          {hidden ? <p className="v2-muted small">{hidden} refund{hidden === 1 ? '' : 's'} for test tasks hidden.</p> : null}
           <v2.Card title={`${rows.length} refund${rows.length === 1 ? '' : 's'} owed`} sub={rows.length ? `${inr(owed)} in total. Oldest first.` : undefined}>
             <v2.DataTable
               columns={[
-                { label: 'Job' },
-                { label: 'Poster' },
+                { label: 'Task' },
+                { label: 'Customer' },
                 { label: 'Paid', right: true },
                 { label: 'Kept for worker', right: true },
                 { label: 'Owed back', right: true },
@@ -51,7 +51,7 @@ export function RefundsV2({ rows, all, sendRefund }: { rows: RefundOwed[] | null
                 { label: 'Razorpay payment' },
                 { label: '' },
               ]}
-              empty="Nothing owed. Every cancelled job has been refunded."
+              empty="Nothing owed. Every cancelled task has been refunded."
               rows={rows.map((r) => ({
                 key: r.taskId,
                 cells: [
@@ -96,7 +96,7 @@ export function RefundsV2({ rows, all, sendRefund }: { rows: RefundOwed[] | null
             />
           </v2.Card>
           <p className="v2-muted small">
-            <v2.NewTag /> Pay per task refunds that failed at Razorpay are retried on <Link href="/money#moves">Earnings &amp; escrow</Link>.
+            <v2.NewTag /> Pay per task refunds that failed at Razorpay are retried on <Link href="/money#moves">Earnings &amp; held money</Link>.
           </p>
         </>
       )}

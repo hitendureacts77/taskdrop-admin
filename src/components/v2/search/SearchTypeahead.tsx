@@ -150,8 +150,8 @@ export function SearchTypeahead({ inputRef }: { inputRef: RefObject<HTMLInputEle
         name="q"
         value={q}
         autoComplete="off"
-        placeholder="Search people, jobs, help requests"
-        aria-label="Search people, jobs and help requests"
+        placeholder="Search people, tasks, help requests"
+        aria-label="Search people, tasks and help requests"
         role="combobox"
         aria-autocomplete="list"
         aria-expanded={showList}

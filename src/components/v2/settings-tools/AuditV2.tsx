@@ -31,7 +31,7 @@ function About({ r }: { r: AuditRow }) {
   if (r.taskId) {
     return (
       <div className="v2-muted wp8b-sm">
-        About job <Link href={`/tasks/${r.taskId}`}>{r.taskTitle ?? 'this job'}</Link>
+        About task <Link href={`/tasks/${r.taskId}`}>{r.taskTitle ?? 'this task'}</Link>
       </div>
     );
   }

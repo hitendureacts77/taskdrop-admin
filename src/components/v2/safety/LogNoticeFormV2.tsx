@@ -26,9 +26,9 @@ export function LogNoticeFormV2() {
       <textarea id={`${id}-work`} name="work" rows={2} maxLength={2000} required placeholder="What it is, and where the original is" />
       <label htmlFor={`${id}-material`}>Where it is on TaskDrop, in their words</label>
       <textarea id={`${id}-material`} name="material" rows={2} maxLength={2000} required />
-      <label htmlFor={`${id}-job`}>The job it is on</label>
-      <input id={`${id}-job`} name="job" maxLength={300} autoComplete="off" placeholder="Paste the job link or id" />
-      <div className="wp5-hint">Needed to take down a job’s photo or post. The person who posted it is filled in from the job.</div>
+      <label htmlFor={`${id}-job`}>The task it is on</label>
+      <input id={`${id}-job`} name="job" maxLength={300} autoComplete="off" placeholder="Paste the task link or id" />
+      <div className="wp5-hint">Needed to take down a task’s photo or post. The person who posted it is filled in from the task.</div>
       <label htmlFor={`${id}-person`}>Or the person, for a profile photo</label>
       <input id={`${id}-person`} name="person" maxLength={300} autoComplete="off" placeholder="Paste their People page link or id" />
       {state ? (

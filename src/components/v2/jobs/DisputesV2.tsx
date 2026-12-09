@@ -36,13 +36,13 @@ export function DisputesV2({
     <>
       <v2.PageHeader title={`${count} open disputes`} sub="Someone reported a problem with the work. Decide who gets the money." crumbs={[{ label: 'Disputes' }]} />
       <v2.Note tone="plain" title="How deciding works">
-        <b>Pay the worker</b> when the work stands: their share is released after the commission. <b>Refund the poster</b> when it was not done: everything they paid,
-        service fee included, goes back and the job is cancelled. <b>Split</b> <v2.NewTag /> when part was done: you pick what the work is worth, the worker is paid for
-        that part and the rest goes back. Split works for jobs paid with pay per task.
+        <b>Pay the worker</b> when the work stands: their share is released after the commission. <b>Refund the customer</b> when it was not done: everything they paid,
+        service fee included, goes back and the task is cancelled. <b>Split</b> <v2.NewTag /> when part was done: you pick what the work is worth, the worker is paid for
+        that part and the rest goes back. Split works for tasks paid with pay per task.
       </v2.Note>
       <v2.Card title={`${count} open disputes`} sub={`${inr(frozen)} frozen. Oldest first.${shown < count ? ` Showing the ${shown} oldest of ${count}.` : ''}`}>
         <v2.DataTable
-          columns={[{ label: 'Job' }, { label: 'Poster' }, { label: 'Worker' }, { label: 'Reason given' }, { label: 'Frozen', right: true }, { label: 'Waiting' }, { label: '' }]}
+          columns={[{ label: 'Task' }, { label: 'Customer' }, { label: 'Worker' }, { label: 'Reason given' }, { label: 'Frozen', right: true }, { label: 'Waiting' }, { label: '' }]}
           empty="No disputes here"
           rows={list.map((r) => {
             const waitH = (nowDate.getTime() - new Date(r.since).getTime()) / 3_600_000;

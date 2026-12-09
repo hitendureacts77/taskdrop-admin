@@ -57,14 +57,14 @@ export function PlanBMovesV2({ overview, moves, hide }: { overview: V2Read<PlanB
         {o?.paused ? <> <b>All money is paused</b>: nothing moves until it is switched back on.</> : null}
       </v2.Note>
       <v2.Grid cols={4}>
-        <v2.Tile small label={`Held ${place.held} for jobs`} value={inr(o?.heldMinor ?? 0)} foot="same money as escrow above" tone="gold" />
+        <v2.Tile small label={`Held ${place.held} for tasks`} value={inr(o?.heldMinor ?? 0)} foot="same money as held above" tone="gold" />
         <v2.Tile small label="Waiting to release" value={inr(waitingMinor)} foot={`${live.filter((m) => m.status === 'release_asked').length} asked, going out on the next run`} />
         <v2.Tile small label="Failed moves" value={failed.length} foot={failed.length ? 'retrying by themselves' : 'none'} tone={failed.length ? 'orange' : undefined} />
-        <v2.Tile small label="Unpaid jobs that expired" value={expired.length} foot="last 14 days · no money taken" />
+        <v2.Tile small label="Unpaid tasks that expired" value={expired.length} foot="last 14 days · no money taken" />
       </v2.Grid>
       <v2.Card title="Money moves" sub="Failed first, then the newest. Landed moves stay here for 14 days.">
         <v2.DataTable
-          columns={[{ label: 'Job' }, { label: 'Move' }, { label: 'To' }, { label: 'Amount', right: true }, { label: 'Status' }, { label: 'Why' }, { label: '' }]}
+          columns={[{ label: 'Task' }, { label: 'Move' }, { label: 'To' }, { label: 'Amount', right: true }, { label: 'Status' }, { label: 'Why' }, { label: '' }]}
           empty="No money is moving"
           rows={live.map((m) => {
             const st = moveStatus(m);
@@ -115,9 +115,9 @@ export function PlanBMovesV2({ overview, moves, hide }: { overview: V2Read<PlanB
           })}
         />
       </v2.Card>
-      <v2.Card title="Unpaid jobs that expired" sub="The poster did not pay in time, so the job closed. No money was taken." right={<v2.NewTag />}>
+      <v2.Card title="Unpaid tasks that expired" sub="The customer did not pay in time, so the task closed. No money was taken." right={<v2.NewTag />}>
         <v2.DataTable
-          columns={[{ label: 'Job' }, { label: 'Poster' }, { label: 'Expired' }]}
+          columns={[{ label: 'Task' }, { label: 'Customer' }, { label: 'Expired' }]}
           empty="None in the last 14 days"
           rows={expired.map((m) => ({
             key: m.holdId,
