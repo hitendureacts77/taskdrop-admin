@@ -148,7 +148,7 @@ export function CrmHubV2({ o, now: nowIso, hideTest }: { o: CrmOverview; now: st
         </div>
 
         <div className="wp6-stack">
-          <v2.Card title="Suspended" sub="Can’t sign in. Their jobs and money are untouched.">
+          <v2.Card title="Suspended" sub="Can’t sign in. Their tasks and money are untouched.">
             {o.suspended.length ? (
               <ul className="wp6-lines">
                 {o.suspended.map((s) => (

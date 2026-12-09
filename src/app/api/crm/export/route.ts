@@ -10,6 +10,8 @@ import { TOO_FAST, withinRate } from '@/lib/rate-limit';
 import { createClient } from '@/lib/supabase/server';
 import { isTestUserId } from '@/lib/test-data';
 import { getHideTestData } from '@/lib/v2-gate-server';
+import { staffCan } from '@/lib/staff-roles';
+import { PEOPLE_EXPORT_REFUSED } from '@/lib/crm-calc';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,6 +27,9 @@ export async function GET(req: Request) {
   const who = await checkAdmin();
   if (who.status === 'unauthenticated') return NextResponse.json({ error: 'Sign in first' }, { status: 401 });
   if (who.status === 'forbidden') return NextResponse.json({ error: 'Admins only' }, { status: 403 });
+  // People lists are for staff who work with people: full admin, support and sales. Viewer and finance get no file;
+  // the database refuses them too (admin_record_people_export, migration 358 in the app repo).
+  if (!staffCan(who.user.staffRole, 'people')) return NextResponse.json({ error: PEOPLE_EXPORT_REFUSED }, { status: 403 });
 
   if (!(await withinRate(who.user.id, 'admin-export', 10))) return NextResponse.json({ error: TOO_FAST }, { status: 429 });
 
@@ -60,17 +65,18 @@ export async function GET(req: Request) {
   // A failure to record it stops the export -- an unaudited download of personal
   // data is worse than a failed one.
   const supabase = await createClient();
-  // `as never`: the generated types predate migration 076, like admin_money_position in data.ts.
+  // The database checks the role again and writes the record in one step (migration 358). `as never`: the generated
+  // types predate it.
   const { error: auditError } = await supabase.rpc(
-    'admin_log_event' as never,
+    'admin_record_people_export' as never,
     {
-      p_action: 'crm.export',
       p_target: sp.get('segment') === '1' ? 'segment' : `people:${sp.get('filter') ?? 'all'}`,
       p_detail: `${file.count} people; filters: ${filterNames(sp)}`.slice(0, 480),
     } as never,
   );
   if (auditError) {
-    return NextResponse.json({ error: 'Could not record this export, so it was not produced' }, { status: 500 });
+    const refused = auditError.code === '42501';
+    return NextResponse.json({ error: refused ? PEOPLE_EXPORT_REFUSED : 'Could not record this export, so it was not produced' }, { status: refused ? 403 : 500 });
   }
 
   return csvResponse(file.csv, 'taskdrop-people');

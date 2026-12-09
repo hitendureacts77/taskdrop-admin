@@ -12,6 +12,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** 'anyone', 'me', 'nobody', or a staff member's id. */
 export type OwnerFilter = string;
 
+/** Who may download people and leads lists: staff who work with people (full admin, support, sales). */
+export const PEOPLE_EXPORT_REFUSED = 'Your staff role can’t download people or leads lists. Ask a full admin.';
+
 export function parseOwnerFilter(v: string | string[] | undefined): OwnerFilter {
   const s = (first(v) ?? '').trim().toLowerCase();
   if (s === 'me' || s === 'nobody') return s;

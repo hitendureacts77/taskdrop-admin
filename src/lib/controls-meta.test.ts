@@ -73,7 +73,7 @@ test('switch history: app control detail becomes reason + readable changes', () 
   assert.equal(parseDetail('no reason given; posting: true -> false').why, null);
   const r = toHistoryRow({ at: 'x', actorName: 'Owner', action: 'app_control_changed', targetTable: 'event', targetId: 'app_controls:android', before: null, after: null, detail: 'reason: test; posting: true -> false' });
   assert.equal(r.place, 'Android');
-  assert.deepEqual(r.changes, [{ what: 'Posting jobs', from: 'On', to: 'Off' }]);
+  assert.deepEqual(r.changes, [{ what: 'Posting tasks', from: 'On', to: 'Off' }]);
 });
 
 test('switch history: settings rows, money pause, walkthrough link', () => {

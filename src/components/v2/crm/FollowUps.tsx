@@ -44,7 +44,7 @@ export function FollowUpsV2({
 
       <v2.Card title="Customer pipeline" sub="Where each person has got to. Click a stage to find people on the Segments page.">
         {pipeline.setup ? (
-          <v2.SetupNotice what="The customer pipeline" detail="admin_pipeline_counts" />
+          <v2.SetupNotice what="The customer pipeline" />
         ) : pipeline.error ? (
           <v2.ErrorState detail={pipeline.error} retryHref="/crm/tasks" />
         ) : (
@@ -89,7 +89,7 @@ export function FollowUpsV2({
           />
           <v2.Card title={done ? 'Done' : 'Open follow-ups'} sub={items.setup || items.error ? undefined : `${nf(rows.length)} shown`}>
             {items.setup ? (
-              <v2.SetupNotice what="Follow-ups" detail="crm_tasks" />
+              <v2.SetupNotice what="Follow-ups" />
             ) : items.error ? (
               <v2.ErrorState detail={items.error} retryHref="/crm/tasks" />
             ) : (

@@ -16,21 +16,56 @@ export function asPlatform(v: unknown): PlatformKey | null {
   return PLATFORMS.find((p) => p.key === v)?.key ?? null;
 }
 
-export type FeatureSwitch = { key: string; label: string; help: string; money?: boolean; /** Missing means off (a new door that is closed until the owner opens it). */ defaultOff?: boolean };
+export type FeatureSwitch = {
+  key: string;
+  label: string;
+  /** What changes in the user app while it is off, in plain words. */
+  help: string;
+  /** Who notices. */
+  who: string;
+  money?: boolean;
+  /** Missing means off (a new door that is closed until the owner opens it). */
+  defaultOff?: boolean;
+  /** Added after the phone app shipped (migration 358): phones on the current app still show the button until the next app update; pressing it says it is switched off. */
+  newSwitch?: boolean;
+};
+
+/** How to undo any switch on this page. */
+export const UNDO_WORDS = 'Turn it back on to undo. Nothing is lost while it is off.';
+
+/**
+ * Old switches still in the database that do nothing since pay per task (no wallet, top-up or withdrawal since
+ * 9 Dec 2026, migration 339). Shown as one plain line, never as a live switch; kept, not deleted.
+ */
+export const ENDED_SWITCHES = ['topups', 'withdrawals'] as const;
+export const ENDED_WORDS = 'Top-ups and withdrawals ended with pay per task (customers pay for each task; there is no wallet). Their old switches are kept but change nothing.';
 
 /** Yes/no features. `on` means people can use it. Maintenance is separate because on is the bad state. */
 export const FEATURE_SWITCHES: FeatureSwitch[] = [
-  { key: 'signups_open', label: 'New sign-ups', help: 'Off: nobody new can create an account.' },
-  { key: 'signin_phone', label: 'Sign in with phone', help: 'Off: the phone-code option is hidden and refused.' },
-  { key: 'signin_google', label: 'Sign in with Google', help: 'Off: the Google option is hidden and refused.' },
-  { key: 'signin_apple', label: 'Sign in with Apple', help: 'Off: the Apple option is hidden and refused.' },
-  { key: 'signin_password', label: 'Sign in with username and password', help: 'Off: the password option is hidden and refused.' },
-  { key: 'signin_whatsapp', label: 'Sign in with WhatsApp', help: 'Off: the WhatsApp option is hidden and refused. Needs the WhatsApp secrets set first.', defaultOff: true },
-  { key: 'posting', label: 'Posting jobs', help: 'Off: nobody can post a new job.' },
-  { key: 'bidding', label: 'Sending offers', help: 'Off: nobody can send a new offer on a job.' },
-  { key: 'promotions', label: 'Promoting jobs', help: 'Off: nobody can promote a job.' },
-  { key: 'chat_photos', label: 'Photos in chat', help: 'Off: people can send text only.' },
+  { key: 'signups_open', label: 'New sign-ups', help: 'Off: nobody new can create an account. People who already have one still sign in.', who: 'New people' },
+  { key: 'signin_phone', label: 'Sign in with phone', help: 'Off: the phone-code option is hidden and refused.', who: 'Everyone signing in' },
+  { key: 'signin_google', label: 'Sign in with Google', help: 'Off: the Google option is hidden and refused.', who: 'Everyone signing in' },
+  { key: 'signin_apple', label: 'Sign in with Apple', help: 'Off: the Apple option is hidden and refused.', who: 'Everyone signing in' },
+  { key: 'signin_password', label: 'Sign in with username and password', help: 'Off: the password option is hidden and refused.', who: 'Everyone signing in' },
+  { key: 'signin_whatsapp', label: 'Sign in with WhatsApp', help: 'Off: the WhatsApp option is hidden and refused. Needs the WhatsApp secrets set first.', who: 'Everyone signing in', defaultOff: true },
+  { key: 'posting', label: 'Posting tasks', help: 'Off: nobody can post a new task. Tasks already posted carry on.', who: 'Customers' },
+  { key: 'bidding', label: 'Sending offers', help: 'Off: nobody can send or change an offer, or send a find on a Hunt.', who: 'Workers' },
+  { key: 'promotions', label: 'Promoting tasks', help: 'Off: nobody can start promoting a task. Promotions already running finish.', who: 'Customers' },
+  { key: 'chat_photos', label: 'Photos in chat', help: 'Off: people can send text only.', who: 'Everyone in chat' },
+  { key: 'hunt', label: 'City Hunt', help: 'Off: nobody can start a new Hunt. Hunts already running finish and still take finds.', who: 'Customers', newSwitch: true },
+  { key: 'big_days', label: 'Big Days planner', help: 'Off: tasks cannot be posted from the Big Days planner. Plans people saved stay on their phone.', who: 'Customers', newSwitch: true },
+  { key: 'crew', label: 'Tasks for more than one worker', help: 'Off: a task can be posted for one worker only. Crews already hired keep working and chatting.', who: 'Customers', newSwitch: true },
+  { key: 'repeat_tasks', label: 'Repeating tasks', help: 'Off: nobody can set a task to repeat, and a finished repeating task is not posted again (the customer gets a note).', who: 'Customers', newSwitch: true },
+  { key: 'emergency', label: 'Emergency button', help: 'Off: the red Emergency button is refused. People can still post a normal or urgent task.', who: 'Customers', newSwitch: true },
+  { key: 'reviews', label: 'Reviews', help: 'Off: nobody can write a new review. Reviews already written stay on profiles.', who: 'Customers and workers after a task', newSwitch: true },
 ];
+
+/** Maintenance: on is the bad state. */
+export const MAINTENANCE_WORDS = {
+  help: 'On: the app shows your maintenance message and nobody can do anything until you turn it off.',
+  who: 'Everyone',
+  undo: 'Turn it off to undo.',
+};
 
 /**
  * The one switch where on is the restriction and it merges as OR: it applies to a platform when either the
@@ -39,7 +74,8 @@ export const FEATURE_SWITCHES: FeatureSwitch[] = [
 export const REQUIRE_PHONE: FeatureSwitch = {
   key: 'require_phone_verified',
   label: 'Require a verified phone number',
-  help: 'Off: anyone can post and offer. On: people with no confirmed phone number are asked to confirm it first. Google-only accounts are affected.',
+  help: 'On: people with no confirmed phone number are asked to confirm it before they post or send an offer. Off: anyone can.',
+  who: 'People who signed in with Google only',
 };
 
 /** Whether the phone requirement is in force for a platform, and whether it comes from the Everywhere row. */

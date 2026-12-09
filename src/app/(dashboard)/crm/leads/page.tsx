@@ -17,7 +17,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: SP }) 
   const [leads, staff] = await Promise.all([getLeads(me.staffRole), getStaffList()]);
   if (await getV2()) {
     // Who may edit is shown by the v2 buttons (roles.ts); the lead actions check it again on the server.
-    return <LeadsV2 d={{ leads, filter, staff, me: me.id, now: new Date().toISOString(), hideTest: await getHideTestData() }} />;
+    return <LeadsV2 d={{ leads, filter, staff, me: me.id, now: new Date().toISOString(), hideTest: await getHideTestData(), canExport: staffCan(me.staffRole, 'people') }} />;
   }
   return <LeadsView d={{ leads, filter, staff, me: me.id, canEdit: staffCan(me.staffRole, 'people'), now: new Date().toISOString() }} />;
 }

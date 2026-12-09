@@ -5,21 +5,21 @@
 import { pct } from '@/lib/format';
 
 export type SettingKind = 'percent' | 'days' | 'seconds' | 'count' | 'bool' | 'budgets' | 'lengths' | 'rupees';
-export type SettingInfo = { label: string; help: string; kind: SettingKind; editable: boolean; note?: string; isNew?: boolean };
+export type SettingInfo = { label: string; help: string; kind: SettingKind; editable: boolean; note?: string; readOnlyNote?: string; isNew?: boolean };
 
 /** In the design's order. */
 export const MONEY_SETTINGS: Record<string, SettingInfo> = {
-  worker_commission_pct: { label: 'Commission TaskDrop keeps', help: 'Taken from the job price when the poster approves.', kind: 'percent', editable: false },
-  poster_service_fee_pct: { label: 'Service fee posters pay', help: 'Added on top of the job price.', kind: 'percent', editable: true, note: 'Applies to payments made from now on. Jobs already paid for keep the fee they paid.' },
-  post_start_cancel_penalty_pct: { label: 'Paid to the worker if a started job is cancelled', help: 'Part of the price the worker keeps.', kind: 'percent', editable: true, note: 'Applies to cancellations from now on.' },
-  review_window_days: { label: 'Days a poster has to approve', help: 'After this the money is released by itself.', kind: 'days', editable: true, note: 'Applies to jobs marked done from now on.' },
-  max_video_seconds: { label: 'Longest video on a job post', help: 'In seconds.', kind: 'seconds', editable: true },
-  sms_daily_cap: { label: 'Sign-in codes a day', help: 'SMS cap for everyone. Alert at 80% and 100%. Google sign-in still works.', kind: 'count', editable: true, note: 'Takes effect on the next code.' },
-  new_account_max_task_minor: { label: 'Biggest job a new account can post', help: 'Grows with each 4★+ finished job.', kind: 'rupees', editable: true, note: 'Applies to jobs posted from now on.' },
-  new_account_days: { label: 'Days an account counts as new', help: 'Until it is this old and has finished the jobs below.', kind: 'days', editable: true },
-  new_account_tasks: { label: 'Finished jobs that end “new”', help: 'As poster or worker.', kind: 'count', editable: true },
-  promotion_daily_budgets_minor: { label: 'Promotion daily budgets', help: 'Choices posters see.', kind: 'budgets', editable: true, note: 'The Promote screen offers exactly these from its next opening. Running campaigns are not changed.' },
-  promotion_durations_days: { label: 'Promotion lengths', help: 'Choices posters see.', kind: 'lengths', editable: true, note: 'Running campaigns are not changed.' },
+  worker_commission_pct: { label: 'Commission TaskDrop keeps', help: 'Taken from the task price when the customer approves. Workers see it in what they earn.', kind: 'percent', editable: false },
+  poster_service_fee_pct: { label: 'Service fee customers pay', help: 'Added on top of the task price. Customers see it when they pay.', kind: 'percent', editable: true, note: 'Applies to payments made from now on. Tasks already paid for keep the fee they paid.' },
+  post_start_cancel_penalty_pct: { label: 'Fine if a customer cancels after work started', help: 'The customer pays this share of the task price to the worker for their time. No fine if the worker is late. A worker who leaves pays nothing.', kind: 'percent', editable: true, note: 'Applies to cancellations from now on.' },
+  review_window_days: { label: 'Days a customer has to approve', help: 'After this the money goes to the worker by itself. Customers who do nothing are paid out.', kind: 'days', editable: true, note: 'Applies to tasks marked done from now on.' },
+  max_video_seconds: { label: 'Longest video on a task post', help: 'Customers cannot attach a longer video.', kind: 'seconds', editable: false, readOnlyNote: 'Fixed at 60 seconds. Changing it needs an app update.' },
+  sms_daily_cap: { label: 'Text-message code limit a day (old)', help: 'Limit on text-message sign-in codes. Sign-in is WhatsApp only now and WhatsApp codes are not counted, so this only matters if text codes ever come back.', kind: 'count', editable: true, note: 'Takes effect on the next text-message code.' },
+  new_account_max_task_minor: { label: 'Biggest task a new account can post', help: 'New customers see this limit when they post. It grows with each finished task rated 4 stars or more.', kind: 'rupees', editable: true, note: 'Applies to tasks posted from now on.' },
+  new_account_days: { label: 'Days an account counts as new', help: 'Until it is this old and has finished the tasks below.', kind: 'days', editable: true },
+  new_account_tasks: { label: 'Finished tasks that end “new”', help: 'As customer or worker.', kind: 'count', editable: true },
+  promotion_daily_budgets_minor: { label: 'Promotion daily budgets', help: 'The choices customers see when they promote a task.', kind: 'budgets', editable: true, note: 'The Promote screen offers exactly these from its next opening. Running campaigns are not changed.' },
+  promotion_durations_days: { label: 'Promotion lengths', help: 'The choices customers see when they promote a task.', kind: 'lengths', editable: true, note: 'Running campaigns are not changed.' },
 };
 
 /** Keys shown on other tabs or handled elsewhere: never in Advanced. */
@@ -44,7 +44,7 @@ export const ADVANCED_NAMES: Record<string, { label: string; tag?: 'old' | 'off'
   money_provider: { label: 'Payment provider' },
   money_payout_rail: { label: 'How workers are paid out' },
   promotion_bidding: { label: 'Promotion bidding' },
-  sms_phone_daily_cap: { label: 'SMS codes per phone per day' },
+  sms_phone_daily_cap: { label: 'Text-message codes per phone per day (old)' },
   search_semantic_min: { label: 'Smart search: match strictness' },
   public_cache: { label: 'Kept copies of public lists' },
   public_snapshots_last_ok: { label: 'Public lists last refreshed' },

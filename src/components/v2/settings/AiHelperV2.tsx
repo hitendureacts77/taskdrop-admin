@@ -36,13 +36,13 @@ export function parseAiChatSettings(v: Record<string, { value: unknown } | null>
   return { checkOn: bool(v.ai_chat_check_on?.value), cap: Number.isFinite(cap) && cap >= 0 ? Math.floor(cap) : 200, briefOn: bool(v.ai_brief_on?.value) };
 }
 
-/** AI layer for the chat check and the morning brief (migration 314). Rules always run; these only switch the AI on or off. */
+/** AI layer for the chat check and the morning brief. Rules always run; these only switch the AI on or off. */
 export function AiChatChecksV2({ s }: { s: AiChatSettings }) {
   const reason = { label: 'Why? (kept in the switch history)' };
   const sw = (key: string, on: boolean, label: string, hint: string) => (
     <div className="wp8a-swrow">
       <div className="tx">
-        <b>{label}</b> <span className="v2-mono v2-muted wp8a-key">{key}</span>
+        <b>{label}</b>
         <div className="d">{hint}</div>
       </div>
       <Confirm
@@ -65,8 +65,8 @@ export function AiChatChecksV2({ s }: { s: AiChatSettings }) {
       {sw('ai_chat_check_on', s.checkOn, 'Check chats for payments outside TaskDrop (AI second opinion)', s.checkOn ? 'On: the AI gives a second opinion on what the rules caught.' : 'Off: only the rules check chats.')}
       <div className="wp8a-swrow">
         <div className="tx">
-          <b>AI chat checks a day</b> <span className="v2-mono v2-muted wp8a-key">ai_chat_daily_cap</span>
-          <div className="d">{n(s.cap)} a day (0 to 100,000). It also counts toward the free AI limit above.</div>
+          <b>AI chat checks a day</b>
+          <div className="d">{n(s.cap)} a day (0 to 100,000). It also counts toward the free AI limit above. Nobody in the app notices; the rules keep running at the limit.</div>
         </div>
         <Confirm
           action={v2SetAiChatCap}
@@ -134,8 +134,8 @@ export function AiHelperV2({ read }: { read: AiUsageRead }) {
     <v2.Card title={title} sub="Free allowance only. Cost stays zero.">
       <div className="wp8a-swrow">
         <div className="tx">
-          <b>AI writes posts and finds work</b> <span className="v2-mono v2-muted wp8a-key">ai_helper_on</span>
-          <div className="d">{u.on ? 'On: the app uses AI to write posts and to suggest job searches.' : 'Off: the app uses its own rules, as before. Nobody sees an error.'}</div>
+          <b>AI writes posts and finds work</b>
+          <div className="d">{u.on ? 'On: the app uses AI to write posts and to suggest task searches. Turn it off to undo.' : 'Off: the app uses its own rules, as before. Nobody sees an error.'}</div>
           <div className="v2-muted wp8a-small">{u.changedAt ? `Last changed ${istDateTime(u.changedAt)}` : 'Never changed'}</div>
         </div>
         <Confirm

@@ -3,7 +3,7 @@ import * as v2 from '@/components/v2/ui';
 import { Confirm } from '@/components/v2/Confirm';
 import type { ControlsRead, DevicesRead } from '@/lib/controls';
 import { setControlSwitch } from '@/lib/controls-actions';
-import { FEATURE_SWITCHES, PLATFORMS, REQUIRE_PHONE, summarizeDevices, switchOn, type AppControlRow, type PlatformKey } from '@/lib/controls-meta';
+import { ENDED_WORDS, FEATURE_SWITCHES, MAINTENANCE_WORDS, PLATFORMS, REQUIRE_PHONE, summarizeDevices, switchOn, UNDO_WORDS, type AppControlRow, type PlatformKey } from '@/lib/controls-meta';
 import type { HistoryRow } from '@/lib/controls-history';
 import type { LaunchAreasRead } from '@/lib/data/settings';
 import { istDateTime, timeAgo } from '@/lib/format';
@@ -14,13 +14,13 @@ import { LAUNCH_PRESETS } from './launch-presets';
 import { SettingsHead } from './SettingsHead';
 import { SwitchHistory } from './SwitchHistory';
 
-type CtlRow = { key: string; label: string; kind: 'restrict' | 'feature'; money?: boolean; old?: boolean };
+type CtlRow = { key: string; label: string; kind: 'restrict' | 'feature'; help: string; who: string; undo: string; money?: boolean; old?: boolean; newSwitch?: boolean };
 
 /** The switch rows in the design's order (CTL_ROWS). Maintenance and the phone rule are restrictions: on is the strict state. */
 const ROWS: CtlRow[] = [
-  { key: 'maintenance', label: 'Maintenance mode', kind: 'restrict' },
-  { key: REQUIRE_PHONE.key, label: REQUIRE_PHONE.label, kind: 'restrict' },
-  ...FEATURE_SWITCHES.map((s) => ({ key: s.key, label: s.label, kind: 'feature' as const, money: s.money })),
+  { key: 'maintenance', label: 'Maintenance mode', kind: 'restrict', ...MAINTENANCE_WORDS },
+  { key: REQUIRE_PHONE.key, label: REQUIRE_PHONE.label, kind: 'restrict', help: REQUIRE_PHONE.help, who: REQUIRE_PHONE.who, undo: 'Turn it off to undo.' },
+  ...FEATURE_SWITCHES.map((s) => ({ key: s.key, label: s.label, kind: 'feature' as const, help: s.help, who: s.who, undo: UNDO_WORDS, money: s.money, newSwitch: s.newSwitch })),
 ];
 
 const text = (r: AppControlRow | null, k: string) => (typeof r?.[k] === 'string' ? (r[k] as string) : '');
@@ -62,9 +62,16 @@ function Cell({ controls, row, place }: { controls: ControlsRead; row: CtlRow; p
         tone={strictens ? 'danger' : 'pri'}
         title={`${v ? 'Turn off' : 'Turn on'}: ${row.label} · ${place.label}`}
         body={
+          <>
           <p>
             <b>What happens:</b> {row.kind === 'restrict' ? (v ? 'This restriction is lifted' : 'This restriction starts') : v ? 'People can no longer use this' : 'People can use this again'} on <b>{place.label}</b>. Apps re-check about once a minute.
           </p>
+          <p>{row.help}</p>
+          <p>
+            <b>Who notices:</b> {row.who}. <b>Undo:</b> {row.undo}
+          </p>
+          {row.newSwitch && strictens && place.key !== 'web' ? <p>Phones on today’s app still show the button until the next app update; pressing it says it is switched off.</p> : null}
+          </>
         }
         reason={{ label: 'Why? (kept in the switch history)' }}
         confirmLabel={v ? 'Turn off' : 'Turn on'}
@@ -132,6 +139,8 @@ export function ControlsV2({
                     <tr key={row.key}>
                       <td data-l="What">
                         <b>{row.label}</b> {row.money ? <v2.Pill tone="wait">Money</v2.Pill> : null} {row.old ? <v2.OldTag /> : null}
+                        <div className="v2-muted wp8a-small">{row.help}</div>
+                        <div className="v2-muted wp8a-small">Who notices: {row.who}</div>
                       </td>
                       {PLATFORMS.map((p) => (
                         <td key={p.key} data-l={p.label}>
@@ -143,6 +152,7 @@ export function ControlsV2({
                 </tbody>
               </table>
             </div>
+            <p className="v2-muted wp8a-small">{ENDED_WORDS}</p>
           </v2.Card>
         </>
       )}

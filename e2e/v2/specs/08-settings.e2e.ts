@@ -128,7 +128,7 @@ test.describe('settings: (b) admin → customer and (c) customer → admin', () 
         await w.page.waitForTimeout(3000);
         const saved = await form.locator('[role="status"], [role="alert"]').first().innerText().catch(() => '');
         // A switch on iOS: posting.
-        const postSwitch = w.page.getByRole('switch', { name: /^Turn off: Posting jobs · iPhone/ }).first();
+        const postSwitch = w.page.getByRole('switch', { name: /^Turn off: Posting tasks · iPhone/ }).first();
         let switched = false;
         if (await postSwitch.count()) {
           const r = await confirmAct(w.page, postSwitch, { reason: 'e2e v2 iOS posting switch test, turned back on' });

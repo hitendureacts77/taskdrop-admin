@@ -49,8 +49,16 @@ export function SwitchesV2({
         : providerValue === 'simulated'
           ? 'Test (no real money)'
           : 'Not set';
+  const holder =
+    providerValue === 'taskdrop_account'
+      ? 'the money waits in TaskDrop’s own bank account,'
+      : providerValue === 'razorpay_route'
+        ? 'the money waits at Razorpay,'
+        : providerValue === 'simulated'
+          ? 'no real money moves (test),'
+          : 'the money is held as set by the developer,';
   const railValue = money.money_payout_rail?.value;
-  const rail = railValue === 'razorpayx' ? 'RazorpayX sends it' : railValue === 'manual_bank' ? 'Paid by hand from the bank (Payouts page)' : 'Not set';
+  const rail = railValue === 'razorpayx' ? 'RazorpayX (not set up yet)' : railValue === 'manual_bank' ? 'Paid by hand from the bank (Payouts page)' : 'Not set';
 
   return (
     <>
@@ -64,8 +72,8 @@ export function SwitchesV2({
           <v2.Card title="App switches">
             <div className={`wp8a-swrow${dev.on ? ' blk' : ''}`}>
               <div className="tx">
-                <b>Developer sign-in</b> <span className="v2-mono v2-muted wp8a-key">dev_otp_for_all</span>
-                <div className="d">When on, every phone number signs in with an auto-filled code. Only for testing.</div>
+                <b>Developer sign-in</b>
+                <div className="d">When on, every phone number signs in with an auto-filled code, with no WhatsApp message, so anyone can open any account. Only for testing. Turn it off and people need a real code on WhatsApp again.</div>
                 <div className="v2-muted wp8a-small">{changed(dev.updatedAt)}</div>
               </div>
               <Confirm
@@ -78,7 +86,7 @@ export function SwitchesV2({
                 word={dev.on ? 'OFF' : 'ON'}
                 tone={dev.on ? 'pri' : 'danger'}
                 title={dev.on ? 'Turn off developer sign-in?' : 'Turn on developer sign-in?'}
-                body={<p>{dev.on ? 'People need a real SMS code again.' : 'Anyone can sign in to any account with an auto-filled code. Only for testing.'}</p>}
+                body={<p>{dev.on ? 'People need a real code on WhatsApp again.' : 'Anyone can sign in to any account with an auto-filled code. Only for testing.'}</p>}
                 reason={{ label: 'Why? (kept in the switch history)' }}
                 confirmLabel={dev.on ? 'Turn off' : 'Turn on'}
               />
@@ -104,13 +112,13 @@ export function SwitchesV2({
                 Money switches <v2.NewTag />
               </>
             }
-            sub="Already on the server; today they have no switch on screen."
+            sub="These apply to the whole app, straight away."
           >
             <div className={`wp8a-swrow${paused ? ' blk' : ''}`}>
               <div className="tx">
-                <b>Pause all money</b> <span className="v2-mono v2-muted wp8a-key">money_paused</span>
+                <b>Pause all money</b>
                 <div className="d">
-                  {paused ? 'Paused: nobody can pay, releases and refunds wait.' : 'Money is running. Turn on to stop payments, releases and refunds at once, for example if Razorpay has a problem.'}
+                  {paused ? 'Paused: customers cannot pay, and releases and refunds wait. Turn it off to start money again.' : 'Money is running. Turn on to stop payments, releases and refunds at once, for example if Razorpay has a problem. Customers and workers will notice. Turn it off to undo.'}
                 </div>
                 <div className="v2-muted wp8a-small">{changed(money.money_paused?.updatedAt)}</div>
               </div>
@@ -124,29 +132,29 @@ export function SwitchesV2({
                 word={paused ? 'RESUME' : 'PAUSE'}
                 tone={paused ? 'pri' : 'danger'}
                 title={paused ? 'Start money again?' : 'Pause all money?'}
-                body={<p>{paused ? 'Payments, releases and refunds start again.' : 'Nobody can pay for a new job. Releases and refunds stop until you resume. Money already held stays safe.'}</p>}
+                body={<p>{paused ? 'Payments, releases and refunds start again.' : 'Customers cannot pay for a new task. Releases and refunds stop until you resume. Money already held stays safe.'}</p>}
                 reason={{ label: 'Why? (kept in the switch history)' }}
                 confirmLabel={paused ? 'Resume' : 'Pause money'}
               />
             </div>
             <div className="wp8a-swrow">
               <div className="tx">
-                <b>How money flows</b> <span className="v2-mono v2-muted wp8a-key">money_flow</span>
-                <div className="d">Pay per task (Plan B): the poster pays when hiring, the money waits at Razorpay, the worker gets it when the job is approved.</div>
+                <b>How money flows</b>
+                <div className="d">Pay per task: the customer pays when hiring, {holder} the worker gets it when the customer approves the task. Shown only; changing it is a developer job.</div>
               </div>
               <v2.Pill tone="ok">{flow}</v2.Pill>
             </div>
             <div className="wp8a-swrow">
               <div className="tx">
-                <b>Payment provider</b> <span className="v2-mono v2-muted wp8a-key">money_provider</span>
-                <div className="d">Where customers’ money is held while a task is under way. “Test” only fakes payments.</div>
+                <b>Payment provider</b>
+                <div className="d">Who holds the customer’s money while a task is under way. “Test” only fakes payments. Shown only; changing it is a developer job.</div>
               </div>
               <v2.Pill tone="wait">{provider}</v2.Pill>
             </div>
             <div className="wp8a-swrow">
               <div className="tx">
-                <b>How workers are paid out</b> <span className="v2-mono v2-muted wp8a-key">money_payout_rail</span>
-                <div className="d">By hand: staff send the money from the bank and type the UTR on the Payouts page. RazorpayX: it is sent automatically.</div>
+                <b>How workers are paid out</b>
+                <div className="d">Today staff send each worker’s money by hand from TaskDrop’s bank account and type the bank reference on the Payouts page. Later: RazorpayX can send it automatically once it is set up.</div>
               </div>
               <v2.Pill tone="wait">{rail}</v2.Pill>
             </div>

@@ -77,7 +77,7 @@ export function SegmentsV2({ d }: { d: SegmentsV2Data }) {
             <select id="sg-role" name="role" defaultValue={c.role ?? 'any'}>
               <option value="any">Everyone</option>
               <option value="worker">Workers</option>
-              <option value="poster">People who only post</option>
+              <option value="poster">People who only hire</option>
             </select>
           </div>
           <div>
@@ -129,7 +129,7 @@ export function SegmentsV2({ d }: { d: SegmentsV2Data }) {
           <fieldset>
             <legend className="sr-only">More filters</legend>
             <label className="wp6-check">
-              <input type="checkbox" name="never_posted" value="1" defaultChecked={c.never_posted} /> Never posted a job
+              <input type="checkbox" name="never_posted" value="1" defaultChecked={c.never_posted} /> Never posted a task
             </label>
             <label className="wp6-check">
               <input type="checkbox" name="live" value="1" defaultChecked={c.available_now} /> Available now
@@ -160,9 +160,11 @@ export function SegmentsV2({ d }: { d: SegmentsV2Data }) {
                   Message them
                 </Link>
               )}
-              <a className="v2-btn sm" href={`/api/crm/export?segment=1${ownered ? `&${ownered}` : ''}`} download>
-                Download spreadsheet
-              </a>
+              {d.canEdit ? (
+                <a className="v2-btn sm" href={`/api/crm/export?segment=1${ownered ? `&${ownered}` : ''}`} download>
+                  Download spreadsheet
+                </a>
+              ) : null}
               {d.canEdit && hasFilters(c) && !ownerFiltered ? <SaveSegmentV2 query={query} /> : null}
             </div>
           ) : null}
@@ -184,7 +186,7 @@ export function SegmentsV2({ d }: { d: SegmentsV2Data }) {
                   sub={u.tags.length ? u.tags.map((t) => t.name).join(' · ') : undefined}
                 />,
                 <span key="d" className="v2-row wp6-tight">
-                  <v2.Pill tone={u.isWorker ? 'earn' : 'ok'}>{u.isWorker ? 'Worker' : 'Poster'}</v2.Pill>
+                  <v2.Pill tone={u.isWorker ? 'earn' : 'ok'}>{u.isWorker ? 'Worker' : 'Customer'}</v2.Pill>
                   {u.suspended ? <v2.Pill tone="danger">Suspended</v2.Pill> : null}
                 </span>,
                 <span key="j" className="wp6-small">

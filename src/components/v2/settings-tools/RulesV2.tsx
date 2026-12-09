@@ -44,7 +44,7 @@ function RuleRow({ r, now }: { r: Rule; now: Date }) {
         <div className="v2-row">
           <b>{r.name}</b>
           <v2.Pill tone={r.enabled ? 'ok' : 'mut'}>{r.enabled ? 'On' : 'Off'}</v2.Pill>
-          {old ? <v2.OldTag /> : null}
+          {old ? <v2.Pill tone="mut">Ended</v2.Pill> : null}
         </div>
         <div className="d">{describeRule(r.kind, r.days)}</div>
         <div className="v2-muted wp8b-sm">
@@ -52,7 +52,7 @@ function RuleRow({ r, now }: { r: Rule; now: Date }) {
           {r.created ? `${r.created.toLocaleString('en-IN')} follow-up${r.created === 1 ? '' : 's'} made so far` : 'No follow-ups made yet'}
           {r.lastCreatedAt ? <span title={istDateTime(r.lastCreatedAt)}> · last {timeAgo(r.lastCreatedAt, now)}</span> : null}
         </div>
-        {old ? <div className="v2-muted wp8b-sm">Pay per task has no wallet top-ups, so this rule may never fire. Kept on purpose; delete it if you no longer want it.</div> : null}
+        {old ? <div className="v2-muted wp8b-sm">Ended: top-ups and the wallet ended with pay per task, so this rule never runs.</div> : null}
       </div>
       <Confirm
         action={setRuleEnabled}
@@ -111,7 +111,7 @@ export function RulesV2({ rules, role, now: nowIso, hideTest }: { rules: Read<Ru
     <>
       <SettingsToolsHead active="/settings/rules" role={role} sub="Rules that create follow-ups for customers by themselves." />
       {rules.setup ? (
-        <v2.SetupNotice what="Automation rules are not on this server yet." detail="crm_rules" />
+        <v2.SetupNotice what="Automation rules are not on this server yet." />
       ) : rules.error ? (
         <v2.ErrorState title="Could not load the rules" detail={rules.error} retryHref="/settings/rules" />
       ) : (

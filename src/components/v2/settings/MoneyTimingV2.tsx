@@ -25,7 +25,7 @@ export function MoneyTimingV2({ rows, role, update, serverIdle }: { rows: Settin
         The database reads them every time money moves, so a change is live the moment you confirm it.
       </v2.Note>
       <v2.Grid cols="main" className="wp8a-mt">
-        <v2.Card title="Money and timing" sub="The numbers the whole app runs on. Every change asks you to confirm and says what it affects.">
+        <v2.Card title="Money and timing" sub="The numbers the whole app runs on. Every change asks you to confirm. To undo one, type the old value again.">
           {known.map((k) => {
             const info = MONEY_SETTINGS[k]!;
             const r = byKey.get(k)!;
@@ -68,7 +68,7 @@ export function MoneyTimingV2({ rows, role, update, serverIdle }: { rows: Settin
                     confirmLabel="Save change"
                   />
                 ) : (
-                  <span className="v2-muted wp8a-small wp8a-ro">Read-only here: changed by the developer when no job is waiting to be released.</span>
+                  <span className="v2-muted wp8a-small wp8a-ro">{info.readOnlyNote ?? 'Read-only here: the developer changes it when no task is waiting to be released.'}</span>
                 )}
               </div>
             );
@@ -84,7 +84,7 @@ export function MoneyTimingV2({ rows, role, update, serverIdle }: { rows: Settin
         </v2.Card>
         <v2.Card title="Advanced (ads pricing and others)">
           <p className="v2-muted wp8a-small wp8a-m0">
-            Read-only. Plain names instead of raw keys <v2.NewTag />; the key is shown small for the developer.
+            Read-only. Nothing here changes the app from this page.
           </p>
           {other.map((r) => {
             const n = advancedName(r.key);
@@ -93,8 +93,6 @@ export function MoneyTimingV2({ rows, role, update, serverIdle }: { rows: Settin
                 <div className="wp8a-adv">
                   <span>
                     {n.label} {n.tag === 'old' ? <v2.OldTag /> : n.tag === 'off' ? <v2.OffTag /> : null}
-                    <br />
-                    <span className="v2-mono v2-muted wp8a-key">{r.key}</span>
                   </span>
                   <b className="wp8a-small">{readableSetting(r.value, istDateTime)}</b>
                 </div>
