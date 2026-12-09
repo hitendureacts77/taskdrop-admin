@@ -9,7 +9,7 @@ import { createClient } from './supabase/server';
  * Auth then marks the session aal2. The database enforces the same rule
  * (migration 080) for everything that writes through an RPC; this check runs
  * first so the panel can say what to do, and it is the only check for the
- * actions that run through edge functions (refunds, RazorpayX), which the
+ * actions that run through edge functions (refunds, payouts), which the
  * database sees as the service role.
  *
  * settings.admin_require_mfa switches it (on unless explicitly false).

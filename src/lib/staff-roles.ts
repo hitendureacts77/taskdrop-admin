@@ -11,14 +11,14 @@ export type StaffArea = 'money' | 'people' | 'admin';
 
 export const STAFF_ROLES: { value: StaffRole; label: string; short: string }[] = [
   { value: 'admin', label: 'Admin', short: 'Everything, including settings and the team' },
-  { value: 'finance', label: 'Finance', short: 'Refunds, disputes and the money pages' },
+  { value: 'finance', label: 'Finance', short: 'Refunds, worker payouts, disputes and the money pages' },
   { value: 'support', label: 'Support', short: 'Help requests, customer notes, tags, messages, suspensions and copyright' },
-  { value: 'sales', label: 'Sales', short: 'Customers, notes, follow-ups, leads and moderation' },
+  { value: 'sales', label: 'Sales', short: 'Customers, notes, follow-ups, leads and moderation. Never sees company money' },
   { value: 'viewer', label: 'Viewer', short: 'Sees everything, changes nothing' },
 ];
 
 export const AREA_LABEL: Record<StaffArea, string> = {
-  money: 'Money: refunds, pay per task moves, disputes',
+  money: 'Money: refunds, worker payouts, pay per task moves, disputes',
   people: 'People: help requests, CRM, suspensions, copyright',
   admin: 'Admin: settings, switches, the team, deleting accounts',
 };
