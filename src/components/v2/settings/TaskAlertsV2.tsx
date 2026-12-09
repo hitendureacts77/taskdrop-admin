@@ -24,7 +24,7 @@ export function TaskAlertsV2({ read }: { read: TaskAlertsRead }) {
     <v2.Card title="Task alerts" sub="Tells workers about a new task they fit (same kind of work, within 10 km or online, active in the last 7 days). At most 3 a day each.">
       <div className="wp8a-swrow">
         <div className="tx">
-          <b>Alert workers about new tasks</b> <span className="v2-mono v2-muted wp8a-key">task_alerts_on</span>
+          <b>Alert workers about new tasks</b>
           <div className="d">{a.on ? 'On: workers who fit a new task get a push.' : 'Off: no task alerts are sent.'}</div>
           <div className="v2-muted wp8a-small">{a.changedAt ? `Last changed ${istDateTime(a.changedAt)}` : 'Never changed'}</div>
         </div>

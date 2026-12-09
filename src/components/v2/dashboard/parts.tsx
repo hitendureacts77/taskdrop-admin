@@ -35,23 +35,23 @@ export function DevSignInBlocker({ on }: { on: boolean | null }) {
   );
 }
 
-const AVAILABLE_HINT =
-  'Counts only people with the older “available now” setting switched on, which the app no longer asks for, so it is often 0. “Online now” counts everyone who used the app in the last 3 minutes.';
-
 type Stat = { label: string; v: number; href: string; foot?: string; title?: string };
 
-/** Today's counts as small tiles. Admin order starts with finished jobs; Sales ends with it. */
+/**
+ * Today's counts as small tiles. Admin order starts with finished jobs; Sales ends with it. The old "Workers available
+ * now" tile is gone (plan 1.41): it counted a setting the app no longer asks for, so it was nearly always 0, and
+ * "Online now" in the Right now strip already says who is using the app.
+ */
 export function TodayStats({ today, order }: { today: TodayCounts; order: 'money' | 'sales' }) {
   const finished: Stat = { label: order === 'sales' ? 'Finished today' : 'Jobs finished today', v: today.jobsFinished, href: '/tasks?filter=finished_today' };
   const rest: Stat[] = [
     { label: 'Jobs posted today', v: today.jobsPosted, href: '/tasks?filter=posted_today' },
     { label: 'New people today', v: today.newPeople, href: '/users?filter=new_today' },
-    { label: 'Workers available now', v: today.availableNow, href: '/users?filter=available', foot: 'older “available now” setting', title: AVAILABLE_HINT },
     { label: 'Waiting for poster’s OK', v: today.waitingApproval, href: '/tasks?filter=waiting' },
   ];
   const tiles = order === 'sales' ? [...rest, finished] : [finished, ...rest];
   return (
-    <v2.Grid cols={5} className="wp4-keep2 wp4-mt">
+    <v2.Grid cols={4} className="wp4-keep2 wp4-mt">
       {tiles.map((t) => (
         <v2.Tile key={t.href} small href={t.href} label={t.title ? <span title={t.title}>{t.label}</span> : t.label} value={t.v.toLocaleString('en-IN')} foot={t.foot} />
       ))}

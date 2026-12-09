@@ -11,14 +11,14 @@ export type StaffArea = 'money' | 'people' | 'admin';
 
 export const STAFF_ROLES: { value: StaffRole; label: string; short: string }[] = [
   { value: 'admin', label: 'Admin', short: 'Everything, including settings and the team' },
-  { value: 'finance', label: 'Finance', short: 'Refunds, disputes and the money pages' },
+  { value: 'finance', label: 'Finance', short: 'Refunds, worker payouts, disputes and the money pages' },
   { value: 'support', label: 'Support', short: 'Help requests, customer notes, tags, messages, suspensions and copyright' },
-  { value: 'sales', label: 'Sales', short: 'Customers, notes, follow-ups, leads and moderation' },
+  { value: 'sales', label: 'Sales', short: 'Customers, notes, follow-ups, leads and moderation. Never sees company money' },
   { value: 'viewer', label: 'Viewer', short: 'Sees everything, changes nothing' },
 ];
 
 export const AREA_LABEL: Record<StaffArea, string> = {
-  money: 'Money: refunds, pay per task moves, disputes',
+  money: 'Money: refunds, worker payouts, pay per task moves, disputes',
   people: 'People: help requests, CRM, suspensions, copyright',
   admin: 'Admin: settings, switches, the team, deleting accounts',
 };
@@ -75,8 +75,10 @@ export function navCountsFor<T extends { disputes: number; refunds: number }>(ro
  * Whether a role may mark team alerts as read. The read time is one value shared by the whole
  * team, so a view-only role may not clear the list for everyone (B124).
  */
-export function staffCanMarkAlerts(role: StaffRole): boolean {
-  return role !== 'viewer';
+export function staffCanMarkAlerts(_role: StaffRole): boolean {
+  // Each person has their own read marks since migration 364, so marking read changes nothing anyone else sees:
+  // Viewer may too (was B124, when the read mark was shared by the whole team).
+  return true;
 }
 
 /** Live events that show company money (disputes; the retired withdrawal and wallet kinds stay hidden from Sales if old ones are still stored). */

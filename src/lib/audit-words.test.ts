@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { inr } from './format.ts';
-import { auditChanges, auditEventText, auditReason, auditSentence, cleanSearch, diffMaps, parseDetailChanges, readableValue, searchKeys, settingLabel } from './audit-words.ts';
+import { EXTRA_EVENT_WORDS, SETTING_LABELS, V2_AUDIT_AREAS, auditChanges, auditEventText, auditReason, auditSentence, cleanSearch, diffMaps, parseDetailChanges, readableValue, searchKeys, settingLabel } from './audit-words.ts';
 
 const EVENTS = { 'user.warn': 'Warned a person' };
 const row = (o: Partial<Parameters<typeof auditSentence>[0]>) => ({ action: 'UPDATE x', table: null, targetId: null, before: null, after: null, detail: null, ...o });
@@ -91,4 +91,26 @@ test('event text with no before -> after is still shown as text (B8)', () => {
   const area = row({ action: 'launch_area_saved', table: 'event', detail: 'reason: test; added: Hyderabad (40.0 km, on)' });
   assert.equal(auditEventText(area), 'added: Hyderabad (40.0 km, on)');
   assert.equal(auditEventText(row({ action: 'UPDATE settings', table: 'settings', detail: 'x' })), null);
+});
+
+test('old wallet and withdrawal rows still read, and say the feature ended', () => {
+  assert.match(auditSentence(row({ action: 'INSERT payouts', table: 'payouts' }), EVENTS), /Old withdrawal request.*ended/);
+  assert.match(auditSentence(row({ action: 'UPDATE payouts', table: 'payouts', before: { status: 'requested' }, after: { status: 'paid' } }), EVENTS), /withdrawal.*ended/i);
+  assert.match(auditSentence(row({ action: 'INSERT wallet_adjustments', table: 'wallet_adjustments' }), EVENTS), /wallet ended/);
+  assert.match(V2_AUDIT_AREAS.wallet_adjustments!, /ended/);
+  assert.match(SETTING_LABELS.clearing_days!, /Old setting.*no longer used/);
+  assert.equal(EXTRA_EVENT_WORDS['payouts.export'], 'Exported the old withdrawals list');
+});
+
+test('no label names RazorpayX', () => {
+  const all = [...Object.values(V2_AUDIT_AREAS), ...Object.values(SETTING_LABELS), ...Object.values(EXTRA_EVENT_WORDS)];
+  for (const l of all) assert.doesNotMatch(l, /razorpayx/i);
+});
+
+test('worker payout actions have plain labels', () => {
+  const p = (action: string) => auditSentence(row({ action, table: 'worker_payouts' }), EVENTS);
+  assert.equal(p('money.payout_sent'), 'Marked a worker payout as sent');
+  assert.equal(p('money.payout_failed'), 'Marked a worker payout as failed');
+  assert.equal(p('money.payout_queue_view'), 'Opened the payouts list');
+  assert.equal(auditSentence(row({ action: 'people.view_contact', table: 'event' }), EVENTS), 'Opened a person page with phone and email showing');
 });

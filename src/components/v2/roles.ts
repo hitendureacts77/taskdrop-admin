@@ -7,12 +7,14 @@
  *   people -> Admin, Support, Sales     (help requests, CRM, suspend/warn, copyright, moderation)
  *   admin  -> Admin                     (settings, switches, team, delete account)
  *   any    -> every role except Viewer  (tags, notes, follow-ups, alert switch)
+ *   self   -> every role, Viewer too     (changes only what this person sees: own alert read marks)
  */
 import { roleLabel, staffCan, type StaffRole } from '../../lib/staff-roles.ts';
 
-export type V2Area = 'money' | 'people' | 'admin' | 'any';
+export type V2Area = 'money' | 'people' | 'admin' | 'any' | 'self';
 
 export function canAct(role: StaffRole, area: V2Area): boolean {
+  if (area === 'self') return true;
   if (area === 'any') return role !== 'viewer';
   return staffCan(role, area);
 }
@@ -22,6 +24,7 @@ const WHO: Record<V2Area, string> = {
   people: 'Admin, Support and Sales',
   admin: 'Admin',
   any: 'every role except Viewer',
+  self: 'every role',
 };
 
 /** null when the role may act; otherwise the sentence shown on hover of the locked button. */

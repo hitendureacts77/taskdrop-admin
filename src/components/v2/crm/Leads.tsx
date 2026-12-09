@@ -23,6 +23,8 @@ export type LeadsV2Data = {
   me: string;
   now: string;
   hideTest: boolean;
+  /** Full admin, support and sales may download the list (the route and the database check it again). */
+  canExport: boolean;
 };
 
 export function LeadsV2({ d }: { d: LeadsV2Data }) {
@@ -47,7 +49,7 @@ export function LeadsV2({ d }: { d: LeadsV2Data }) {
         sub="People and businesses who are not in TaskDrop yet: who you have reached, who is interested, who said yes."
         crumbs={[CUSTOMERS_CRUMB, { label: 'Leads' }]}
         right={
-          shown.length ? (
+          shown.length && d.canExport ? (
             <a className="v2-btn sm" href={exportHref} download>
               Download leads
             </a>
@@ -65,7 +67,7 @@ export function LeadsV2({ d }: { d: LeadsV2Data }) {
       />
 
       {d.leads.setup ? (
-        <v2.SetupNotice what="Leads" detail="crm_leads" />
+        <v2.SetupNotice what="Leads" />
       ) : d.leads.error ? (
         <v2.ErrorState detail={d.leads.error} retryHref="/crm/leads" />
       ) : (
