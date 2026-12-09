@@ -6,6 +6,7 @@ import { applyOwnerFilter } from '@/lib/crm-owners';
 import { filterNames } from '@/lib/export-audit';
 import { exportCsv, idsForCriteria, idsSuspended, idsWithTag, parseCriteria } from '@/lib/crm';
 import { getUsers, isUuid, parseUserFilter } from '@/lib/data';
+import { staffCan } from '@/lib/staff-roles';
 import { TOO_FAST, withinRate } from '@/lib/rate-limit';
 import { createClient } from '@/lib/supabase/server';
 import { isTestUserId } from '@/lib/test-data';
@@ -25,6 +26,12 @@ export async function GET(req: Request) {
   const who = await checkAdmin();
   if (who.status === 'unauthenticated') return NextResponse.json({ error: 'Sign in first' }, { status: 401 });
   if (who.status === 'forbidden') return NextResponse.json({ error: 'Admins only' }, { status: 403 });
+
+  // A spreadsheet of everyone is a bulk copy of personal details: only the roles that work with people may take one
+  // (Admin, Support, Sales -- Sales gets phone and email partly hidden). Viewer and Finance may look, not copy.
+  if (!staffCan(who.user.staffRole, 'people')) {
+    return NextResponse.json({ error: 'Your staff role cannot download the people list. Ask a full admin.' }, { status: 403 });
+  }
 
   if (!(await withinRate(who.user.id, 'admin-export', 10))) return NextResponse.json({ error: TOO_FAST }, { status: 429 });
 
