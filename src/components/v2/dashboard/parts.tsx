@@ -58,3 +58,8 @@ export function TodayStats({ today, order }: { today: TodayCounts; order: 'money
     </v2.Grid>
   );
 }
+
+/** Stands in for one dashboard box whose read failed; the rest of the page still renders. */
+export function BoxFailed() {
+  return <p className="v2-muted">This box couldn’t load just now. Reload the page in a minute.</p>;
+}

@@ -9,7 +9,7 @@ import type { Movement } from '@/lib/data';
 import { inr, istTime, pct, prettyDayKey, timeAgo } from '@/lib/format';
 import { isTestTitle, isTestUserId } from '@/lib/test-data';
 import * as v2 from '../ui';
-import { DevSignInBlocker, greeting, longDate, TodayStats } from './parts';
+import { BoxFailed, DevSignInBlocker, greeting, longDate, TodayStats } from './parts';
 import { V2LiveFeed } from './V2LiveFeed';
 import { V2LateBanner, V2NeedsCard } from './V2NeedsList';
 import { V2RightNow } from './V2RightNow';
@@ -31,6 +31,9 @@ function isTestMovement(m: Movement): boolean {
   return isTestTitle(m.detail) || (id ? isTestUserId(id) : false);
 }
 
+/** Each money read can fail on its own (null); the box that needs it then says so and the rest of the page renders. */
+export type V2DashboardData = { [K in keyof DashboardData]: K extends 'now' ? string : DashboardData[K] | null };
+
 export function V2Dashboard({
   d,
   health,
@@ -38,7 +41,7 @@ export function V2Dashboard({
   devSignIn,
   hideTest,
 }: {
-  d: DashboardData;
+  d: V2DashboardData;
   health?: ReactNode;
   devices?: ReactNode;
   devSignIn: boolean | null;
@@ -46,20 +49,20 @@ export function V2Dashboard({
 }) {
   const now = new Date(d.now);
   const e = d.earnings;
-  const chart = earningsChart(e, 'total');
+  const chart = e ? earningsChart(e, 'total') : null;
 
   // Lists respect "Hide test data"; the tiles built from them use the same filtered lists. The held-money figures
   // arrive already added up with the same choice.
-  const movements = d.movements.map((m) => ({ m, test: isTestMovement(m) })).filter((x) => !hideTest || !x.test);
+  const movements = (d.movements ?? []).map((m) => ({ m, test: isTestMovement(m) })).filter((x) => !hideTest || !x.test);
 
-  const { fundedCount, fundedMinor: escrowMinor, unfundedCount, unfundedMinor } = d.escrow;
-  const commissionPct = pct(d.settings.commissionPct);
-  const feePct = pct(d.settings.posterFeePct);
-  const workerPct = pct(1 - d.settings.commissionPct);
-  const since = e.firstEarningDay ? prettyDayKey(e.firstEarningDay) : null;
+  const { fundedCount, fundedMinor: escrowMinor, unfundedCount, unfundedMinor } = d.escrow ?? { fundedCount: 0, fundedMinor: 0, unfundedCount: 0, unfundedMinor: 0 };
+  const commissionPct = d.settings ? pct(d.settings.commissionPct) : '';
+  const feePct = d.settings ? pct(d.settings.posterFeePct) : '';
+  const workerPct = d.settings ? pct(1 - d.settings.commissionPct) : '';
+  const since = e?.firstEarningDay ? prettyDayKey(e.firstEarningDay) : null;
   const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString('en-IN')} ${n === 1 ? one : many}`;
 
-  const split = [
+  const split = !e ? [] : [
     { k: 'worker_commission', label: 'Commission', hint: `${commissionPct} of each job price`, v: e.today.commission },
     { k: 'poster_fee', label: 'Service fee', hint: `${feePct} extra posters pay`, v: e.today.fee },
     { k: 'ad_revenue', label: 'Promotions', hint: 'posters paying to show higher', v: e.today.promotions },
@@ -85,7 +88,7 @@ export function V2Dashboard({
 
       <DevSignInBlocker on={devSignIn} />
 
-      <V2LateBanner refundsUnknown={d.held.refundsCount === null} />
+      <V2LateBanner refundsUnknown={!d.held || d.held.refundsCount === null} />
 
       <V2RightNow />
 
@@ -98,7 +101,7 @@ export function V2Dashboard({
 
       <v2.SectionTitle>Money</v2.SectionTitle>
       <v2.Grid cols={2} className="wp4-keep2">
-        <v2.Tile
+        {e && d.allTime ? <v2.Tile
           tone="jade"
           label="TaskDrop’s earnings today"
           value={inr(e.today.total)}
@@ -111,8 +114,8 @@ export function V2Dashboard({
               <Link href="/money/entries?when=today">Today’s entries</Link> · <Link href="/money">All earnings</Link>
             </>
           }
-        />
-        <v2.Tile
+        /> : <v2.Card title="TaskDrop’s earnings today"><BoxFailed /></v2.Card>}
+        {d.escrow && d.settings ? <v2.Tile
           tone="gold"
           label="Held in escrow now"
           value={inr(escrowMinor)}
@@ -128,12 +131,13 @@ export function V2Dashboard({
               <Link href="/tasks?filter=escrow">See the {plural(fundedCount, 'job')}</Link>
             </>
           }
-        />
+        /> : <v2.Card title="Held in escrow now"><BoxFailed /></v2.Card>}
       </v2.Grid>
 
-      <TodayStats today={d.today} order="money" />
+      {d.today ? <TodayStats today={d.today} order="money" /> : <v2.Card title="Today"><BoxFailed /></v2.Card>}
 
       <v2.Grid cols="main" className="wp4-mt">
+        {e && chart && d.settings ? <>
         <v2.Card title="What TaskDrop earned" sub="Commission, service fees and promotions, added up. The dashed line is the period before, to compare.">
           <div className="wp4-chart-head">
             <span className="wp4-bignum">{inr(e.sum)}</span>
@@ -163,6 +167,7 @@ export function V2Dashboard({
             <b>{inr(e.today.total)}</b>
           </div>
         </v2.Card>
+        </> : <v2.Card title="What TaskDrop earned"><BoxFailed /></v2.Card>}
       </v2.Grid>
 
       <v2.Grid cols="main" className="wp4-mt">
@@ -172,7 +177,7 @@ export function V2Dashboard({
 
       <v2.Grid cols={2} className="wp4-mt">
         <v2.Card title="Whose money is in TaskDrop’s account" id="whose" sub="All of it sits in one account. Each line is who it belongs to.">
-          <V2WhoseMoney ownMinor={d.allTime.total} escrowMinor={escrowMinor} held={d.held} />
+          {d.allTime && d.escrow && d.held ? <V2WhoseMoney ownMinor={d.allTime.total} escrowMinor={escrowMinor} held={d.held} /> : <BoxFailed />}
         </v2.Card>
         <v2.Card
           title="Latest money movements"
@@ -183,7 +188,7 @@ export function V2Dashboard({
             </Link>
           }
         >
-          <v2.DataTable
+          {d.movements ? <v2.DataTable
             columns={[{ label: 'When' }, { label: 'What happened' }, { label: 'Job or person' }, { label: 'Amount', right: true }, { label: 'Status' }]}
             rows={movements.map(({ m, test }, i) => ({
               key: `${m.at}-${i}`,
@@ -208,7 +213,7 @@ export function V2Dashboard({
               ],
             }))}
             empty="No money has moved yet. Earnings show up here as they happen."
-          />
+          /> : <BoxFailed />}
         </v2.Card>
       </v2.Grid>
 
