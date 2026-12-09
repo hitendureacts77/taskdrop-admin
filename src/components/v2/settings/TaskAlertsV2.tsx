@@ -14,7 +14,7 @@ export function TaskAlertsV2({ read }: { read: TaskAlertsRead }) {
     return (
       <v2.Card title="Task alerts">
         <div className="wp8a-swrow">
-          <div className="tx">{read.error ? 'Task alerts could not be read just now. Try again in a moment.' : 'Task alerts are not set up on this database yet.'}</div>
+          <div className="tx">{read.error ? (/full admin/i.test(read.error) ? 'Only a full admin on a recent sign-in can see this. If you are one, sign out and sign in again.' : 'Task alerts could not be read just now. Try again in a moment.') : 'Task alerts are not set up on this database yet.'}</div>
         </div>
       </v2.Card>
     );
