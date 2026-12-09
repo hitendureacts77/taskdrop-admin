@@ -22,8 +22,9 @@ export const V2_AUDIT_AREAS: Record<string, string> = {
   settings: 'Settings',
   user_roles: 'Admin access',
   admin_staff: 'Staff accounts',
-  payouts: 'Payouts',
-  wallet_adjustments: 'Wallet changes',
+  payouts: 'Old withdrawals (withdrawals ended)',
+  worker_payouts: 'Worker payouts',
+  wallet_adjustments: 'Old wallet changes (wallet ended)',
   dispute_decisions: 'Dispute decisions',
   user_suspensions: 'Suspensions',
   crm_broadcasts: 'Messages sent',
@@ -41,10 +42,10 @@ export const SETTING_LABELS: Record<string, string> = {
   money_flow: 'Money flow',
   money_provider: 'Money provider',
   money_payout_rail: 'How workers are paid out',
-  payout_method: 'How withdrawals are paid',
+  payout_method: 'Old setting: how withdrawals were paid (no longer used)',
   platform_commission_bps: 'TaskDrop commission',
   poster_fee_bps: 'Poster service fee',
-  clearing_days: 'Days before earnings can be withdrawn',
+  clearing_days: 'Old setting: days before earnings could be withdrawn (no longer used)',
   review_days: 'Days to check the work',
   search_semantic_min: 'Search match strictness',
 };
@@ -54,7 +55,11 @@ export const EXTRA_EVENT_WORDS: Record<string, string> = {
   app_control_changed: 'Changed app switches',
   'crm.export': 'Exported a customer list',
   'reports.export': 'Exported a business report',
-  'payouts.export': 'Exported the withdrawals',
+  'payouts.export': 'Exported the old withdrawals list',
+  'money.payout_sent': 'Marked a worker payout as sent',
+  'money.payout_failed': 'Marked a worker payout as failed',
+  'money.payout_queue_view': 'Opened the payouts list',
+  'people.view_contact': 'Opened a person page with phone and email showing',
   'refunds.export': 'Exported the refunds owed',
   'ledger.export': 'Exported the earnings entries',
   'audit.export': 'Exported the audit log',
@@ -220,18 +225,19 @@ export function auditSentence(r: AuditWordsRow, events: Record<string, string>):
   if (r.table === 'payouts') {
     const a = obj(r.after);
     const b = obj(r.before);
-    if (verb === 'UPDATE' && a?.status && b?.status && a.status !== b.status) return 'Withdrawal status changed';
-    if (verb === 'INSERT') return 'Withdrawal requested';
-    if (verb === 'DELETE') return 'Withdrawal removed';
-    return 'Withdrawal changed';
+    if (verb === 'UPDATE' && a?.status && b?.status && a.status !== b.status) return 'Old withdrawal status changed (withdrawals ended)';
+    if (verb === 'INSERT') return 'Old withdrawal request (withdrawals ended)';
+    if (verb === 'DELETE') return 'Old withdrawal removed (withdrawals ended)';
+    return 'Old withdrawal changed (withdrawals ended)';
   }
+  if (r.table === 'worker_payouts' && EXTRA_EVENT_WORDS[r.action]) return EXTRA_EVENT_WORDS[r.action]!;
   if (r.table === 'dispute_decisions') {
     const outcome = obj(r.after)?.outcome;
     if (verb === 'INSERT') return outcome === 'worker' ? 'Decided a dispute: pay the worker' : outcome === 'poster' ? 'Decided a dispute: refund the poster' : 'Decided a dispute';
     return verb === 'DELETE' ? 'Removed a dispute decision' : 'Changed a dispute decision';
   }
   if (r.table === 'user_suspensions') return verb === 'INSERT' ? 'Suspended a person' : verb === 'DELETE' ? 'Removed a suspension' : 'Changed a suspension';
-  if (r.table === 'wallet_adjustments') return 'Changed a wallet';
+  if (r.table === 'wallet_adjustments') return 'Old wallet change (wallet ended)';
   if (r.table === 'crm_broadcasts') return 'Sent a message';
   if (r.table === 'copyright_notices') return verb === 'INSERT' ? 'Copyright notice received' : 'Changed a copyright notice';
   const area = auditArea(r.table).toLowerCase();
