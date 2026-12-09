@@ -32,7 +32,7 @@ test.describe('jobs: (b) cancel and refund', () => {
       const db = service();
       const taskId = await makePlanBJob(`[e2e] admin v2 cancel and refund ${Date.now().toString(36)}`);
       const { data: h0 } = await db.from('task_holds').select('id, status, charged_minor, provider').eq('task_id', taskId).eq('status', 'held').single();
-      assert(h0 && h0.provider === 'simulated', `expected a held simulated hold, saw ${JSON.stringify(h0)}`);
+      assert(h0 && ['simulated', 'taskdrop_account'].includes(String(h0.provider)), `expected a held test hold, saw ${JSON.stringify(h0)}`);
       const charged = Number(h0.charged_minor);
 
       // Wrong roles: locked in the panel, refused in the database.
@@ -72,8 +72,10 @@ test.describe('jobs: (b) cancel and refund', () => {
       const { data: t1 } = await db.from('tasks').select('status').eq('id', taskId).single();
       assert(t1?.status === 'CANCELLED', `job not cancelled (${t1?.status})`);
       const h1 = await until(async () => {
-        const { data } = await db.from('task_holds').select('status, refund_minor, release_minor').eq('id', h0.id).single();
-        return data && ['refund_asked', 'refunded'].includes(String(data.status)) ? data : null;
+        const { data } = await db.from('task_holds').select('status, failed_from, refund_minor, release_minor').eq('id', h0.id).single();
+        // 'failed' from refund_asked: the made-up test payment can't be refunded at Razorpay (see makePlanBJob).
+        const asked = ['refund_asked', 'refunded'].includes(String(data?.status)) || (data?.status === 'failed' && data?.failed_from === 'refund_asked');
+        return data && asked ? data : null;
       }, 30_000);
       assert(Number(h1.refund_minor) === charged && Number(h1.release_minor ?? 0) === 0, `refund ${h1.refund_minor} / release ${h1.release_minor}, expected ${charged} / 0`);
 
@@ -90,7 +92,7 @@ test.describe('jobs: (b) cancel and refund', () => {
       const { data: h2 } = await db.from('task_holds').select('refund_minor').eq('task_id', taskId);
       const asked = (h2 ?? []).reduce((a: number, x: any) => a + Number(x.refund_minor ?? 0), 0);
       assert(asked === charged, `refunds asked add up to ${asked}, expected ${charged}`);
-      return `job ${taskId}: support + viewer locked and refused by the database; finance box named ₹${rupees}; toast "${r.message}"; hold refund ${charged} paise, release 0; customer and worker told; audit row; second cancel refused; ${ev}`;
+      return `job ${taskId} (provider ${h0.provider}): support + viewer locked and refused by the database; finance box named ₹${rupees}; toast "${r.message}"; hold refund ${charged} paise, release 0; customer and worker told; audit row; second cancel refused; ${ev}`;
     });
   });
 });

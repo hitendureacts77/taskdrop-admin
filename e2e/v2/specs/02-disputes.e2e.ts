@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- test harness reading loose JSON from the API and database */
-import { test, adminAs, customerAs, settle } from '../lib/fixtures';
+import { test, adminAs, settle } from '../lib/fixtures';
 import { renderTests } from '../lib/render';
 import { AREAS } from '../lib/routes';
-import { Blocked, assert, auditSince, check, confirmAct, customerReady, shot } from '../lib/act';
+import { Blocked, assert, auditSince, check, confirmAct, shot } from '../lib/act';
 import { api, customer, moneyFn, must, service, until } from '../lib/supa';
-import { CUSTOMER_URL } from '../lib/env';
+import { makePlanBJob } from '../lib/make';
 
 const AREA = 'disputes';
 const POSTER = '5eed0000-0000-4000-8000-000000000001'; // e2e seed poster (Plan B test pair)
@@ -94,13 +94,8 @@ function decidedNotices(a: { pn: any[]; wn: any[] }, outcome: 'worker' | 'poster
 async function makeDispute(): Promise<string> {
   const p = await customer(POSTER);
   const wk = await customer(WORKER);
-  const task = await must<{ id: string }>(p, 'tasks/createTask', { pillar: 'services', title: '[e2e] planb dispute', description: 'End-to-end test of the admin v2 dispute decision. Safe to ignore.', benchmarkMinor: 10000, timeLimitMinutes: 60, kind: 'request', assignmentMode: 'bids' });
-  const bid = await must<{ id: string }>(wk, 'bids/placeBid', { taskId: task.id, priceMinor: 10000, timeLimitMinutes: 60, message: 'I can do this today.' });
-  await must(p, 'bids/lockBid', { bidId: bid.id });
-  const co = await moneyFn(p, { action: 'checkout', taskId: task.id, returnUrl: `${CUSTOMER_URL}/` });
-  if (co.error) throw new Blocked(`simulated checkout refused: ${String(co.error)}`);
-  const sy = await moneyFn(p, { action: 'sync', taskId: task.id, simulate: true });
-  if (sy.status !== 'held') throw new Blocked(`simulated hold not held: ${JSON.stringify(sy).slice(0, 120)}`);
+  // Hired and paid by the shared helper (simulated, or the current flow's recorded payment; lib/make.ts).
+  const task = { id: await makePlanBJob('[e2e] planb dispute') };
   await must(wk, 'jobs/startTask', { taskId: task.id });
   await must(wk, 'jobs/submitProof', { taskId: task.id, summary: 'Done as agreed.', files: [] });
   await must(wk, 'jobs/markWorkDone', { taskId: task.id });
@@ -125,12 +120,8 @@ test.describe('disputes: (b) admin → customer and (c) customer → admin', () 
       assert(a.wn.length > 0, 'worker got no notification for the job');
       assert(a.task && a.task.status !== 'DISPUTED', `job still ${a.task?.status}`);
       const b6 = await jobWording(browser, id, /An admin split the money/, 'split');
-      const c = await customerAs(browser, POSTER);
-      await c.page.goto('/wallet');
-      await customerReady(c.page);
-      const cs = await shot(c.page, AREA, 'split-poster-wallet');
-      await c.context.close();
-      return `task ${id}: toast "${d.message}"; hold split release ${a.hold.release_minor} / refund ${a.hold.refund_minor}; job ${a.task.status}; notices poster ${a.pn.length}, worker ${a.wn.length}; ${b6}; ${d.shot}; ${cs}`;
+      // The customer's Wallet page is gone (user repo migration 339); the job wording above is the customer side.
+      return `task ${id}: toast "${d.message}"; hold split release ${a.hold.release_minor} / refund ${a.hold.refund_minor}; job ${a.task.status}; notices poster ${a.pn.length}, worker ${a.wn.length}; ${b6}; ${d.shot}`;
     });
   });
 
@@ -171,23 +162,8 @@ test.describe('disputes: (b) admin → customer and (c) customer → admin', () 
     await check({ area: AREA, feature: 'Customer opens a dispute', fid: 'F155', direction: 'customer→admin' }, async () => {
       const p = await customer(POSTER);
       const wk = await customer(WORKER);
-      const mode = (await api<any>(p, 'wallet/getMoneyMode', {})).data;
-      if (mode?.flow !== 'plan_b') throw new Blocked(`money flow is ${mode?.flow}, the test pair needs plan_b`);
-      const task = await must<{ id: string }>(p, 'tasks/createTask', {
-        pillar: 'services',
-        title: '[e2e] admin v2 dispute',
-        description: 'End-to-end test of the admin v2 dispute pages. Safe to ignore.',
-        benchmarkMinor: 10000,
-        timeLimitMinutes: 60,
-        kind: 'request',
-        assignmentMode: 'bids',
-      });
-      const bid = await must<{ id: string }>(wk, 'bids/placeBid', { taskId: task.id, priceMinor: 10000, timeLimitMinutes: 60, message: 'I can do this today.' });
-      await must(p, 'bids/lockBid', { bidId: bid.id });
-      const co = await moneyFn(p, { action: 'checkout', taskId: task.id, returnUrl: `${CUSTOMER_URL}/` });
-      if (co.error) throw new Blocked(`simulated checkout refused: ${String(co.error)}`);
-      const sy = await moneyFn(p, { action: 'sync', taskId: task.id, simulate: true });
-      if (sy.status !== 'held') throw new Blocked(`simulated hold not held: ${JSON.stringify(sy).slice(0, 120)}`);
+      // Hired and paid by the shared helper (simulated, or the current flow's recorded payment; lib/make.ts).
+      const task = { id: await makePlanBJob('[e2e] admin v2 dispute') };
       await must(wk, 'jobs/startTask', { taskId: task.id });
       await must(wk, 'jobs/submitProof', { taskId: task.id, summary: 'Done as agreed.', files: [] });
       await must(wk, 'jobs/markWorkDone', { taskId: task.id });

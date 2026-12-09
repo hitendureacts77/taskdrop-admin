@@ -27,7 +27,8 @@ export function DisputesV2({
   const list = rows.filter((r) => !hideTest || !isTestRow({ posterId: r.posterId, userId: r.workerId, title: r.title }));
   const frozenOf = (r: DisputeRow) => heldByTask.get(r.taskId) ?? (r.funded ? r.escrowMinor : 0);
   const frozen = list.reduce((s, r) => s + frozenOf(r), 0);
-  const shown = Math.min(60, list.length);
+  // Every loaded row shows (the read caps at 200): a cut at 60 hid the newest disputes with no way to reach them.
+  const shown = list.length;
   // When test rows are hidden, the total is the visible count (same filter as the list).
   const count = hideTest ? list.length : (total ?? list.length);
 
@@ -39,11 +40,11 @@ export function DisputesV2({
         service fee included, goes back and the job is cancelled. <b>Split</b> <v2.NewTag /> when part was done: you pick what the work is worth, the worker is paid for
         that part and the rest goes back. Split works for jobs paid with pay per task.
       </v2.Note>
-      <v2.Card title={`${count} open disputes`} sub={`${inr(frozen)} frozen. Oldest first. Showing ${shown} of ${count}.`}>
+      <v2.Card title={`${count} open disputes`} sub={`${inr(frozen)} frozen. Oldest first.${shown < count ? ` Showing the ${shown} oldest of ${count}.` : ''}`}>
         <v2.DataTable
           columns={[{ label: 'Job' }, { label: 'Poster' }, { label: 'Worker' }, { label: 'Reason given' }, { label: 'Frozen', right: true }, { label: 'Waiting' }, { label: '' }]}
           empty="No disputes here"
-          rows={list.slice(0, 60).map((r) => {
+          rows={list.map((r) => {
             const waitH = (nowDate.getTime() - new Date(r.since).getTime()) / 3_600_000;
             const amount = frozenOf(r);
             return {

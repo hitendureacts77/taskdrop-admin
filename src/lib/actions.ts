@@ -9,6 +9,7 @@ import { parseTierList } from './tiers';
 import { parseNumberInput } from './setting-input';
 import type { ActionResult } from '@/components/ConfirmAction';
 import { moneyPlace } from './money-calc';
+import { getTaskHold } from './data/tasks';
 
 /**
  * The places the panel moves money. They go through the database's
@@ -30,14 +31,12 @@ function friendly(message: string): string {
   return message;
 }
 
-/** Where this job's money is held (task_holds.provider), for the words after a decision. Null for an older job. */
-async function holdProvider(supabase: Awaited<ReturnType<typeof createClient>>, taskId: string): Promise<string | null> {
-  // task_holds is newer than the generated types.
-  const from = supabase.from as unknown as (t: string) => {
-    select: (c: string) => { eq: (k: string, v: string) => { order: (k: string, o: { ascending: boolean }) => { limit: (n: number) => PromiseLike<{ data: { provider: string }[] | null }> } } };
-  };
-  const { data } = await from.call(supabase, 'task_holds').select('provider').eq('task_id', taskId).order('created_at', { ascending: false }).limit(1);
-  return data?.[0]?.provider ?? null;
+/**
+ * Where this job's money is held (task_holds.provider), for the words after a decision. Null for an older job.
+ * Read with the server key (getTaskHold): staff sessions cannot read task_holds under its table rules.
+ */
+async function holdProvider(taskId: string): Promise<string | null> {
+  return (await getTaskHold(taskId))?.provider ?? null;
 }
 
 export async function resolveDispute(_prev: ActionResult, form: FormData): Promise<ActionResult> {
@@ -62,7 +61,7 @@ export async function resolveDispute(_prev: ActionResult, form: FormData): Promi
     ...(note ? { p_note: note } : {}),
   });
   if (error) return { ok: false, message: friendly(error.message) };
-  const provider = await holdProvider(supabase, taskId);
+  const provider = await holdProvider(taskId);
 
   revalidatePath('/disputes');
   revalidatePath(`/tasks/${taskId}`);

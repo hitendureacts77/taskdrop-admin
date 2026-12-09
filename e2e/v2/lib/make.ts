@@ -81,7 +81,21 @@ export async function makePlanBJob(title: string): Promise<string> {
   const co = await moneyFn(p, { action: 'checkout', taskId: task.id, returnUrl: `${CUSTOMER_URL}/` });
   if (co.error) throw new Blocked(`simulated checkout refused: ${String(co.error)}`);
   const sy = await moneyFn(p, { action: 'sync', taskId: task.id, simulate: true });
-  if (sy.status !== 'held') throw new Blocked(`simulated hold not held: ${JSON.stringify(sy).slice(0, 120)}`);
+  if (sy.status === 'held') return task.id;
+  // Current Plan B (provider 'taskdrop_account', user repo migration 341): the payment is a Razorpay checkout into
+  // TaskDrop's account. A test can't pay it, so it records the payment exactly as the webhook does: the service
+  // key calls plan_b_mark_paid with the hold's own order and amount (fake seed people, no real money). Only the
+  // later refund to that made-up payment cannot reach Razorpay; the money mover then marks that move failed.
+  const { data: h } = await service().from('task_holds').select('id, status, provider, provider_order_id, charged_minor')
+    .eq('task_id', task.id).order('created_at', { ascending: false }).limit(1).maybeSingle();
+  if (!h || h.status !== 'awaiting_payment' || !h.provider_order_id || h.provider === 'simulated') {
+    throw new Blocked(`hold not held and not payable by the test: ${JSON.stringify(h ?? sy).slice(0, 160)}`);
+  }
+  const { data: res, error } = await service().rpc('plan_b_mark_paid', {
+    p_order_id: h.provider_order_id, p_payment_id: `pay_e2e${String(h.id).replace(/-/g, '').slice(0, 14)}`,
+    p_transfer_id: null, p_amount_minor: Number(h.charged_minor),
+  });
+  if (error || res !== 'held') throw new Blocked(`recording the test payment failed: ${error?.message ?? res}`);
   return task.id;
 }
 

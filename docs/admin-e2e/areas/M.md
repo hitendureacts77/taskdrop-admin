@@ -152,7 +152,17 @@ flowchart LR
    stop promotion, retry move, mark explained) as each test staff member. Admin and Finance reached the row checks;
    Support and Viewer got "Your staff role (…) can't do this"; Sales got "does not include company money".
 6. **Late payment after admin cancel** is refunded by itself (`plan_b_mark_paid`, task row locked first).
-7. Tests: admin `npm test` 378 pass; typecheck clean for app code; lint clean; e2e results in section 7.
+7. Tests: admin `npm test` 378 pass (incl. the new `moneyPlace` test); build + typecheck + lint clean; e2e on my local
+   build (port 3012) against staging: page looks for money, disputes and reports pages for all 5 roles (no layout,
+   crash or role problems; Sales bounced from money pages); disputes two-way: pay the worker and refund the customer
+   PASS both sides (hold released / refunded 10,300 paise exact, both people told, job state right), Viewer cannot hide
+   a job PASS; split PASS (release 4,500 / refund 5,300 paise); cancel and refund (spec 12, `taskdrop_account`) PASS:
+   the box names ₹103 and says it can't be undone, refund asked 10,300 paise = charged, release 0, job CANCELLED, both
+   people told, audited, Support and Viewer refused in the panel and the database, a second press refused "already
+   closed"; a dispute opened in the app shows on Disputes and on the job page (after M24).
+8. **Providers tested:** `simulated` (existing [e2e] disputes) and `taskdrop_account` (jobs made by the helper after
+   staging moved to it). `razorpay_route` is covered by the `moneyPlace` unit test only (no Route holds are made
+   any more on staging).
 
 ## 5. Ledger
 
@@ -177,6 +187,11 @@ flowchart LR
 | M17 | Refunds/Disputes/Promotions | list | Support/Viewer | see Razorpay payment ids though they can't act | owner's call | safety (low) | inventory a1 #15 | Open: Q4 |
 | M18 | Dispute | old wallet job | Admin/Finance | Decision credits the old wallet balance | Kept on purpose by 339 for old wallet jobs | - | `no_wallet_339.test.sql` | Note only |
 | M19 | Dispute | hold not held | Admin/Finance | A DISPUTED job whose hold is not `held` would fall into the old path | Unreachable today (0 rows) | low | proof 4 | Note only |
+| M20 | Dispute | toast | Admin/Finance | The first fix read the hold with the staff session, which the table rules refuse, so the toast fell back to words without the money place | Read it with the server key (`getTaskHold`) | wrong | e2e run 1 toast | Fixed |
+| M21 | Disputes e2e | split | Finance | The split check opened the customer Wallet page, which no longer exists (339) | Customer side checked through the job wording | test | e2e run 1 | Fixed |
+| M22 | e2e helper | make a paid job | - | Staging moved to `taskdrop_account` today, so the simulated test payment is refused and every spec that makes a paid job was BLOCKED | Record the payment as the webhook does (`plan_b_mark_paid` with the hold's own order and amount, service key, fake seed people) | test | `e2e/v2/lib/make.ts` | Fixed; the later Razorpay refund of that made-up payment fails by design and shows as a failed move on [e2e] jobs |
+| M23 | all my pages (local run) | load | all | One console error per page, "ERR_SSL_PROTOCOL_ERROR" | Local only: the security header upgrades requests to https and the local server is http. Not on staging | - | render results | Not a bug |
+| M24 | Disputes | list | Admin/Finance | The list showed only the 60 oldest of 170 open disputes, so a new dispute could not be reached from the page | Show every loaded row (the read caps at 200); the "Showing the N oldest of M" line only when some are left out | wrong | e2e "Customer opens a dispute" | Fixed; past 200 open disputes the list still needs paging (read is in `lib/data/disputes.ts`) |
 
 ## 6. Asks for other areas
 
