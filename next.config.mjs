@@ -5,12 +5,10 @@ const nextConfig = {
   // Do not advertise the framework.
   poweredByHeader: false,
 
-  // The Payouts (withdrawals) pages are gone: there is no wallet any more, money is paid per task (Plan B). Old links land on Money.
+  // /payouts is the Plan B worker payouts page. The old withdrawal detail pages (/payouts/<id>) are gone with the
+  // wallet, so their links land on the list. Never redirect /payouts itself: it hid the page behind Money.
   async redirects() {
-    return [
-      { source: '/payouts', destination: '/money', permanent: false },
-      { source: '/payouts/:path*', destination: '/money', permanent: false },
-    ];
+    return [{ source: '/payouts/:path+', destination: '/payouts', permanent: false }];
   },
 
   // This console is for staff only -- keep it out of search indexes

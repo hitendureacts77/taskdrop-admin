@@ -33,8 +33,8 @@ import * as v2 from '../ui';
  */
 
 const SLA_TONE = { late: 'danger', soon: 'bad', ok: 'ok' } as const;
-const ICON_TONE: Record<NeedsKind, string> = { refund: 'jade', dispute: 'orange', payout: 'blue', help: 'blue', copyright: 'red' };
-const ACTION: Record<NeedsKind, string> = { refund: 'Review', dispute: 'Decide', payout: 'Open payouts', help: 'Reply', copyright: 'Decide' };
+const ICON_TONE: Record<NeedsKind, string> = { refund: 'jade', dispute: 'orange', payout: 'blue', help: 'blue', flag: 'orange', copyright: 'red' };
+const ACTION: Record<NeedsKind, string> = { refund: 'Review', dispute: 'Decide', payout: 'Open payouts', help: 'Reply', flag: 'Review', copyright: 'Open' };
 const HOUR = 3_600_000;
 
 function useNow() {

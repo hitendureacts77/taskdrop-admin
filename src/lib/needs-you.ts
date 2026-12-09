@@ -12,12 +12,15 @@ import type { StaffArea } from './staff-roles.ts';
  *   refunds                   24 hours   (someone is waiting for their money)
  *   help requests             24 hours
  *   disputes                  48 hours   (the money stays frozen until you decide)
- *   copyright notices         24 hours   (a takedown has to be prompt to be of use)
+ *   copyright notices         24 hours   (a takedown has to be prompt to be of use; also the restore once the 14 days
+ *                                         after a counter-notice are over, counted from that day: plan 1.41 P8)
+ *   flagged content           24 hours   (a report sits unseen otherwise; plan 1.41 P9. Our own suggestion: the owner may
+ *                                         change it)
  *   worker payouts            24 hours   (the worker did the job and waits for their share; a failed one must be sent
  *                                         again; plan 1.41. The 24 hours is our own suggestion: the owner may change it)
  */
 
-export type NeedsKind = 'refund' | 'dispute' | 'payout' | 'help' | 'copyright';
+export type NeedsKind = 'refund' | 'dispute' | 'payout' | 'help' | 'flag' | 'copyright';
 
 export type NeedsItem = {
   /** Unique within its kind. */
@@ -39,6 +42,7 @@ export const NEEDS_DEADLINE_HOURS: Record<NeedsKind, number> = {
   dispute: 48,
   payout: 24,
   help: 24,
+  flag: 24,
   copyright: 24,
 };
 
@@ -47,6 +51,7 @@ export const NEEDS_AREA: Record<NeedsKind, StaffArea> = {
   dispute: 'money',
   payout: 'money',
   help: 'people',
+  flag: 'people',
   copyright: 'people',
 };
 
@@ -55,6 +60,7 @@ export const NEEDS_ICON: Record<NeedsKind, string> = {
   dispute: 'scale',
   payout: 'send',
   help: 'help',
+  flag: 'flag',
   copyright: 'alert',
 };
 
@@ -63,6 +69,7 @@ export const NEEDS_LABEL: Record<NeedsKind, string> = {
   dispute: 'Dispute',
   payout: 'Worker payout',
   help: 'Help request',
+  flag: 'Flagged content',
   copyright: 'Copyright',
 };
 
@@ -208,6 +215,45 @@ export function copyrightNeed(n: { id: string; complainant: string | null; work:
   };
 }
 
+const FLAG_WHAT: Record<string, string> = { task: 'a task', user: 'a person', message: 'a chat message', review: 'a review' };
+
+/** A report of a task, person, message or review that nobody has looked at yet (plan 1.41 P9). */
+export function flagNeed(r: { id: string; targetType: string; reason: string | null; since: string }): NeedsItem {
+  const reason = r.reason && r.reason.trim() ? r.reason.trim().slice(0, 100) : 'no reason given';
+  return {
+    id: r.id,
+    kind: 'flag',
+    title: `Look at a report of ${FLAG_WHAT[r.targetType] ?? 'something'}`,
+    sub: `Reason: ${reason}`,
+    since: r.since,
+    href: '/reports-queue',
+    area: NEEDS_AREA.flag,
+  };
+}
+
+/**
+ * Material taken down after a copyright notice, whose uploader sent a counter-notice: once the waiting time is over
+ * (restore_from, an Indian calendar day) and nobody said they went to court, it should be put back (plan 1.41 P8).
+ * The id is prefixed so it never clashes with the same notice's "decide" item.
+ */
+export function copyrightRestoreNeed(n: { id: string; work: string | null; restoreFrom: string }): NeedsItem {
+  const work = n.work && n.work.trim() ? `“${n.work.trim().slice(0, 80)}”` : 'the material';
+  return {
+    id: `restore:${n.id}`,
+    kind: 'copyright',
+    title: 'Restore material after a counter-notice',
+    sub: `The waiting time is over: put back what was removed about ${work}, unless the rights holder went to court`,
+    since: `${n.restoreFrom}T00:00:00+05:30`,
+    href: '/copyright',
+    area: NEEDS_AREA.copyright,
+  };
+}
+
+/** Today as an Indian calendar day (YYYY-MM-DD): restore_from is compared in Asia/Kolkata, as the database does. */
+export function istToday(nowMs: number): string {
+  return new Date(nowMs + 5.5 * HOUR).toISOString().slice(0, 10);
+}
+
 // ------------------------------------------------------------ admin v2 list --
 
 /** The kind filter on /needs-you (admin v2). An old ?kind=withdrawal address shows everything. */
@@ -219,6 +265,8 @@ const FILTER_PARAM: Record<string, NeedsFilter> = {
   payout: 'payout',
   payouts: 'payout',
   help: 'help',
+  flag: 'flag',
+  flags: 'flag',
   copyright: 'copyright',
 };
 
@@ -238,11 +286,12 @@ export const NEEDS_FILTER_LABEL: Record<NeedsKind, string> = {
   refund: 'Refunds',
   payout: 'Worker payouts',
   help: 'Help requests',
+  flag: 'Flagged content',
   copyright: 'Copyright notices',
 };
 
 /** The order of the filter chips: money kinds first, as the design shows them. */
-export const NEEDS_FILTER_ORDER: NeedsKind[] = ['dispute', 'refund', 'payout', 'help', 'copyright'];
+export const NEEDS_FILTER_ORDER: NeedsKind[] = ['dispute', 'refund', 'payout', 'help', 'flag', 'copyright'];
 
 /**
  * What the v2 list shows: test rows left out when "Hide test data" is on, then
@@ -254,7 +303,7 @@ export function visibleNeeds<T extends NeedsItem>(
   opts: { hideTest: boolean; filter: NeedsFilter },
 ): { rows: T[]; all: T[]; hidden: number; counts: Record<NeedsKind, number> } {
   const all = opts.hideTest ? items.filter((i) => !i.test) : items;
-  const counts: Record<NeedsKind, number> = { refund: 0, dispute: 0, payout: 0, help: 0, copyright: 0 };
+  const counts: Record<NeedsKind, number> = { refund: 0, dispute: 0, payout: 0, help: 0, flag: 0, copyright: 0 };
   for (const i of all) counts[i.kind] += 1;
   const rows = opts.filter === 'all' ? all : all.filter((i) => i.kind === opts.filter);
   return { rows, all, hidden: items.length - all.length, counts };

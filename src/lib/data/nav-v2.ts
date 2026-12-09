@@ -5,6 +5,7 @@ import type { V2Counts } from '@/components/v2/nav';
 import { getCatalog } from '../catalog';
 import { filterCounts } from '../catalog-calc';
 import { countMoneyProblems } from '../growth';
+import { istToday } from '../needs-you';
 import { getPayoutsWaiting } from '../needs-you-data';
 import { createClient as createSessionClient } from '../supabase/server';
 import type { StaffRole } from '../staff-roles';
@@ -62,7 +63,15 @@ async function readExtraCounts(role: StaffRole): Promise<V2Counts> {
   const money = staffCanSee(role, 'money');
   const [flags, copyright, alerts, feedback, catalog, check, payouts] = await Promise.all([
     withinTime(headCount((db) => db.from('reports').select('id', { count: 'exact', head: true }).eq('status', 'open'))),
-    withinTime(headCount((db) => db.from('copyright_notices').select('id', { count: 'exact', head: true }).eq('status', 'received'))),
+    // New notices to decide, and countered takedowns now due to be restored (plan 1.41 P8; Needs you lists both).
+    withinTime(
+      headCount((db) =>
+        db
+          .from('copyright_notices')
+          .select('id', { count: 'exact', head: true })
+          .or(`status.eq.received,and(status.eq.countered,restore_from.lte.${istToday(Date.now())})`),
+      ),
+    ),
     withinTime(headCount((db) => db.from('admin_alerts_mine').select('id', { count: 'exact', head: true }).is('read_at', null))),
     withinTime(headCount((db) => db.from('feedback_posts').select('id', { count: 'exact', head: true }).eq('status', 'open').is('hidden_at', null))),
     withinTime(
