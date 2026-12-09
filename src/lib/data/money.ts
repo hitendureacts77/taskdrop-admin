@@ -253,3 +253,66 @@ export async function getMoneyCheckNotes(): Promise<V2Read<MoneyCheckNote[]>> {
     })),
   );
 }
+
+// ------------------------------------------------- admin v2: Payouts (current Plan B) --
+
+export type PayoutStatus = 'due' | 'sent' | 'failed';
+
+export type PayoutRow = {
+  id: string;
+  taskId: string;
+  title: string;
+  workerId: string;
+  worker: string;
+  amountMinor: number;
+  kind: string;
+  rail: string;
+  status: string;
+  method: string;
+  upi: string | null;
+  accountNumber: string | null;
+  ifsc: string | null;
+  holderName: string | null;
+  utr: string | null;
+  note: string | null;
+  createdAt: string;
+  sentAt: string | null;
+};
+
+/** Worker payouts by status. The database shows the full UPI / account only on due and failed rows. */
+export async function getPayoutQueue(status: PayoutStatus): Promise<V2Read<PayoutRow[]>> {
+  return v2Rpc('admin_worker_payout_queue', { p_status: status }, [], (raw) =>
+    (Array.isArray(raw) ? raw : []).map((x) => {
+      const o = (x ?? {}) as Record<string, unknown>;
+      return {
+        id: s(o.id),
+        taskId: s(o.task_id),
+        title: s(o.task_title) || 'Task',
+        workerId: s(o.worker_id),
+        worker: s(o.worker_name) || 'Worker',
+        amountMinor: n(o.amount_minor),
+        kind: s(o.kind),
+        rail: s(o.rail),
+        status: s(o.status),
+        method: s(o.method),
+        upi: sn(o.upi),
+        accountNumber: sn(o.account_number),
+        ifsc: sn(o.ifsc),
+        holderName: sn(o.holder_name),
+        utr: sn(o.utr),
+        note: sn(o.note),
+        createdAt: s(o.created_at),
+        sentAt: sn(o.sent_at),
+      };
+    }),
+  );
+}
+
+export type PayoutTotals = { dueMinor: number; dueCount: number; sentTodayMinor: number; failedCount: number };
+
+export async function getPayoutTotals(): Promise<V2Read<PayoutTotals>> {
+  return v2Rpc('admin_worker_payout_totals', {}, { dueMinor: 0, dueCount: 0, sentTodayMinor: 0, failedCount: 0 }, (raw) => {
+    const o = (raw ?? {}) as Record<string, unknown>;
+    return { dueMinor: n(o.due_minor), dueCount: n(o.due_count), sentTodayMinor: n(o.sent_today_minor), failedCount: n(o.failed_count) };
+  });
+}

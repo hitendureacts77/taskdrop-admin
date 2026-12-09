@@ -20,14 +20,14 @@ export default async function SwitchesPage() {
   // Who has an authenticator, so turning the money code on can warn or refuse first (B112).
   const known = team.every((m) => m.authenticator !== null);
   if (v2) {
-    const [money, history, ai, taskAlerts, chat] = await Promise.all([getSettingValues(['money_paused', 'money_flow', 'money_provider']), getSwitchHistory(), getAiUsage(), getTaskAlerts(), getSettingValues(['ai_chat_check_on', 'ai_chat_daily_cap', 'ai_brief_on'])]);
+    const [money, history, ai, taskAlerts, chat] = await Promise.all([getSettingValues(['money_paused', 'money_flow', 'money_provider', 'money_payout_rail']), getSwitchHistory(), getAiUsage(), getTaskAlerts(), getSettingValues(['ai_chat_check_on', 'ai_chat_daily_cap', 'ai_brief_on'])]);
     return (
       <SwitchesV2
         role={me.staffRole}
         switches={switches}
         withMfa={known ? team.filter((m) => m.authenticator).length : null}
         team={team.length}
-        money={{ money_paused: money.money_paused ?? null, money_flow: money.money_flow ?? null, money_provider: money.money_provider ?? null }}
+        money={{ money_paused: money.money_paused ?? null, money_flow: money.money_flow ?? null, money_provider: money.money_provider ?? null, money_payout_rail: money.money_payout_rail ?? null }}
         history={history}
         ai={ai}
         taskAlerts={taskAlerts}

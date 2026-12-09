@@ -87,6 +87,54 @@ export async function cancelTaskWithRefund(_prev: ActionResult, form: FormData):
   };
 }
 
+/** Staff paid a worker by hand from the bank and type the bank reference (UTR). The database enforces the same rules. */
+export async function markPayoutSent(_prev: ActionResult, form: FormData): Promise<ActionResult> {
+  await requireAdmin();
+  const denied = await staffGate('money');
+  if (denied) return { ok: false, message: denied };
+  const mfa = await moneyMfaGate();
+  if (mfa) return { ok: false, message: mfa };
+  const payoutId = String(form.get('payoutId') ?? '');
+  const utr = String(form.get('utr') ?? '').trim();
+  const note = String(form.get('note') ?? '').trim().slice(0, 300);
+  if (!isUuid(payoutId)) return { ok: false, message: 'That payout id looks wrong. Refresh the page.' };
+  if (!/^[A-Za-z0-9]{6,40}$/.test(utr)) return { ok: false, message: 'The UTR is 6 to 40 letters or digits, with no spaces.' };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('admin_mark_payout_sent' as never, { p_payout_id: payoutId, p_utr: utr, p_note: note || null } as never);
+  if (error) return { ok: false, message: payoutFriendly(error.message) };
+
+  revalidatePath('/payouts');
+  revalidatePath('/money');
+  return { ok: true, message: 'Marked as sent. The worker is told their money was sent, with the UTR.' };
+}
+
+export async function markPayoutFailed(_prev: ActionResult, form: FormData): Promise<ActionResult> {
+  await requireAdmin();
+  const denied = await staffGate('money');
+  if (denied) return { ok: false, message: denied };
+  const mfa = await moneyMfaGate();
+  if (mfa) return { ok: false, message: mfa };
+  const payoutId = String(form.get('payoutId') ?? '');
+  const note = String(form.get('reason') ?? '').trim().slice(0, 300);
+  if (!isUuid(payoutId)) return { ok: false, message: 'That payout id looks wrong. Refresh the page.' };
+  if (!note) return { ok: false, message: 'Say what went wrong, so the next person knows.' };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('admin_mark_payout_failed' as never, { p_payout_id: payoutId, p_note: note } as never);
+  if (error) return { ok: false, message: payoutFriendly(error.message) };
+
+  revalidatePath('/payouts');
+  revalidatePath('/money');
+  return { ok: true, message: 'Marked as failed. It stays in the Failed tab until it is sent.' };
+}
+
+function payoutFriendly(message: string): string {
+  if (/utr/i.test(message)) return 'The UTR is 6 to 40 letters or digits, with no spaces.';
+  if (/only from|cannot be|not due|already/i.test(message)) return 'This payout was already handled by someone else. Refresh to see where it stands.';
+  return friendly(message);
+}
+
 const rupeesOf = (minor: number) =>
   `₹${(minor / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 

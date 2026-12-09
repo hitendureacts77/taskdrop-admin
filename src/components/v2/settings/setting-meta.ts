@@ -30,6 +30,7 @@ export const SHOWN_ELSEWHERE = new Set([
   'walkthrough_video_url',
   'money_paused',
   'money_flow',
+  'money_payout_rail',
 ]);
 
 /** Readable names for the read-only Advanced list. `old` = pre-Plan B leftover, `off` = authenticator piece. */
@@ -41,6 +42,7 @@ export const ADVANCED_NAMES: Record<string, { label: string; tag?: 'old' | 'off'
   admin_session_idle_minutes: { label: 'Sign staff out after idle (minutes)' },
   admin_require_mfa: { label: 'Authenticator for money actions', tag: 'off' },
   money_provider: { label: 'Payment provider' },
+  money_payout_rail: { label: 'How workers are paid out' },
   promotion_bidding: { label: 'Promotion bidding' },
   sms_phone_daily_cap: { label: 'SMS codes per phone per day' },
   search_semantic_min: { label: 'Smart search: match strictness' },
