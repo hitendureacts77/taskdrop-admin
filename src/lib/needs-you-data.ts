@@ -1,7 +1,7 @@
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getDisputes, getRefundsOwed, getTickets, type RefundOwed } from './data';
-import { copyrightNeed, disputeNeed, helpNeed, refundNeed, type NeedsItem } from './needs-you';
+import { copyrightNeed, disputeNeed, helpNeed, payoutNeed, refundNeed, type NeedsItem } from './needs-you';
 import { staffCanSee, type StaffRole } from './staff-roles';
 import { isTestRow } from './test-data';
 import { createClient as createSessionClient } from './supabase/server';
@@ -33,6 +33,30 @@ async function waitingNotices(): Promise<NeedsItem[]> {
   );
 }
 
+export type PayoutWaiting = { id: string; taskId: string | null; title: string | null; workerId: string | null; worker: string | null; amountMinor: number; status: string; since: string };
+
+/**
+ * Worker payouts due, being sent or failed (migration 364, admin_payouts_waiting): who, how much, since when. No bank
+ * or UPI details and no audit row per read; the Payouts page keeps its own audited list. The database refuses Sales.
+ * Null when it cannot be read (function not there yet, or refused), so callers show nothing rather than "none".
+ */
+export async function getPayoutsWaiting(): Promise<PayoutWaiting[] | null> {
+  const db = (await createSessionClient()) as unknown as SupabaseClient;
+  const { data, error } = await db.rpc('admin_payouts_waiting', { p_limit: 200 });
+  if (error || !Array.isArray(data)) return null;
+  type R = { id: string; task_id: string | null; task_title: string | null; worker_id: string | null; worker_name: string | null; amount_minor: number | string; status: string; since: string };
+  return (data as R[]).map((r) => ({
+    id: r.id,
+    taskId: r.task_id,
+    title: r.task_title,
+    workerId: r.worker_id,
+    worker: r.worker_name,
+    amountMinor: Number(r.amount_minor) || 0,
+    status: r.status,
+    since: r.since,
+  }));
+}
+
 /** `refundsRead`: a caller that already started the refund list's read hands it in, so it is not read twice. */
 export async function getNeedsYou(role: StaffRole = 'admin', refundsRead?: Promise<RefundOwed[] | null>): Promise<NeedsItem[] | null> {
   const nowIso = new Date().toISOString();
@@ -40,11 +64,12 @@ export async function getNeedsYou(role: StaffRole = 'admin', refundsRead?: Promi
   // A role that cannot see company money never reads those sources (the database refuses it too, migration 099).
   const money = staffCanSee(role, 'money');
   const none = Promise.resolve(null);
-  const [refunds, disputes, tickets, notices] = await Promise.allSettled([
+  const [refunds, disputes, tickets, notices, payouts] = await Promise.allSettled([
     money ? (refundsRead ?? getRefundsOwed()) : none,
     money ? getDisputes() : Promise.resolve([] as Awaited<ReturnType<typeof getDisputes>>),
     getTickets('waiting'),
     waitingNotices(),
+    money ? getPayoutsWaiting() : none,
   ]);
   if ([refunds, disputes, tickets, notices].every((r) => r.status === 'rejected')) return null;
 
@@ -76,6 +101,11 @@ export async function getNeedsYou(role: StaffRole = 'admin', refundsRead?: Promi
     for (const t of tickets.value) items.push({ ...helpNeed({ id: t.id, user: t.user, subject: t.subject, since: t.waitingSince ?? t.updatedAt, number: t.number, priority: t.priority }), test: isTestRow({ userId: t.userId }) });
   }
   if (notices.status === 'fulfilled') items.push(...notices.value);
+  if (payouts.status === 'fulfilled' && payouts.value) {
+    for (const p of payouts.value) {
+      items.push({ ...payoutNeed({ id: p.id, worker: p.worker, amountMinor: p.amountMinor, title: p.title, status: p.status, since: p.since }), test: isTestRow({ userId: p.workerId, title: p.title }) });
+    }
+  }
 
   // Refunds and disputes are company money: a role that cannot see money gets none of them.
   return staffCanSee(role, 'money') ? items : items.filter((i) => i.area !== 'money');

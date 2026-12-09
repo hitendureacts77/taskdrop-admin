@@ -13,9 +13,11 @@ import type { StaffArea } from './staff-roles.ts';
  *   help requests             24 hours
  *   disputes                  48 hours   (the money stays frozen until you decide)
  *   copyright notices         24 hours   (a takedown has to be prompt to be of use)
+ *   worker payouts            24 hours   (the worker did the job and waits for their share; a failed one must be sent
+ *                                         again; plan 1.41. The 24 hours is our own suggestion: the owner may change it)
  */
 
-export type NeedsKind = 'refund' | 'dispute' | 'help' | 'copyright';
+export type NeedsKind = 'refund' | 'dispute' | 'payout' | 'help' | 'copyright';
 
 export type NeedsItem = {
   /** Unique within its kind. */
@@ -35,6 +37,7 @@ export type NeedsItem = {
 export const NEEDS_DEADLINE_HOURS: Record<NeedsKind, number> = {
   refund: 24,
   dispute: 48,
+  payout: 24,
   help: 24,
   copyright: 24,
 };
@@ -42,6 +45,7 @@ export const NEEDS_DEADLINE_HOURS: Record<NeedsKind, number> = {
 export const NEEDS_AREA: Record<NeedsKind, StaffArea> = {
   refund: 'money',
   dispute: 'money',
+  payout: 'money',
   help: 'people',
   copyright: 'people',
 };
@@ -49,6 +53,7 @@ export const NEEDS_AREA: Record<NeedsKind, StaffArea> = {
 export const NEEDS_ICON: Record<NeedsKind, string> = {
   refund: 'undo',
   dispute: 'scale',
+  payout: 'send',
   help: 'help',
   copyright: 'alert',
 };
@@ -56,6 +61,7 @@ export const NEEDS_ICON: Record<NeedsKind, string> = {
 export const NEEDS_LABEL: Record<NeedsKind, string> = {
   refund: 'Refund',
   dispute: 'Dispute',
+  payout: 'Worker payout',
   help: 'Help request',
   copyright: 'Copyright',
 };
@@ -160,6 +166,22 @@ export function disputeNeed(d: { taskId: string; title: string; poster: string |
   };
 }
 
+/** A worker's share waiting to be sent (due), or one that failed and must be sent again. */
+export function payoutNeed(p: { id: string; worker: string | null; amountMinor: number; title: string | null; status: string; since: string }): NeedsItem {
+  const failed = p.status === 'failed';
+  const who = nameOr(p.worker, 'the worker');
+  const job = p.title && p.title.trim() ? `“${p.title.trim().slice(0, 80)}”` : 'a finished job';
+  return {
+    id: p.id,
+    kind: 'payout',
+    title: failed ? `Send ${inr(p.amountMinor)} to ${who} again` : `Send ${inr(p.amountMinor)} to ${who}`,
+    sub: failed ? `The last try failed · for ${job}` : p.status === 'sending' ? `Being sent now · for ${job}` : `Their share for ${job}`,
+    since: p.since,
+    href: failed ? '/payouts?tab=failed' : '/payouts',
+    area: NEEDS_AREA.payout,
+  };
+}
+
 export function helpNeed(t: { id: string; user: string | null; subject: string; since: string; number?: number | null; priority?: string }): NeedsItem {
   const tag = [t.number != null ? `#${t.number}` : '', t.priority === 'urgent' ? 'URGENT' : t.priority === 'high' ? 'High' : ''].filter(Boolean).join(' ');
   return {
@@ -194,6 +216,8 @@ export type NeedsFilter = 'all' | NeedsKind;
 const FILTER_PARAM: Record<string, NeedsFilter> = {
   refund: 'refund',
   dispute: 'dispute',
+  payout: 'payout',
+  payouts: 'payout',
   help: 'help',
   copyright: 'copyright',
 };
@@ -212,12 +236,13 @@ export function needsFilterHref(f: NeedsFilter): string {
 export const NEEDS_FILTER_LABEL: Record<NeedsKind, string> = {
   dispute: 'Disputes',
   refund: 'Refunds',
+  payout: 'Worker payouts',
   help: 'Help requests',
   copyright: 'Copyright notices',
 };
 
 /** The order of the filter chips: money kinds first, as the design shows them. */
-export const NEEDS_FILTER_ORDER: NeedsKind[] = ['dispute', 'refund', 'help', 'copyright'];
+export const NEEDS_FILTER_ORDER: NeedsKind[] = ['dispute', 'refund', 'payout', 'help', 'copyright'];
 
 /**
  * What the v2 list shows: test rows left out when "Hide test data" is on, then
@@ -229,7 +254,7 @@ export function visibleNeeds<T extends NeedsItem>(
   opts: { hideTest: boolean; filter: NeedsFilter },
 ): { rows: T[]; all: T[]; hidden: number; counts: Record<NeedsKind, number> } {
   const all = opts.hideTest ? items.filter((i) => !i.test) : items;
-  const counts: Record<NeedsKind, number> = { refund: 0, dispute: 0, help: 0, copyright: 0 };
+  const counts: Record<NeedsKind, number> = { refund: 0, dispute: 0, payout: 0, help: 0, copyright: 0 };
   for (const i of all) counts[i.kind] += 1;
   const rows = opts.filter === 'all' ? all : all.filter((i) => i.kind === opts.filter);
   return { rows, all, hidden: items.length - all.length, counts };

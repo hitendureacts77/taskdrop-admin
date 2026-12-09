@@ -79,7 +79,9 @@ export function alertKind(kind: string): { label: string; tone: AlertTone; money
  * Kinds that show company money: left out for a role that may not see money (Sales). The two old withdrawal kinds are
  * no longer written, but alerts already stored keep them out of Sales' sight.
  */
-const RETIRED_MONEY_ALERT_KINDS = ['withdrawal', 'payout_failed'];
+// money_mismatch / money_move_failed: written by the Plan B money jobs (Inngest). The database hides these, and every kind
+// not on its allow-list, from Sales (migration 364); this list only keeps the panel's own filter in step.
+const RETIRED_MONEY_ALERT_KINDS = ['withdrawal', 'payout_failed', 'money_mismatch', 'money_move_failed'];
 export const MONEY_ALERT_KINDS: string[] = [
   ...Object.entries(ALERT_KIND)
     .filter(([, v]) => v.money)

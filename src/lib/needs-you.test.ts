@@ -9,6 +9,7 @@ import {
   needsFilterHref,
   needsSummary,
   parseNeedsFilter,
+  payoutNeed,
   rankNeeds,
   refundNeed,
   slaOf,
@@ -176,4 +177,19 @@ test('the dashboard headline counts late items, else says when the next promise 
   assert.deepEqual(lateHeadline(rankNeeds([item('help', 30)], NOW)), { late: 1, line: 'item is past the promised time.' });
   assert.deepEqual(lateHeadline(rankNeeds([item('help', 30), item('refund', 26), item('dispute', 1)], NOW)), { late: 2, line: 'items are past the promised time, 1 more waiting.' });
   assert.equal(lateHeadline(rankNeeds([item('help', 24)], NOW)).line, 'Nothing late. The next promise is due now.');
+});
+
+test('worker payouts: due and failed read plainly, link to the right tab, count as money (plan 1.41)', () => {
+  const due = payoutNeed({ id: 'p1', worker: 'Ravi', amountMinor: 147000, title: 'Fix the tap', status: 'due', since: '2026-12-09T00:00:00Z' });
+  assert.equal(due.kind, 'payout');
+  assert.equal(due.area, 'money');
+  assert.equal(due.href, '/payouts');
+  assert.match(due.title, /^Send ₹1,470(.00)? to Ravi$/);
+  const failed = payoutNeed({ id: 'p2', worker: null, amountMinor: 50000, title: null, status: 'failed', since: '2026-12-09T00:00:00Z' });
+  assert.equal(failed.href, '/payouts?tab=failed');
+  assert.match(failed.title, /again$/);
+  assert.match(failed.sub, /failed/);
+  assert.equal(parseNeedsFilter('payout'), 'payout');
+  assert.equal(parseNeedsFilter('payouts'), 'payout');
+  assert.equal(needsFilterHref('payout'), '/needs-you?kind=payout');
 });

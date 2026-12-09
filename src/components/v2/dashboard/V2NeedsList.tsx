@@ -7,6 +7,7 @@ import { useLive } from '@/components/LiveProvider';
 import {
   describeSla,
   lateHeadline,
+  NEEDS_AREA,
   NEEDS_DEADLINE_HOURS,
   NEEDS_FILTER_LABEL,
   NEEDS_FILTER_ORDER,
@@ -32,8 +33,8 @@ import * as v2 from '../ui';
  */
 
 const SLA_TONE = { late: 'danger', soon: 'bad', ok: 'ok' } as const;
-const ICON_TONE: Record<NeedsKind, string> = { refund: 'jade', dispute: 'orange', help: 'blue', copyright: 'red' };
-const ACTION: Record<NeedsKind, string> = { refund: 'Review', dispute: 'Decide', help: 'Reply', copyright: 'Decide' };
+const ICON_TONE: Record<NeedsKind, string> = { refund: 'jade', dispute: 'orange', payout: 'blue', help: 'blue', copyright: 'red' };
+const ACTION: Record<NeedsKind, string> = { refund: 'Review', dispute: 'Decide', payout: 'Open payouts', help: 'Reply', copyright: 'Decide' };
 const HOUR = 3_600_000;
 
 function useNow() {
@@ -191,7 +192,7 @@ export function V2NeedsBoard({ filter }: { filter: NeedsFilter }) {
   }
   const view = visibleNeeds(live.needs, { hideTest, filter });
   const money = staffCanSee(role, 'money');
-  const kinds = NEEDS_FILTER_ORDER.filter((k) => money || (k !== 'refund' && k !== 'dispute'));
+  const kinds = NEEDS_FILTER_ORDER.filter((k) => money || NEEDS_AREA[k] !== 'money');
   const s = needsSummary(view.all);
 
   return (

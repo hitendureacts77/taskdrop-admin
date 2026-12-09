@@ -14,6 +14,10 @@ import { useV2 } from './V2Frame';
  *   tier 2  Check and confirm: a box says what happens to whose money; optional reason box.
  *   tier 3  Type to confirm: as tier 2, then type a word or the amount (e.g. 1470, DECIDE).
  *
+ * Tiers 2 and 3 can show `consequence`: three short lines in the same place on every box (money, who is told, can it
+ * be undone), so staff read the same answers in the same order before they press Confirm. Any tier can offer Undo
+ * in the toast after it ran (`undo`).
+ *
  * The box always shows STAGING or PRODUCTION. A role that may not act sees the
  * button locked, with the reason on hover (roles.ts). The server action still
  * checks the role and everything else: this is only the front door.
@@ -34,6 +38,14 @@ export type ConfirmProps = {
   title?: string;
   /** What happens, to whose money, and whether it can be undone. */
   body?: ReactNode;
+  /**
+   * The three answers staff need before pressing Confirm, shown as fixed lines under `body` (tiers 2 and 3).
+   * money: what money moves and to whom ("₹450 goes back to Ravi's card or UPI"), or "No money moves".
+   * told: who hears about it ("Ravi gets a WhatsApp message"), or "Nobody is told".
+   * undo: 'undo' = an Undo button follows in the toast; 'reverse' = a separate button puts it back (say which in
+   * `reverseHow`); 'final' = it can't be undone; or your own words.
+   */
+  consequence?: { money?: ReactNode; told?: ReactNode; undo?: 'undo' | 'reverse' | 'final' | ReactNode; reverseHow?: string };
   /** Ask for a reason (sent as `reason`). Required unless optional is set. */
   reason?: { label?: string; placeholder?: string; optional?: boolean; minLength?: number };
   /** Tier 3: the word or amount to type. */
@@ -68,6 +80,32 @@ function undoOnce(undo: NonNullable<ConfirmProps['undo']>, show: (t: ToastMsg | 
       show(r ? { ok: r.ok, message: r.message } : { ok: true, message: 'Undone.' });
     });
   };
+}
+
+/** The undo line of a consequence, in words. */
+export function undoWords(undo: NonNullable<ConfirmProps['consequence']>['undo'], reverseHow?: string): ReactNode {
+  if (undo === 'undo') return 'Yes: an Undo button shows for a few seconds after it is done.';
+  if (undo === 'reverse') return reverseHow ? `Yes, later: ${reverseHow}` : 'Yes, later, with the opposite button on this page.';
+  if (undo === 'final') return 'No. This cannot be undone.';
+  return undo;
+}
+
+function Consequence({ c }: { c: NonNullable<ConfirmProps['consequence']> }) {
+  const rows: [string, ReactNode][] = [];
+  if (c.money !== undefined) rows.push(['Money', c.money]);
+  if (c.told !== undefined) rows.push(['Who is told', c.told]);
+  if (c.undo !== undefined) rows.push(['Can it be undone?', undoWords(c.undo, c.reverseHow)]);
+  if (rows.length === 0) return null;
+  return (
+    <dl className={`v2-conseq${c.undo === 'final' ? ' final' : ''}`}>
+      {rows.map(([k, v]) => (
+        <div key={k}>
+          <dt>{k}</dt>
+          <dd>{v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
 }
 
 export function Confirm(p: ConfirmProps) {
@@ -163,6 +201,7 @@ export function Confirm(p: ConfirmProps) {
               </div>
               <div className="mb">
                 {p.body}
+                {p.consequence ? <Consequence c={p.consequence} /> : null}
                 <div className={`envl ${env === 'production' ? 'prd' : 'stg'}`}>
                   {env === 'production' ? 'PRODUCTION: real people and real money' : 'STAGING: fake money and fake data'}
                 </div>

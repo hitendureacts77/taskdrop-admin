@@ -6,7 +6,8 @@ import { TEST_ID_HIGH, TEST_ID_LOW } from './test-data';
 
 /**
  * Messages the background jobs leave for the team (migration 090): a help request,
- * a dispute, the daily digest. Callers must
+ * a dispute, the daily digest. Read through admin_alerts_mine (migration 364), where read_at is THIS staff member's own
+ * read time: each person has their own Unread list. Callers must
  * call requireAdmin() first; row level security lets only admins read them.
  * Says plainly when the table is not there yet instead of failing the page.
  */
@@ -19,7 +20,7 @@ const NOT_THERE = /does not exist|could not find the table|schema cache|PGRST20[
 
 export async function getAdminAlerts(view: 'unread' | 'all'): Promise<AlertsRead> {
   const supabase = (await createClient()) as unknown as SupabaseClient;
-  let q = supabase.from('admin_alerts').select('id, kind, title, body, created_at, read_at').order('created_at', { ascending: false }).limit(100);
+  let q = supabase.from('admin_alerts_mine').select('id, kind, title, body, created_at, read_at').order('created_at', { ascending: false }).limit(100);
   if (view === 'unread') q = q.is('read_at', null);
   const { data, error } = await q;
   if (error) {
@@ -34,7 +35,7 @@ export async function getAdminAlerts(view: 'unread' | 'all'): Promise<AlertsRead
     createdAt: r.created_at,
     readAt: r.read_at,
   }));
-  const { count } = await supabase.from('admin_alerts').select('id', { count: 'exact', head: true }).is('read_at', null);
+  const { count } = await supabase.from('admin_alerts_mine').select('id', { count: 'exact', head: true }).is('read_at', null);
   return { alerts, unread: count ?? alerts.filter((a) => !a.readAt).length, setup: false, error: null };
 }
 
@@ -58,7 +59,7 @@ export function scopeAlerts<Q extends { not: (...a: any[]) => Q; or: (f: string)
 /** Alerts for the v2 page, with the stored `data` (ids the links are built from). Callers must call requireAdmin() first. */
 export async function getAdminAlertsV2(view: 'unread' | 'all', opts: { seesMoney: boolean; hideTest: boolean }): Promise<AlertsReadV2> {
   const supabase = (await createClient()) as unknown as SupabaseClient;
-  let q = scopeAlerts(supabase.from('admin_alerts').select('id, kind, title, body, data, created_at, read_at'), opts);
+  let q = scopeAlerts(supabase.from('admin_alerts_mine').select('id, kind, title, body, data, created_at, read_at'), opts);
   if (view === 'unread') q = q.is('read_at', null);
   const { data, error } = await q.order('created_at', { ascending: false }).limit(100);
   if (error) {
@@ -76,8 +77,8 @@ export async function getAdminAlertsV2(view: 'unread' | 'all', opts: { seesMoney
     readAt: r.read_at,
   }));
   const [unread, total] = await Promise.all([
-    scopeAlerts(supabase.from('admin_alerts').select('id', { count: 'exact', head: true }), opts).is('read_at', null),
-    scopeAlerts(supabase.from('admin_alerts').select('id', { count: 'exact', head: true }), opts),
+    scopeAlerts(supabase.from('admin_alerts_mine').select('id', { count: 'exact', head: true }), opts).is('read_at', null),
+    scopeAlerts(supabase.from('admin_alerts_mine').select('id', { count: 'exact', head: true }), opts),
   ]);
   return { alerts, unread: unread.count ?? alerts.filter((a) => !a.readAt).length, total: total.count ?? null, setup: false, error: null };
 }

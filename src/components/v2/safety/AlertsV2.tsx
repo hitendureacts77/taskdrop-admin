@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { AdminAlertV2, AlertsReadV2 } from '@/lib/alerts';
 import { ALERT_KIND, alertJobKey, alertKind, alertLink, digestParts, groupAlerts, plainAlertBody } from '@/lib/alerts-text';
 import { istDateTime, timeAgo } from '@/lib/format';
-import { markAlertsReadV2, markAlertsUnreadV2 } from '@/lib/v2/safety-actions';
+import { markAlertsReadV2, markAlertsUnreadV2 } from '@/lib/alerts-actions';
 import { Icon } from '@/components/Icon';
 import { BulkSelect, BulkTick } from '../BulkSelect';
 import { Confirm } from '../Confirm';
@@ -46,7 +46,7 @@ function DigestBody({ a }: { a: AdminAlertV2 }) {
   );
 }
 
-/** Team alerts (v2): plain-word kinds, a link to what each one is about, Unread / All, mark read per row or for everyone. */
+/** Team alerts (v2): plain-word kinds, a link to what each one is about, Unread / All, mark read per row or all; read marks are each person's own. */
 export function AlertsV2({ view, read, now: nowIso, canMark, seesMoney }: { view: 'unread' | 'all'; read: AlertsReadV2; now: string; canMark: boolean; seesMoney: boolean }) {
   const now = new Date(nowIso);
   const groups = groupAlerts(read.alerts);
@@ -77,9 +77,10 @@ export function AlertsV2({ view, read, now: nowIso, canMark, seesMoney }: { view
               hidden={{ ids: 'all' }}
               label="Mark all as read"
               tier={2}
-              area="any"
+              area="self"
               title={`Mark all ${read.unread.toLocaleString('en-IN')} alerts as read?`}
-              body={<p>They are marked read for the whole team, not only for you. They stay under “All”. Nothing else changes.</p>}
+              body={<p>They are marked read for you only. Your colleagues still see them as unread. They stay under “All”.</p>}
+              consequence={{ money: 'No money moves.', told: 'Nobody is told.', undo: 'undo' }}
               confirmLabel="Mark all read"
               undo={{ action: markAlertsUnreadV2 }}
             />
@@ -103,11 +104,11 @@ export function AlertsV2({ view, read, now: nowIso, canMark, seesMoney }: { view
                 enabled={bulk}
                 action={markAlertsReadV2}
                 undo={markAlertsUnreadV2}
-                area="any"
+                area="self"
                 label="Mark"
                 suffix=" as read"
                 title="Mark the selected alerts as read?"
-                body={<p>They are marked read for the whole team, not only for you. They stay under “All”.</p>}
+                body={<p>They are marked read for you only. Your colleagues still see them as unread. They stay under “All”.</p>}
                 confirmLabel="Mark read"
                 max={100}
               >
@@ -173,7 +174,7 @@ export function AlertsV2({ view, read, now: nowIso, canMark, seesMoney }: { view
                                 hidden={{ ids: unreadIds.join(',') }}
                                 label={unreadIds.length > 1 ? `Mark ${unreadIds.length} read` : 'Mark read'}
                                 tier={1}
-                                area="any"
+                                area="self"
                                 small
                                 undo={{ action: markAlertsUnreadV2 }}
                               />
@@ -192,7 +193,7 @@ export function AlertsV2({ view, read, now: nowIso, canMark, seesMoney }: { view
             </v2.Card>
             {!canMark ? (
               <v2.Note tone="blue" title="View only">
-                Your role can read team alerts but not mark them read: the read mark is shared by the whole team.
+                Your role can read team alerts but not mark them read.
               </v2.Note>
             ) : null}
           </div>

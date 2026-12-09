@@ -30,7 +30,7 @@ export function BulkSelect({
   enabled: boolean;
   action: FormAction;
   undo: FormAction;
-  area: 'people' | 'any';
+  area: 'people' | 'any' | 'self';
   /** The button: "Dismiss" becomes "Dismiss 3 selected"; with suffix " as read", "Mark 3 selected as read". */
   label: string;
   suffix?: string;
