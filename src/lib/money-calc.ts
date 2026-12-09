@@ -71,3 +71,55 @@ export function moveAmountMinor(h: { status: string; failedFrom: string | null; 
   if (m === 'split') return h.releaseMinor + h.refundMinor;
   return h.chargedMinor;
 }
+
+// ------------------------------------------------- where the money is (1.41 M) --
+
+/**
+ * Where a pay-per-task job's money sits, in plain words, by the hold's provider (task_holds.provider, user repo
+ * migration 341). Current Plan B ('taskdrop_account'): the customer's payment settles in TaskDrop's own bank account and
+ * the worker's share is sent by hand from the Payouts page. 'razorpay_route' (Razorpay Plan B): Razorpay holds it and
+ * sends it. 'simulated' (staging): nothing real moves.
+ */
+export type MoneyPlace = {
+  /** "in TaskDrop’s bank account", completes "The money is held …". */
+  held: string;
+  /** What happens to the worker's share on release, completes "… their share is …". */
+  release: string;
+  /** True when a person must send the worker's share from Payouts. */
+  byHand: boolean;
+  /** Short "Paid with" line. */
+  paidWith: string;
+};
+
+export function moneyPlace(provider: string | null | undefined): MoneyPlace {
+  switch (provider) {
+    case 'taskdrop_account':
+      return {
+        held: 'in TaskDrop’s bank account',
+        release: 'added to Payouts, where staff send it to their bank or UPI by hand',
+        byHand: true,
+        paidWith: 'Pay per task (paid into TaskDrop’s account through Razorpay)',
+      };
+    case 'razorpay_route':
+      return {
+        held: 'by Razorpay',
+        release: 'sent by Razorpay to their bank or UPI',
+        byHand: false,
+        paidWith: 'Pay per task (Razorpay holds the money)',
+      };
+    case 'simulated':
+      return {
+        held: 'as a test (staging, no real money)',
+        release: 'marked as sent (staging test, no real money)',
+        byHand: false,
+        paidWith: 'Pay per task (staging test, no real money)',
+      };
+    default:
+      return {
+        held: 'by the payment company',
+        release: 'sent to their bank or UPI',
+        byHand: false,
+        paidWith: 'Pay per task',
+      };
+  }
+}

@@ -30,3 +30,18 @@ test('moveStatus and moveAmountMinor say what a Plan B hold is doing', () => {
   assert.equal(moveAmountMinor({ status: 'failed', failedFrom: 'release_asked', releaseMinor: 135000, refundMinor: 0, chargedMinor: 154500 }), 135000);
   assert.equal(moveAmountMinor({ status: 'split', failedFrom: null, releaseMinor: 50000, refundMinor: 40000, chargedMinor: 100000 }), 90000);
 });
+
+test('moneyPlace says where the money is for each provider', async () => {
+  const { moneyPlace } = await import('./money-calc.ts');
+  assert.equal(moneyPlace('taskdrop_account').byHand, true);
+  assert.match(moneyPlace('taskdrop_account').release, /Payouts/);
+  assert.match(moneyPlace('taskdrop_account').held, /TaskDrop/);
+  assert.equal(moneyPlace('razorpay_route').byHand, false);
+  assert.match(moneyPlace('razorpay_route').held, /Razorpay/);
+  assert.match(moneyPlace('simulated').paidWith, /no real money/);
+  assert.equal(moneyPlace(undefined).held, 'by the payment company');
+  for (const p of ['taskdrop_account', 'razorpay_route', 'simulated', null]) {
+    const w = moneyPlace(p);
+    assert.doesNotMatch(`${w.held} ${w.release} ${w.paidWith}`, /wallet|withdraw|top-?up|razorpayx/i);
+  }
+});

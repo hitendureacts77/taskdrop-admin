@@ -8,6 +8,7 @@ import { staffGate } from './staff';
 import { parseTierList } from './tiers';
 import { parseNumberInput } from './setting-input';
 import type { ActionResult } from '@/components/ConfirmAction';
+import { moneyPlace } from './money-calc';
 
 /**
  * The places the panel moves money. They go through the database's
@@ -21,10 +22,22 @@ function friendly(message: string): string {
   if (/already (paid|failed|cancelled)/i.test(message)) return 'Someone already settled this one. Refresh to see where it stands.';
   if (/no longer exists/i.test(message)) return 'That no longer exists. Refresh the page.';
   if (/admins only/i.test(message)) return 'Only admins can do this. Sign in again with an admin account.';
-  if (/invalid input value for enum (assignment_status|cancelled_by|cancel_reason)|null value in column "phase"/i.test(message)) {
-    return "The database's dispute function has a bug, so nothing was changed. Apply migration 066 (included with this update), then decide again.";
+  if (/not disputed|already closed|already finished/i.test(message)) return 'Someone already handled this one. Refresh to see where it stands.';
+  // Messages the database writes for people are plain sentences; anything technical is replaced (1.41 M).
+  if (/function|relation|column|violates|constraint|syntax|enum|null value|permission denied|PGRST|JWT/i.test(message)) {
+    return 'That didn’t work and nothing was changed. Try again in a minute; if it keeps happening, tell the developer.';
   }
-  return `The database said: ${message}`;
+  return message;
+}
+
+/** Where this job's money is held (task_holds.provider), for the words after a decision. Null for an older job. */
+async function holdProvider(supabase: Awaited<ReturnType<typeof createClient>>, taskId: string): Promise<string | null> {
+  // task_holds is newer than the generated types.
+  const from = supabase.from as unknown as (t: string) => {
+    select: (c: string) => { eq: (k: string, v: string) => { order: (k: string, o: { ascending: boolean }) => { limit: (n: number) => PromiseLike<{ data: { provider: string }[] | null }> } } };
+  };
+  const { data } = await from.call(supabase, 'task_holds').select('provider').eq('task_id', taskId).order('created_at', { ascending: false }).limit(1);
+  return data?.[0]?.provider ?? null;
 }
 
 export async function resolveDispute(_prev: ActionResult, form: FormData): Promise<ActionResult> {
@@ -49,16 +62,22 @@ export async function resolveDispute(_prev: ActionResult, form: FormData): Promi
     ...(note ? { p_note: note } : {}),
   });
   if (error) return { ok: false, message: friendly(error.message) };
+  const provider = await holdProvider(supabase, taskId);
 
   revalidatePath('/disputes');
   revalidatePath(`/tasks/${taskId}`);
   revalidatePath('/');
+  revalidatePath('/payouts');
   return {
     ok: true,
     message:
       outcome === 'worker'
-        ? 'Decided for the worker. Their share goes to their UPI or bank and the job is finished.'
-        : 'Decided for the poster. Everything they paid, service fee included, goes back to them. (If it needs a hand, it shows up in Refunds.)',
+        ? provider
+          ? `Decided for the worker. The job is finished and their share is ${moneyPlace(provider).release}. Both people are told.`
+          : 'Decided for the worker. The job is finished and both people are told.'
+        : provider
+          ? 'Decided for the customer. Everything they paid, service fee included, goes back to their card or UPI by itself. Both people are told.'
+          : 'Decided for the customer. Both people are told. If it was paid by card before pay per task, send the refund from Refunds.',
   };
 }
 
@@ -83,7 +102,7 @@ export async function cancelTaskWithRefund(_prev: ActionResult, form: FormData):
   revalidatePath('/');
   return {
     ok: true,
-    message: 'The job is cancelled and the poster is told. A job that was paid for is refunded from the Refunds page.',
+    message: 'The job is cancelled and everyone on it is told. Anything the customer paid goes back to their card or UPI by itself (Money → Pay per task moves shows it). Only a job paid by card before pay per task needs Refunds.',
   };
 }
 
@@ -188,7 +207,7 @@ export async function stopPromotion(_prev: ActionResult, form: FormData): Promis
   revalidatePath('/money');
   const owed = Number((stopped as { refund_due_minor?: number } | null)?.refund_due_minor ?? 0);
   if (owed <= 0) {
-    return { ok: true, message: 'The promotion is stopped. It had used all of its budget (or was never paid), so nothing is owed back.' };
+    return { ok: true, message: 'The promotion is stopped and the customer is told. Promotion money is not refunded, so nothing goes back.' };
   }
   const sent = await sendPromotionRefundNow(supabase, id);
   if (!sent.ok) {

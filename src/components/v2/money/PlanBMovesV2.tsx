@@ -3,12 +3,12 @@ import * as v2 from '@/components/v2/ui';
 import { Confirm } from '@/components/v2/Confirm';
 import type { PlanBMove, PlanBOverview, V2Read } from '@/lib/data/money';
 import { inr, istDate, istDateTime } from '@/lib/format';
-import { moveAmountMinor, moveStatus } from '@/lib/money-calc';
+import { moneyPlace, moveAmountMinor, moveStatus } from '@/lib/money-calc';
 import { isStaffRefusal } from '@/lib/ops-calc';
 import { isTestRow } from '@/lib/test-data';
 import { retryPlanBMove } from '@/lib/v2/money-actions';
 
-const MOVE_WORDS = { release: 'Release to worker', refund: 'Refund to poster', split: 'Split: worker and poster', none: '—' } as const;
+const MOVE_WORDS = { release: 'Release to worker', refund: 'Refund to customer', split: 'Split: worker and customer', none: '—' } as const;
 
 /**
  * "Pay per task: releases and refunds" on Earnings & escrow (design v2, New). Plan B holds that are moving,
@@ -43,18 +43,21 @@ export function PlanBMovesV2({ overview, moves, hide }: { overview: V2Read<PlanB
   const expired = all.filter((m) => m.status === 'expired');
   const failed = live.filter((m) => m.status === 'failed');
   const waitingMinor = live.filter((m) => m.status === 'release_asked').reduce((a, m) => a + moveAmountMinor(m), 0);
+  const place = moneyPlace(o?.provider);
   const testCount = (m: PlanBMove) => isTestRow({ id: m.taskId, posterId: m.posterId, userId: m.workerId, title: m.title });
 
   return (
     <>
       {title}
       <v2.Note tone="blue">
-        The server sends releases (to workers) and refunds (to posters) through Razorpay. If one fails it tries again, up to 5 times. You can retry it now: it uses
-        the same key, so it can never be paid twice.
+        {place.byHand
+          ? 'Refunds to customers go back through Razorpay by themselves. A worker’s share does not move here: on release it goes to Payouts, where staff send it by hand.'
+          : 'The server sends releases (to workers) and refunds (to customers) by itself.'}{' '}
+        If a move fails it is tried again, up to 5 times. You can retry it now: it uses the same key, so it can never be paid twice.
         {o?.paused ? <> <b>All money is paused</b>: nothing moves until it is switched back on.</> : null}
       </v2.Note>
       <v2.Grid cols={4}>
-        <v2.Tile small label="Held at Razorpay for jobs" value={inr(o?.heldMinor ?? 0)} foot="same money as escrow above" tone="gold" />
+        <v2.Tile small label={`Held ${place.held} for jobs`} value={inr(o?.heldMinor ?? 0)} foot="same money as escrow above" tone="gold" />
         <v2.Tile small label="Waiting to release" value={inr(waitingMinor)} foot={`${live.filter((m) => m.status === 'release_asked').length} asked, going out on the next run`} />
         <v2.Tile small label="Failed moves" value={failed.length} foot={failed.length ? 'retrying by themselves' : 'none'} tone={failed.length ? 'orange' : undefined} />
         <v2.Tile small label="Unpaid jobs that expired" value={expired.length} foot="last 14 days · no money taken" />
@@ -92,10 +95,11 @@ export function PlanBMovesV2({ overview, moves, hide }: { overview: V2Read<PlanB
                     title={`Retry: ${MOVE_WORDS[st.move].toLowerCase()} of ${inr(amount)}`}
                     body={
                       <>
-                        <p>Sends it to Razorpay again on the next run. It uses the same key, so it can never be paid twice.</p>
+                        <p>Tries this move again on the next run (within the hour). It uses the same key, so it can never be paid twice.</p>
                         <ul>
-                          <li>{to} gets {inr(amount)} if Razorpay accepts.</li>
-                          <li>If it fails again it stays in this list.</li>
+                          <li>{st.move === 'release' && place.byHand ? `${inr(amount)} for ${to} goes to Payouts, to send by hand.` : `${to} gets ${inr(amount)} if it goes through.`}</li>
+                          <li>{to} is told when the money moves.</li>
+                          <li>If it fails again it stays in this list. A move that went through can’t be undone.</li>
                         </ul>
                       </>
                     }

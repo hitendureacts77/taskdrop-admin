@@ -20,7 +20,10 @@ function plain(message: string): string {
   if (/admins only/i.test(message)) return 'Only admins can do this. Sign in again with an admin account.';
   if (/staff role/i.test(message)) return message;
   if (/not waiting for a retry/i.test(message)) return 'That move is no longer waiting for a retry. Refresh to see where it stands.';
-  return `The database said: ${message}`;
+  if (/function|relation|column|violates|constraint|syntax|null value|permission denied|PGRST|JWT/i.test(message)) {
+    return 'That didn’t work and nothing was changed. Try again in a minute; if it keeps happening, tell the developer.';
+  }
+  return message;
 }
 
 async function moneyFrontDoor(): Promise<string | null> {

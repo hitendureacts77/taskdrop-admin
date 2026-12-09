@@ -14,7 +14,7 @@ export function RefundsV2({ rows, all, sendRefund }: { rows: RefundOwed[] | null
     <>
       <v2.PageHeader
         title="Refunds"
-        sub="Posters’ money from cancelled jobs that still has to go back to them."
+        sub="Money from cancelled jobs paid by card before pay per task that still has to go back. Pay per task refunds go back by themselves."
         crumbs={[{ label: 'Money', href: '/money' }, { label: 'Refunds' }]}
         right={
           rows === null ? null : (
@@ -25,7 +25,7 @@ export function RefundsV2({ rows, all, sendRefund }: { rows: RefundOwed[] | null
         }
       />
       {rows === null ? (
-        <v2.SetupNotice what="Refunds owed need the server key" detail="SUPABASE_SERVICE_ROLE_KEY" />
+        <v2.SetupNotice what="This list can’t be read on this server yet. Ask the developer to finish the admin server setup." />
       ) : (
         <>
           <details className="v2-how">
@@ -79,8 +79,13 @@ export function RefundsV2({ rows, all, sendRefund }: { rows: RefundOwed[] | null
                     title={`Refund ${inr(r.dueMinor)} to ${r.poster}?`}
                     body={
                       <>
-                        <p>Razorpay sends {inr(r.dueMinor)} back to the card or UPI {r.poster} paid with. This can’t be undone.</p>
-                        {r.penaltyMinor > 0 ? <p>The worker keeps the {inr(r.penaltyMinor)} already kept for their time.</p> : null}
+                        <ul>
+                          <li>Razorpay sends {inr(r.dueMinor)} back to the card or UPI {r.poster} paid with (usually 5–7 working days).</li>
+                          {r.penaltyMinor > 0 ? <li>The worker keeps the {inr(r.penaltyMinor)} already kept for their time.</li> : null}
+                          <li>{r.poster} is told in the app once Razorpay accepts it.</li>
+                          <li>If two people press this at once, it is sent only once.</li>
+                          <li>This can’t be undone.</li>
+                        </ul>
                       </>
                     }
                     word={(r.dueMinor / 100).toFixed(2).replace(/\.00$/, '')}
