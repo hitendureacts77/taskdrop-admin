@@ -84,7 +84,7 @@ export async function getDisputes(): Promise<DisputeRow[]> {
       taskId: r.id,
       title: r.title,
       posterId: r.poster_id,
-      poster: names.get(r.poster_id) ?? 'Poster',
+      poster: names.get(r.poster_id) ?? 'Customer',
       workerId: a?.worker_id ?? null,
       worker: a ? names.get(a.worker_id) ?? 'Worker' : null,
       escrowMinor: Number(a?.escrow_minor ?? 0),

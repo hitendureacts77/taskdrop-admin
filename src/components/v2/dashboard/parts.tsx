@@ -43,11 +43,11 @@ type Stat = { label: string; v: number; href: string; foot?: string; title?: str
  * "Online now" in the Right now strip already says who is using the app.
  */
 export function TodayStats({ today, order }: { today: TodayCounts; order: 'money' | 'sales' }) {
-  const finished: Stat = { label: order === 'sales' ? 'Finished today' : 'Jobs finished today', v: today.jobsFinished, href: '/tasks?filter=finished_today' };
+  const finished: Stat = { label: order === 'sales' ? 'Finished today' : 'Tasks finished today', v: today.jobsFinished, href: '/tasks?filter=finished_today' };
   const rest: Stat[] = [
-    { label: 'Jobs posted today', v: today.jobsPosted, href: '/tasks?filter=posted_today' },
+    { label: 'Tasks posted today', v: today.jobsPosted, href: '/tasks?filter=posted_today' },
     { label: 'New people today', v: today.newPeople, href: '/users?filter=new_today' },
-    { label: 'Waiting for poster’s OK', v: today.waitingApproval, href: '/tasks?filter=waiting' },
+    { label: 'Waiting for the customer’s OK', v: today.waitingApproval, href: '/tasks?filter=waiting' },
   ];
   const tiles = order === 'sales' ? [...rest, finished] : [finished, ...rest];
   return (

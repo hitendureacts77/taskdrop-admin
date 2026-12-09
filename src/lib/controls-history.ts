@@ -54,7 +54,7 @@ const LABEL: Record<string, string> = {
 
 export const historyLabel = (key: string) => LABEL[key] ?? key.replace(/_/g, ' ');
 
-const WORDS: Record<string, string> = { true: 'On', false: 'Off', null: 'None', none: 'None', plan_b: 'Pay per task', wallet: 'Wallet', simulated: 'Test (no real money)', razorpay: 'Razorpay', taskdrop_account: "Plan B (TaskDrop's bank account)", razorpay_route: 'Razorpay Plan B', manual_bank: 'Paid by hand from the bank', razorpayx: 'RazorpayX sends it', info: 'Information', warning: 'Warning', critical: 'Serious' };
+const WORDS: Record<string, string> = { true: 'On', false: 'Off', null: 'None', none: 'None', plan_b: 'Pay per task', wallet: 'Old wallet (ended)', simulated: 'Test (no real money)', razorpay: 'Razorpay', taskdrop_account: "Plan B (TaskDrop's bank account)", razorpay_route: 'Razorpay Plan B', manual_bank: 'Paid by hand from the bank', razorpayx: 'RazorpayX sends it', info: 'Information', warning: 'Warning', critical: 'Serious' };
 
 /** A stored value in a word or two. */
 export function historyValue(v: unknown): string {

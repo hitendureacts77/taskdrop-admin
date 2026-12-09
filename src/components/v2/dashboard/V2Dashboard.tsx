@@ -63,9 +63,9 @@ export function V2Dashboard({
   const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString('en-IN')} ${n === 1 ? one : many}`;
 
   const split = !e ? [] : [
-    { k: 'worker_commission', label: 'Commission', hint: `${commissionPct} of each job price`, v: e.today.commission },
-    { k: 'poster_fee', label: 'Service fee', hint: `${feePct} extra posters pay`, v: e.today.fee },
-    { k: 'ad_revenue', label: 'Promotions', hint: 'posters paying to show higher', v: e.today.promotions },
+    { k: 'worker_commission', label: 'Commission', hint: `${commissionPct} of each task price`, v: e.today.commission },
+    { k: 'poster_fee', label: 'Service fee', hint: `${feePct} extra customers pay`, v: e.today.fee },
+    { k: 'ad_revenue', label: 'Promotions', hint: 'customers paying to show higher', v: e.today.promotions },
     { k: 'adjustment', label: 'Corrections', hint: 'manual fixes', v: e.today.other },
   ];
   const splitMax = Math.max(1, ...split.map((s) => Math.abs(s.v)));
@@ -109,7 +109,7 @@ export function V2Dashboard({
             <>
               <Delta current={e.today.total} previous={e.yesterday} versus="yesterday" />
               <br />
-              In total{since ? ` since ${since}` : ''}: <b>{inr(d.allTime.total)}</b> from {plural(d.allTime.orders, 'finished job')}, plus promotions
+              In total{since ? ` since ${since}` : ''}: <b>{inr(d.allTime.total)}</b> from {plural(d.allTime.orders, 'finished task')}, plus promotions
               <br />
               <Link href="/money/entries?when=today">Today’s entries</Link> · <Link href="/money">All earnings</Link>
             </>
@@ -117,21 +117,21 @@ export function V2Dashboard({
         /> : <v2.Card title="TaskDrop’s earnings today"><BoxFailed /></v2.Card>}
         {d.escrow && d.settings ? <v2.Tile
           tone="gold"
-          label="Held in escrow now"
+          label="Held by TaskDrop now"
           value={inr(escrowMinor)}
           foot={
             <>
-              {plural(fundedCount, 'job')}. Worker gets {workerPct}, TaskDrop keeps {commissionPct} + the {feePct} service fee.
+              {plural(fundedCount, 'task')}. Worker gets {workerPct}, TaskDrop keeps {commissionPct} + the {feePct} service fee.
               {unfundedCount ? (
                 <>
-                  <br />+ {plural(unfundedCount, 'hired job')} not paid for yet ({inr(unfundedMinor)})
+                  <br />+ {plural(unfundedCount, 'hired task')} not paid for yet ({inr(unfundedMinor)})
                 </>
               ) : null}
               <br />
-              <Link href="/tasks?filter=escrow">See the {plural(fundedCount, 'job')}</Link>
+              <Link href="/tasks?filter=escrow">See the {plural(fundedCount, 'task')}</Link>
             </>
           }
-        /> : <v2.Card title="Held in escrow now"><BoxFailed /></v2.Card>}
+        /> : <v2.Card title="Held by TaskDrop now"><BoxFailed /></v2.Card>}
       </v2.Grid>
 
       {d.today ? <TodayStats today={d.today} order="money" /> : <v2.Card title="Today"><BoxFailed /></v2.Card>}
@@ -189,7 +189,7 @@ export function V2Dashboard({
           }
         >
           {d.movements ? <v2.DataTable
-            columns={[{ label: 'When' }, { label: 'What happened' }, { label: 'Job or person' }, { label: 'Amount', right: true }, { label: 'Status' }]}
+            columns={[{ label: 'When' }, { label: 'What happened' }, { label: 'Task or person' }, { label: 'Amount', right: true }, { label: 'Status' }]}
             rows={movements.map(({ m, test }, i) => ({
               key: `${m.at}-${i}`,
               href: m.href ?? undefined,
@@ -219,7 +219,7 @@ export function V2Dashboard({
 
       {hideTest ? (
         <p className="wp4-foot">
-          Test data is hidden from the lists and escrow above. Earnings, today’s counts and the Right now numbers are added up by the database and still include it.
+          Test data is hidden from the lists and held money above. Earnings, today’s counts and the Right now numbers are added up by the database and still include it.
         </p>
       ) : null}
     </>

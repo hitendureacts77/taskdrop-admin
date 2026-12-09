@@ -32,8 +32,8 @@ export function auditPersonId(r: AuditTargetRow): string | null {
 const TABLE_WORDS: Record<string, [insert: string, update: string, del: string]> = {
   user_suspensions: ['Suspended them', 'Changed their suspension', 'Removed a suspension'],
   user_roles: ['Gave them a role', 'Changed their role', 'Took a role away'],
-  wallet_adjustments: ['Changed their wallet', 'Changed a wallet change', 'Removed a wallet change'],
-  payouts: ['Withdrawal added', 'Withdrawal changed', 'Withdrawal removed'],
+  wallet_adjustments: ['Changed their old wallet (ended)', 'Changed an old wallet change (ended)', 'Removed an old wallet change (ended)'],
+  payouts: ['Old withdrawal added (ended)', 'Old withdrawal changed (ended)', 'Old withdrawal removed (ended)'],
   crm_broadcasts: ['Sent them a message', 'Changed a sent message', 'Removed a sent message'],
 };
 

@@ -111,7 +111,7 @@ function Actions({ row, kind, noun, others }: { row: CatalogRow; kind: CatalogKi
         trigger="Rename"
         tone="quiet"
         title={`Rename “${row.label}”?`}
-        consequence={`The new name shows in the app and replaces the old one on every profile and job that uses this ${noun}. The change is written to the audit log.`}
+        consequence={`The new name shows in the app and replaces the old one on every profile and task that uses this ${noun}. The change is written to the audit log.`}
         field={{ name: 'label', label: 'New name', required: true, defaultValue: row.label }}
         confirmLabel="Rename"
       />
@@ -179,7 +179,7 @@ function Actions({ row, kind, noun, others }: { row: CatalogRow; kind: CatalogKi
             trigger="Hide"
             tone="danger"
             title={`Hide “${row.label}”?`}
-            consequence={`The app stops offering it and refuses it when typed. Profiles and jobs that already use it are not changed, and you can unhide it any time.`}
+            consequence={`The app stops offering it and refuses it when typed. Profiles and tasks that already use it are not changed, and you can unhide it any time.`}
             confirmLabel="Hide it"
           />
         )

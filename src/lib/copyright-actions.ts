@@ -49,7 +49,7 @@ export async function logNotice(_prev: ActionResult, form: FormData): Promise<Ac
   if (!/\S+@\S+\.\S+/.test(email)) return { ok: false, message: 'That email address looks wrong.' };
   // A link from the app (?task=…), from this panel (/tasks/…, /users/…), or a bare id.
   const taskId = job ? job.match(UUID_IN)?.[0] ?? null : null;
-  if (job && !taskId) return { ok: false, message: 'Paste the job’s link or id, or leave it empty.' };
+  if (job && !taskId) return { ok: false, message: 'Paste the task’s link or id, or leave it empty.' };
   const personId = person ? person.match(UUID_IN)?.[0] ?? null : null;
   if (person && !personId) return { ok: false, message: 'Paste the person’s People page link or id, or leave it empty.' };
 

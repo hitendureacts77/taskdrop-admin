@@ -35,8 +35,8 @@ export function LogNoticeForm() {
       </label>
       <label className="confirm-field" htmlFor={`${id}-job`}>
         <span>The job it is on</span>
-        <input id={`${id}-job`} name="job" className="field" maxLength={300} autoComplete="off" placeholder="Paste the job link or id" />
-        <small>Needed to take down a job’s photo or post. The person who posted it is filled in from the job.</small>
+        <input id={`${id}-job`} name="job" className="field" maxLength={300} autoComplete="off" placeholder="Paste the task link or id" />
+        <small>Needed to take down a task’s photo or post. The person who posted it is filled in from the task.</small>
       </label>
       <label className="confirm-field" htmlFor={`${id}-person`}>
         <span>Or the person, for a profile photo</span>

@@ -44,7 +44,7 @@ export const SETTING_LABELS: Record<string, string> = {
   money_payout_rail: 'How workers are paid out',
   payout_method: 'Old setting: how withdrawals were paid (no longer used)',
   platform_commission_bps: 'TaskDrop commission',
-  poster_fee_bps: 'Poster service fee',
+  poster_fee_bps: 'Customer service fee',
   clearing_days: 'Old setting: days before earnings could be withdrawn (no longer used)',
   review_days: 'Days to check the work',
   search_semantic_min: 'Search match strictness',
@@ -87,7 +87,7 @@ const KEY_LABELS: Record<string, string> = {
   reason: 'Reason',
   amount_minor: 'Amount',
   worker_paid_minor: 'Worker gets',
-  poster_refunded_minor: 'Poster gets back',
+  poster_refunded_minor: 'Customer gets back',
   value: 'Value',
   active: 'Active',
   ends_at: 'Ends',
@@ -233,7 +233,7 @@ export function auditSentence(r: AuditWordsRow, events: Record<string, string>):
   if (r.table === 'worker_payouts' && EXTRA_EVENT_WORDS[r.action]) return EXTRA_EVENT_WORDS[r.action]!;
   if (r.table === 'dispute_decisions') {
     const outcome = obj(r.after)?.outcome;
-    if (verb === 'INSERT') return outcome === 'worker' ? 'Decided a dispute: pay the worker' : outcome === 'poster' ? 'Decided a dispute: refund the poster' : 'Decided a dispute';
+    if (verb === 'INSERT') return outcome === 'worker' ? 'Decided a dispute: pay the worker' : outcome === 'poster' ? 'Decided a dispute: refund the customer' : 'Decided a dispute';
     return verb === 'DELETE' ? 'Removed a dispute decision' : 'Changed a dispute decision';
   }
   if (r.table === 'user_suspensions') return verb === 'INSERT' ? 'Suspended a person' : verb === 'DELETE' ? 'Removed a suspension' : 'Changed a suspension';

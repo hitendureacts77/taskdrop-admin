@@ -22,7 +22,7 @@ export type LiveLine = {
 export type LiveGroup = 'people' | 'tasks' | 'money' | 'help';
 
 export const LIVE_GROUPS: { value: LiveGroup; label: string }[] = [
-  { value: 'tasks', label: 'Jobs' },
+  { value: 'tasks', label: 'Tasks' },
   { value: 'money', label: 'Money' },
   { value: 'people', label: 'People' },
   { value: 'help', label: 'Help & safety' },
@@ -33,7 +33,7 @@ const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFi
 
 function job(s: Record<string, unknown>): string {
   const t = str(s.title);
-  return t ? `“${t}”` : 'a job';
+  return t ? `“${t}”` : 'a task';
 }
 
 function amount(s: Record<string, unknown>, prefix = ' · '): string {
@@ -46,7 +46,7 @@ const TASK_STATUS: Record<string, { text: (j: string) => string; icon: string; t
   LOCKED: { text: (j) => `A worker was chosen for ${j}`, icon: 'check', tone: 'green' },
   TASK_STARTED: { text: (j) => `Work started on ${j}`, icon: 'bolt', tone: 'blue' },
   OVERDUE: { text: (j) => `${j} is overdue`, icon: 'clock', tone: 'gold' },
-  WORK_DONE: { text: (j) => `Work on ${j} is done, waiting for the poster’s OK`, icon: 'clock', tone: 'blue' },
+  WORK_DONE: { text: (j) => `Work on ${j} is done, waiting for the customer’s OK`, icon: 'clock', tone: 'blue' },
   REVISION_REQUESTED: { text: (j) => `The poster asked for changes on ${j}`, icon: 'refresh', tone: 'gold' },
   COMPLETED: { text: (j) => `The poster approved ${j}`, icon: 'check', tone: 'green' },
   AUTO_COMPLETED: { text: (j) => `${j} was approved automatically`, icon: 'check', tone: 'green' },

@@ -60,7 +60,7 @@ export async function getPromotions(limit = 100, opts: { hideTest?: boolean } = 
   return rows.map((r) => ({
     id: r.id,
     taskId: r.task_id,
-    title: one(r.tasks)?.title ?? 'Job',
+    title: one(r.tasks)?.title ?? 'Task',
     userId: r.user_id,
     user: names.get(r.user_id) ?? 'Someone',
     amountMinor: Number(r.amount_minor),

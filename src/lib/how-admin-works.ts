@@ -36,7 +36,7 @@ export const LOOK_SALES = 'Sales can look at people, tasks, customers and leads.
 
 /** The five staff roles and what each can change (staff-roles.ts, and the area reports P, M, C, T). */
 export const ROLE_ROWS: RoleRow[] = [
-  { role: 'Admin', change: [{ text: 'Everything: people, settings, switches, the team, deleting accounts' }, { text: 'refunds, disputes, payouts and promotions', money: true }] },
+  { role: 'Admin', change: [{ text: 'Everything: people, settings, switches, the team, deleting accounts' }, { text: 'Refunds, disputes, payouts and promotions', money: true }] },
   { role: 'Finance', change: [{ text: 'Refunds, disputes, worker payouts, the money check, stopping a promotion', money: true }] },
   { role: 'Support', change: [{ text: 'Help requests, notes and tags, warn and suspend, flagged content, copyright, birth dates, saved replies, the feedback board, skills and categories' }] },
   { role: 'Sales', change: [{ text: 'The same as Support, except fixing a birth date' }] },

@@ -69,7 +69,7 @@ test.describe('dashboard: (b) admin → customer and (c) customer → admin', ()
         const w = await adminAs(browser, 'finance');
         await w.page.goto('/');
         await settle(w.page);
-        const t = await w.page.locator('.v2-tile, [class*="tile"]').filter({ hasText: 'Held in escrow now' }).first().innerText().catch(() => '');
+        const t = await w.page.locator('.v2-tile, [class*="tile"]').filter({ hasText: 'Held by TaskDrop now' }).first().innerText().catch(() => '');
         const ev = await shot(w.page, AREA, `escrow-tile-${Date.now() % 1000}`);
         await w.context.close();
         return { value: rupees(t), text: t.replace(/\s+/g, ' '), ev };

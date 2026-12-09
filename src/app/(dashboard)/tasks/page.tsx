@@ -9,7 +9,7 @@ import { staffCanSee } from '@/lib/staff-roles';
 import { isTestJob } from '@/lib/test-data';
 import { getHideTestData, getV2 } from '@/lib/v2-gate-server';
 
-export const metadata = { title: 'Jobs' };
+export const metadata = { title: 'Tasks' };
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);

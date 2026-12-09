@@ -26,10 +26,10 @@ export type UsersData = {
 export const INTRO: Partial<Record<UserFilter, string>> = {
   new_today: 'Signed up today (Indian time).',
   available: 'Workers who switched on “available now” and haven’t switched off.',
-  workers: 'People who finished worker sign-up and can quote for jobs.',
+  workers: 'People who finished worker sign-up and can quote for tasks.',
   admins: 'People who can open this panel.',
   suspended: 'People who can’t sign in right now.',
-  deleted: 'Accounts that were deleted, by the person or by an admin. Their paid jobs and money records stay.',
+  deleted: 'Accounts that were deleted, by the person or by an admin. Their paid tasks and money records stay.',
 };
 
 export function UsersView({ d }: { d: UsersData }) {
@@ -58,7 +58,7 @@ export function UsersView({ d }: { d: UsersData }) {
       <PageHeader
         crumbs={[{ label: 'People' }]}
         title="People"
-        sub="Everyone who uses TaskDrop, as a poster, a worker or both. Click a name to see their jobs."
+        sub="Everyone who uses TaskDrop, as a customer, a worker or both. Click a name to see their tasks."
         right={
           <span className="head-controls">
             <SearchBox
@@ -140,7 +140,7 @@ export function UsersView({ d }: { d: UsersData }) {
                     <td className="td">
                       <span className="pill-row">
                         {u.isWorker ? <Pill tone="blue">Worker</Pill> : null}
-                        <Pill tone="grey">Poster</Pill>
+                        <Pill tone="grey">Customer</Pill>
                         {u.availableNow ? <Pill tone="green">Available now</Pill> : null}
                         {d.suspended[u.id] !== undefined ? <Pill tone="red" title={d.suspended[u.id]}>Suspended</Pill> : null}
                         {u.deletedAt ? <Pill tone="grey">Deleted</Pill> : null}

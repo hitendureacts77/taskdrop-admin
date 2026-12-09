@@ -358,7 +358,7 @@ export async function getPromotionRoi(from: string, to: string): Promise<Read<Pr
 
 // ------------------------------------------------------ reconciliation --
 
-export type ReconcileRow = { code: string; severity: string; refType: string; refId: string; amountMinor: number | null; at: string | null; detail: string; /** Which job, person or payment the line is about (A1-3). */ subject?: string; href?: string | null };
+export type ReconcileRow = { code: string; severity: string; refType: string; refId: string; amountMinor: number | null; at: string | null; detail: string; /** Which task, person or payment the line is about (A1-3). */ subject?: string; href?: string | null };
 
 export async function getReconcile(from: string, to: string): Promise<Read<ReconcileRow[]>> {
   return rpc('admin_reconcile', { p_from: from, p_to: to }, [], (rows) =>

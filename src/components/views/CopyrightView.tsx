@@ -20,7 +20,7 @@ const STATUS: Record<NoticeStatus, { label: string; tone: Tone }> = {
 };
 
 const REMOVED: Record<NonNullable<Notice['removedWhat']>, string> = {
-  media: 'Job photo or video',
+  media: 'Task photo or video',
   listing: 'Whole post',
   avatar: 'Profile photo',
 };
@@ -108,7 +108,7 @@ function NoticeTable({ title, rows, at, today, empty, canAct }: { title: string;
                   <td className="td small">
                     {n.taskId ? (
                       <Link href={`/tasks/${n.taskId}`} className="block">
-                        {n.taskTitle ?? 'Job'}
+                        {n.taskTitle ?? 'Task'}
                       </Link>
                     ) : null}
                     {n.uploaderId ? (
@@ -156,10 +156,10 @@ function Actions({ n, today }: { n: Notice; today: string }) {
           <ConfirmAction
             action={takeDown}
             hidden={{ id: n.id, what: 'media' }}
-            trigger="Take down the job’s photo or video"
+            trigger="Take down the task’s photo or video"
             tone="danger"
-            title="Take down this job’s photo or video?"
-            consequence={<>The file is detached from the job, so only {who} can still see it, and {who} is told why. It can be put back after a valid counter-notice.</>}
+            title="Take down this task’s photo or video?"
+            consequence={<>The file is detached from the task, so only {who} can still see it, and {who} is told why. It can be put back after a valid counter-notice.</>}
             field={{ name: 'note', label: 'Note (optional)', placeholder: 'e.g. matches their original photo' }}
             confirmLabel="Take it down"
           />
@@ -189,7 +189,7 @@ function Actions({ n, today }: { n: Notice; today: string }) {
           />
         ) : null}
         {!n.can.media && !n.can.listing && !n.can.avatar ? (
-          <span className="muted small">Nothing linked can be taken down. Log it again with the job or person, or reject it.</span>
+          <span className="muted small">Nothing linked can be taken down. Log it again with the task or person, or reject it.</span>
         ) : null}
         <ConfirmAction
           action={rejectNotice}

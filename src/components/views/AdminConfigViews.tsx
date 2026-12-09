@@ -259,7 +259,7 @@ export function TeamView({
 
       <Card
         title="What each role can do"
-        sub="Enforced by the database, not just this panel. Everyone can see everything and switch their own alerts. Alerts are an in-app notification and phone push: withdrawals and disputes go to Admin and Finance, help requests to Admin and Support. Sales has no alerts."
+        sub="Enforced by the database, not just this panel. Everyone can see everything and switch their own alerts. Alerts are an in-app notification and phone push: disputes and money problems go to Admin and Finance, help requests to Admin and Support. Sales has no alerts."
         flush
       >
         <div className="table-wrap">
@@ -443,7 +443,7 @@ export function IntegrationsView({ i }: { i: Integrations }) {
         </Integration>
 
         <Integration icon="money" name="Razorpay payments" status={i.lastPayment ? 'Receiving' : i.serviceKey ? 'No payments yet' : 'Unknown'} tone={i.lastPayment ? 'green' : 'grey'}>
-          <p>Posters pay for jobs, top-ups and promotions through Razorpay checkout.</p>
+          <p>Customers pay for tasks and promotions through Razorpay checkout.</p>
           <dl className="mini-kv">
             <dt>Last payment</dt>
             <dd>{i.lastPayment ? `${timeAgo(i.lastPayment)} · ${istDateTime(i.lastPayment)}` : '—'}</dd>
@@ -574,8 +574,8 @@ function describe(r: AuditRow): string {
   if (r.table === 'payouts') {
     const a = r.after as { status?: string } | null;
     const b = r.before as { status?: string } | null;
-    if (verb === 'UPDATE' && a?.status && b?.status && a.status !== b.status) return `Withdrawal ${b.status} → ${a.status}`;
-    if (verb === 'INSERT') return !a?.status || a.status === 'requested' ? 'Withdrawal requested' : `Withdrawal added as ${a.status}`;
+    if (verb === 'UPDATE' && a?.status && b?.status && a.status !== b.status) return `Old withdrawal ${b.status} → ${a.status}`;
+    if (verb === 'INSERT') return !a?.status || a.status === 'requested' ? 'Old withdrawal requested' : `Old withdrawal added as ${a.status}`;
   }
   // A staff action (admin_log_event): say what it was, not "Changed event".
   if (r.table === 'event') return EVENT_WORDS[r.action] ?? r.action.replace(/[._]/g, ' ');

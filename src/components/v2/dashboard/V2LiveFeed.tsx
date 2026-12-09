@@ -14,7 +14,7 @@ import * as v2 from '../ui';
 /**
  * Admin v2 live feed: plain sentences, newest first, each opening what it is
  * about. Filters (Money only for roles that see money), Pause / Resume with the
- * held count, and "Hide test data" leaves out fake seed people and [e2e] jobs.
+ * held count, and "Hide test data" leaves out fake seed people and [e2e] tasks.
  */
 
 const str = (v: unknown) => (typeof v === 'string' ? v : null);
@@ -103,7 +103,7 @@ export function V2LiveFeed({ limit = 25 }: { limit?: number }) {
         </ul>
       ) : (
         <v2.Empty title={group === 'all' ? 'Quiet for now' : 'Nothing of this kind yet'} icon="check">
-          New sign-ups, jobs, quotes and help requests show up here the moment they happen.
+          New sign-ups, tasks, quotes and help requests show up here the moment they happen.
         </v2.Empty>
       )}
     </v2.Card>

@@ -190,7 +190,7 @@ export const PAGE_HELP: Record<string, PageHelp> = {
     who: 'Read only. Sales does not see this page.',
   },
   '/settings/health': {
-    what: 'Whether TaskDrop itself is running well: the app, its jobs that run on a timer, and errors.',
+    what: 'Whether TaskDrop itself is running well: the app, its background jobs that run on a timer, and errors.',
     todo: 'Look only. If something is red for a long time, tell your developer.',
     who: 'Read only. Sales does not see this page.',
   },

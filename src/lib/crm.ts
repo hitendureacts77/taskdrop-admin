@@ -97,7 +97,7 @@ export function describeCriteria(c: Criteria, tags: Tag[]): string {
   if (c.joined_within_days) parts.push(`joined in the last ${c.joined_within_days} day${c.joined_within_days === 1 ? '' : 's'}`);
   if (c.inactive_days) parts.push(`not seen for ${c.inactive_days}+ days`);
   if (c.tag_id) parts.push(`tagged “${tags.find((t) => t.id === c.tag_id)?.name ?? 'a deleted tag'}”`);
-  if (c.never_posted) parts.push('never posted a job');
+  if (c.never_posted) parts.push('never posted a task');
   if (c.available_now) parts.push('available now');
   if (c.include_suspended) parts.push('including suspended');
   if (c.platform) parts.push(`on ${PLATFORM_LABEL[c.platform]}`);
@@ -241,11 +241,11 @@ export async function getTimeline(userId: string, joinedAt: string): Promise<Tim
     supabase.from('crm_broadcasts').select('id, title, sent_at').eq('to_user', userId).order('sent_at', { ascending: false }).limit(10),
   ]);
   const ev: TimelineEvent[] = [{ at: joinedAt, label: 'Joined TaskDrop', tone: 'green' }];
-  for (const t of (posted.data ?? []) as { id: string; title: string; created_at: string }[]) ev.push({ at: t.created_at, label: 'Posted a job', detail: t.title, href: `/tasks/${t.id}`, tone: 'blue' });
+  for (const t of (posted.data ?? []) as { id: string; title: string; created_at: string }[]) ev.push({ at: t.created_at, label: 'Posted a task', detail: t.title, href: `/tasks/${t.id}`, tone: 'blue' });
   type W = { created_at: string; tasks: { id: string; title: string } | { id: string; title: string }[] | null };
   for (const a of (worked.data ?? []) as unknown as W[]) {
     const t = Array.isArray(a.tasks) ? a.tasks[0] : a.tasks;
-    if (t) ev.push({ at: a.created_at, label: 'Was hired for a job', detail: t.title, href: `/tasks/${t.id}`, tone: 'blue' });
+    if (t) ev.push({ at: a.created_at, label: 'Was hired for a task', detail: t.title, href: `/tasks/${t.id}`, tone: 'blue' });
   }
   for (const r of (reviews.data ?? []) as { rating: number; about_role: string; created_at: string; task_id: string }[]) {
     ev.push({ at: r.created_at, label: `Got a ${r.rating}★ review as a ${r.about_role}`, href: `/tasks/${r.task_id}`, tone: r.rating >= 4 ? 'green' : r.rating <= 2 ? 'red' : 'grey' });
@@ -482,7 +482,7 @@ export async function exportCsv(ids: string[], opts: { role: StaffRole; hideMone
     const email = contacts[i]?.email ?? '';
     const phone = contacts[i]?.phone ?? '';
     if (opts.hideTest && isTestPerson({ id: r.id, name: r.name, phone })) continue;
-    lines.push([r.name, r.isWorker ? 'Worker' : 'Poster', r.place ?? '', csvDay(r.joinedAt), csvDay(r.lastSeenAt), r.tags.map((t) => t.name).join('; '), r.suspended ? 'Yes' : 'No', r.owner?.name ?? '', ...(service ? exportContactCells(opts.role, email, phone) : []), r.id]);
+    lines.push([r.name, r.isWorker ? 'Worker' : 'Customer', r.place ?? '', csvDay(r.joinedAt), csvDay(r.lastSeenAt), r.tags.map((t) => t.name).join('; '), r.suspended ? 'Yes' : 'No', r.owner?.name ?? '', ...(service ? exportContactCells(opts.role, email, phone) : []), r.id]);
   }
   return { csv: toCsv(head, lines), count: lines.length };
 }

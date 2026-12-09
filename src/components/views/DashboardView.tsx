@@ -54,9 +54,9 @@ export function DashboardView({ d, health, devices }: { d: DashboardData; health
     {
       n: d.held.refundsCount ?? 0,
       icon: 'undo',
-      title: d.held.refundsCount === null ? 'Refunds: add the server key to see them' : `${d.held.refundsCount} refund${d.held.refundsCount === 1 ? '' : 's'} owed to posters`,
+      title: d.held.refundsCount === null ? 'Refunds: add the server key to see them' : `${d.held.refundsCount} refund${d.held.refundsCount === 1 ? '' : 's'} owed to customers`,
       sub: d.held.refundsOwed ? <>
-          <Money minor={d.held.refundsOwed} /> from cancelled jobs.
+          <Money minor={d.held.refundsOwed} /> from cancelled tasks.
         </> : 'Nothing owed.',
       href: '/refunds',
       cta: 'Review',
@@ -110,7 +110,7 @@ export function DashboardView({ d, health, devices }: { d: DashboardData; health
                 <span className="tile-cap">In total{since ? ` · since ${since}` : ''}</span>
                 <Money minor={d.allTime.total} className="tile-num" />
                 <span className="tile-note">
-                  From {d.allTime.orders.toLocaleString('en-IN')} finished job{d.allTime.orders === 1 ? '' : 's'}, plus promotions
+                  From {d.allTime.orders.toLocaleString('en-IN')} finished task{d.allTime.orders === 1 ? '' : 's'}, plus promotions
                 </span>
               </div>
             </div>
@@ -128,33 +128,33 @@ export function DashboardView({ d, health, devices }: { d: DashboardData; health
         <ClickCard className="tile tile-escrow" href="/tasks?filter=escrow">
           <div className="tile-body">
             <div className="tile-label">
-              <Icon name="shield" size={18} /> Held in escrow now
+              <Icon name="shield" size={18} /> Held by TaskDrop now
             </div>
             <Money minor={escrowMinor} className="tile-num" />
             <p className="tile-text">
-              Posters’ money for <strong>{fundedCount} job{fundedCount === 1 ? '' : 's'}</strong>. It sits in TaskDrop’s account but is not TaskDrop’s:
+              Customers’ money for <strong>{fundedCount} task{fundedCount === 1 ? '' : 's'}</strong>. It sits in TaskDrop’s account but is not TaskDrop’s:
               when the poster approves, the worker gets {workerPct} and TaskDrop keeps {commissionPct} plus the service fee.
             </p>
             {unfundedCount ? (
               <p className="tile-note">
-                + {unfundedCount} hired job{unfundedCount === 1 ? '' : 's'} not paid for yet (<Money minor={unfundedMinor} />)
+                + {unfundedCount} hired task{unfundedCount === 1 ? '' : 's'} not paid for yet (<Money minor={unfundedMinor} />)
               </p>
             ) : null}
           </div>
           <div className="tile-foot">
             <Link href="/tasks?filter=escrow">
-              See the {fundedCount} job{fundedCount === 1 ? '' : 's'} <Icon name="arrow" size={14} />
+              See the {fundedCount} task{fundedCount === 1 ? '' : 's'} <Icon name="arrow" size={14} />
             </Link>
           </div>
         </ClickCard>
       </div>
 
       <div className="stats">
-        <StatLink href="/tasks?filter=finished_today" icon="check" label="Jobs finished today" value={d.today.jobsFinished} />
-        <StatLink href="/tasks?filter=posted_today" icon="jobs" label="Jobs posted today" value={d.today.jobsPosted} />
+        <StatLink href="/tasks?filter=finished_today" icon="check" label="Tasks finished today" value={d.today.jobsFinished} />
+        <StatLink href="/tasks?filter=posted_today" icon="jobs" label="Tasks posted today" value={d.today.jobsPosted} />
         <StatLink href="/users?filter=new_today" icon="people" label="New people today" value={d.today.newPeople} />
         <StatLink href="/users?filter=available" icon="bolt" label="Workers available now" value={d.today.availableNow} sub="Older “available now” setting" hint="This counts only people who have the older “available now” setting switched on, which the app no longer asks for, so it is often 0. “Online now” (Right now strip) counts everyone who used the app in the last 3 minutes." />
-        <StatLink href="/tasks?filter=waiting" icon="clock" label="Waiting for poster’s OK" value={d.today.waitingApproval} />
+        <StatLink href="/tasks?filter=waiting" icon="clock" label="Waiting for the customer’s OK" value={d.today.waitingApproval} />
       </div>
 
       <div className="grid-main-side">
@@ -188,9 +188,9 @@ export function DashboardView({ d, health, devices }: { d: DashboardData; health
         <Card title="Where today’s money came from" sub="The three ways TaskDrop earns. Tap one to see the entries.">
           <ul className="split-list">
             {[
-              { k: 'worker_commission', label: 'Commission', hint: `${commissionPct} of the job price, taken when the poster approves`, v: e.today.commission, c: CHART_COLORS.commission },
-              { k: 'poster_fee', label: 'Service fee', hint: `${feePct} extra that posters pay on top`, v: e.today.fee, c: CHART_COLORS.fee },
-              { k: 'ad_revenue', label: 'Promotions', hint: 'Posters paying to show their job higher', v: e.today.promotions, c: CHART_COLORS.promotions },
+              { k: 'worker_commission', label: 'Commission', hint: `${commissionPct} of the task price, taken when the customer approves`, v: e.today.commission, c: CHART_COLORS.commission },
+              { k: 'poster_fee', label: 'Service fee', hint: `${feePct} extra that customers pay on top`, v: e.today.fee, c: CHART_COLORS.fee },
+              { k: 'ad_revenue', label: 'Promotions', hint: 'Customers paying to show their task higher', v: e.today.promotions, c: CHART_COLORS.promotions },
               ...(e.today.other ? [{ k: 'adjustment', label: 'Corrections', hint: 'Manual fixes to the books', v: e.today.other, c: '#6b6b6b' }] : []),
             ].map((row) => (
               <li key={row.k}>
@@ -254,7 +254,7 @@ export function DashboardView({ d, health, devices }: { d: DashboardData; health
                 <tr>
                   <th className="th">When</th>
                   <th className="th">What happened</th>
-                  <th className="th">Job or person</th>
+                  <th className="th">Task or person</th>
                   <th className="th num">Amount</th>
                   <th className="th">Status</th>
                 </tr>

@@ -103,7 +103,7 @@ const BLOCKER_FOR_ADMIN: Record<string, (first: string) => string> = {
   PAYOUT: (f) => `A payment is still on its way to ${f}.`,
   TASKS_ACTIVE: (f) => `A job ${f} posted is in progress or in dispute.`,
   TASKS_FUNDED: (f) => `An open job ${f} posted is already paid for. Cancel it so the money goes back to them.`,
-  WORK_ACTIVE: (f) => `${f} is working on a job right now.`,
+  WORK_ACTIVE: (f) => `${f} is working on a task right now.`,
   PROMOTION: (f) => `A promotion of ${f}’s is still running or not settled yet.`,
   PAYMENT_PENDING: (f) => `A payment ${f} started in the last hour is still going through.`,
 };
@@ -135,7 +135,7 @@ export function DeleteAccountCard({ userId, name, blockers }: { userId: string; 
           consequence={
             <>
               {first} is signed out everywhere and their name, photo, contact details, saved payment details and sign-in methods are removed.
-              Jobs that went ahead and payments stay, shown as “Deleted user”. <strong>This can’t be undone.</strong> Their phone
+              Tasks that went ahead and payments stay, shown as “Deleted user”. <strong>This can’t be undone.</strong> Their phone
               number or Google account would make a new, empty account if used again.
             </>
           }

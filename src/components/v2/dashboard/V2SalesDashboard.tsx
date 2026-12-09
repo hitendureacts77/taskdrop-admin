@@ -8,7 +8,7 @@ import { V2NeedsCard } from './V2NeedsList';
 import { V2RightNow } from './V2RightNow';
 
 /**
- * Admin v2 dashboard for the Sales role: customers, jobs and leads, with none
+ * Admin v2 dashboard for the Sales role: customers, tasks and leads, with none
  * of the company's money read at all (page.tsx returns before any money read).
  */
 export function V2SalesDashboard({ today, now: nowIso }: { today: TodayCounts; now: string }) {

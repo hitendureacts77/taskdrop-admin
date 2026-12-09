@@ -59,7 +59,7 @@ export function LiveStrip() {
           value={<Flash value={c.overdue} />}
           sub={c.overdue ? 'Past their due time' : 'Nothing late'}
         />
-        <StatLink href="/tasks?filter=waiting" icon="check" label="Waiting for poster’s OK" value={<Flash value={c.waiting_approval} />} />
+        <StatLink href="/tasks?filter=waiting" icon="check" label="Waiting for the customer’s OK" value={<Flash value={c.waiting_approval} />} />
         {staffCanSee(live.role, 'money') ? <StatLink href="/disputes" icon="scale" label="Open disputes" value={<Flash value={c.disputes_open} />} sub={c.disputes_open ? 'Money frozen until you decide' : 'None'} /> : null}
         <StatLink href="/support" icon="help" label="Help requests waiting" value={<Flash value={c.help_waiting} />} />
         <StatLink

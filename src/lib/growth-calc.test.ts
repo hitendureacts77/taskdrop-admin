@@ -102,7 +102,7 @@ test('reconcileSubject names the job, the people and the amount for a job row', 
     payments: new Map<string, { person: string; taskId: string | null }>(),
   };
   const s = reconcileSubject({ refType: 'task', refId: 't1', amountMinor: null }, ctx);
-  assert.equal(s.subject, 'Job “Bookshelf assembled” · poster Asha · worker Ravi');
+  assert.equal(s.subject, 'Task “Bookshelf assembled” · customer Asha · worker Ravi');
   assert.equal(s.href, '/tasks/t1');
   assert.equal(s.amountMinor, 120000);
 });
@@ -123,7 +123,7 @@ test('reconcileSubject keeps the amount the check already has, and names a payme
 
 test('reconcileSubject says plainly when the record could not be found', () => {
   const ctx = { tasks: new Map(), payments: new Map() };
-  assert.equal(reconcileSubject({ refType: 'task', refId: 'x', amountMinor: null }, ctx).subject, 'Job (no longer readable)');
+  assert.equal(reconcileSubject({ refType: 'task', refId: 'x', amountMinor: null }, ctx).subject, 'Task (no longer readable)');
 });
 
 test('moneyHealthLine never says all is well while the Money check has open problems', () => {

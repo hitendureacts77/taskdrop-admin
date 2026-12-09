@@ -60,13 +60,13 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <header className="topbar">
             <form action="/search" method="get" className="top-search" role="search">
               <Icon name="search" size={16} />
-              <input type="search" name="q" placeholder="Search jobs and people" aria-label="Search jobs and people" />
+              <input type="search" name="q" placeholder="Search tasks and people" aria-label="Search tasks and people" />
             </form>
             <div className="top-right">
               <LiveIndicator />
             <AlertsToggle />
               {seesMoney ? (
-                <Link href="/money" className="chip" title="Earnings, escrow and the pay per task moves.">
+                <Link href="/money" className="chip" title="Earnings, held money and the pay per task moves.">
                   <span className="chip-dot" aria-hidden="true" /> Money
                 </Link>
               ) : null}

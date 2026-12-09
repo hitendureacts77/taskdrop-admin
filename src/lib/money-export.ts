@@ -9,7 +9,7 @@ export const EXPORT_CAP = 20_000;
 
 export const cutNote = (cap: number): string => `Only the newest ${cap.toLocaleString('en-IN')} lines are in this file. Pick a narrower filter for the rest.`;
 
-export const REFUND_HEAD = ['Cancelled on (India)', 'Job', 'Job id', 'Poster', 'Poster id', 'Paid ₹', 'Kept for worker ₹', 'Already refunded ₹', 'Owed back ₹', 'Razorpay payment'];
+export const REFUND_HEAD = ['Cancelled on (India)', 'Task', 'Task id', 'Customer', 'Customer id', 'Paid ₹', 'Kept for worker ₹', 'Already refunded ₹', 'Owed back ₹', 'Razorpay payment'];
 
 export type ExportRefund = {
   taskId: string;
@@ -39,7 +39,7 @@ export function refundRows(rows: readonly ExportRefund[]): unknown[][] {
   ]);
 }
 
-export const LEDGER_HEAD = ['When (India)', 'Type', 'Job', 'Job id', 'Note', 'Amount ₹', 'Entry id'];
+export const LEDGER_HEAD = ['When (India)', 'Type', 'Task', 'Task id', 'Note', 'Amount ₹', 'Entry id'];
 
 export type ExportEntry = { id: string; kind: string; amount: number; note: string | null; taskId: string | null; title: string | null; at: string };
 

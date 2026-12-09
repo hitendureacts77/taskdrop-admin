@@ -60,7 +60,7 @@ export function UserView({
           <span className="pill-row">
             {u.roles.includes('admin') ? <Pill tone="gold">Admin</Pill> : null}
             {u.isWorker ? <Pill tone="blue">Worker</Pill> : null}
-            <Pill tone="grey">Poster</Pill>
+            <Pill tone="grey">Customer</Pill>
             {u.availableNow ? <Pill tone="green">Available now</Pill> : null}
             {u.deletion ? <Pill tone="grey">Deleted</Pill> : null}
             {crm.suspension ? <Pill tone="red">Suspended</Pill> : null}
@@ -84,13 +84,13 @@ export function UserView({
         <div className="stack">
           <NotesCard userId={u.id} crm={crm} now={now} />
 
-          <Card title={`Jobs ${first} posted`} flush>
+          <Card title={`Tasks ${first} posted`} flush>
             {u.posted.length ? (
               <div className="table-wrap">
                 <table>
                   <thead>
                     <tr>
-                      <th className="th">Job</th>
+                      <th className="th">Task</th>
                       <th className="th">Status</th>
                       <th className="th num">Price</th>
                       <th className="th">Posted</th>
@@ -116,19 +116,19 @@ export function UserView({
                 </table>
               </div>
             ) : (
-              <Empty title="Hasn’t posted a job" />
+              <Empty title="Hasn’t posted a task" />
             )}
           </Card>
 
-          <Card title={`Jobs ${first} worked on`} flush>
+          <Card title={`Tasks ${first} worked on`} flush>
             {u.worked.length ? (
               <div className="table-wrap">
                 <table>
                   <thead>
                     <tr>
-                      <th className="th">Job</th>
+                      <th className="th">Task</th>
                       <th className="th">Status</th>
-                      {hideMoney ? null : <th className="th num">Poster paid</th>}
+                      {hideMoney ? null : <th className="th num">Customer paid</th>}
                       <th className="th">Hired</th>
                     </tr>
                   </thead>
@@ -156,7 +156,7 @@ export function UserView({
                 </table>
               </div>
             ) : (
-              <Empty title="Hasn’t worked on a job" />
+              <Empty title="Hasn’t worked on a task" />
             )}
           </Card>
 
@@ -190,7 +190,7 @@ export function UserView({
             <KV
               rows={[
                 { label: 'As a worker', value: u.workerReviews ? `★ ${u.workerRating.toFixed(1)} from ${u.workerReviews}` : <span className="muted">No reviews</span> },
-                { label: 'As a poster', value: u.posterReviews ? `★ ${u.posterRating.toFixed(1)} from ${u.posterReviews}` : <span className="muted">No reviews</span> },
+                { label: 'As a customer', value: u.posterReviews ? `★ ${u.posterRating.toFixed(1)} from ${u.posterReviews}` : <span className="muted">No reviews</span> },
               ]}
             />
             {u.reviews.length ? (
@@ -201,7 +201,7 @@ export function UserView({
                       <strong>{'★'.repeat(Math.max(0, Math.min(5, Math.round(r.rating))))}</strong> from {r.author}, as {r.aboutRole}
                       {r.comment ? <span className="small block">“{r.comment}”</span> : null}
                     </span>
-                    <JobLink id={r.taskId} title="Job" />
+                    <JobLink id={r.taskId} title="Task" />
                   </ClickCard>
                 ))}
               </ul>

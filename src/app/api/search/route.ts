@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
     });
   }
   if (found.jobs.rows.length) {
-    groups.push({ title: 'Jobs', items: found.jobs.rows.map((t) => ({ href: `/tasks/${t.id}`, label: t.title, note: taskStatus(t.status).label, test: t.test })) });
+    groups.push({ title: 'Tasks', items: found.jobs.rows.map((t) => ({ href: `/tasks/${t.id}`, label: t.title, note: taskStatus(t.status).label, test: t.test })) });
   }
   if (found.tickets.rows.length) {
     groups.push({

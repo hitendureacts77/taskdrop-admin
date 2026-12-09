@@ -152,7 +152,7 @@ export function refundNeed(r: { taskId: string; poster: string | null; dueMinor:
   return {
     id: r.taskId,
     kind: 'refund',
-    title: `Send ${inr(r.dueMinor)} back to ${nameOr(r.poster, 'the poster')}`,
+    title: `Send ${inr(r.dueMinor)} back to ${nameOr(r.poster, 'the customer')}`,
     sub: `“${r.title}” was cancelled`,
     since: r.since ?? nowIso,
     href: '/refunds',
@@ -161,7 +161,7 @@ export function refundNeed(r: { taskId: string; poster: string | null; dueMinor:
 }
 
 export function disputeNeed(d: { taskId: string; title: string; poster: string | null; worker: string | null; frozenMinor: number; since: string }): NeedsItem {
-  const parties = d.worker ? `${nameOr(d.poster, 'Poster')} and ${d.worker}` : nameOr(d.poster, 'Poster');
+  const parties = d.worker ? `${nameOr(d.poster, 'Customer')} and ${d.worker}` : nameOr(d.poster, 'Customer');
   return {
     id: d.taskId,
     kind: 'dispute',
@@ -177,7 +177,7 @@ export function disputeNeed(d: { taskId: string; title: string; poster: string |
 export function payoutNeed(p: { id: string; worker: string | null; amountMinor: number; title: string | null; status: string; since: string }): NeedsItem {
   const failed = p.status === 'failed';
   const who = nameOr(p.worker, 'the worker');
-  const job = p.title && p.title.trim() ? `“${p.title.trim().slice(0, 80)}”` : 'a finished job';
+  const job = p.title && p.title.trim() ? `“${p.title.trim().slice(0, 80)}”` : 'a finished task';
   return {
     id: p.id,
     kind: 'payout',

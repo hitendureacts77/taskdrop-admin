@@ -102,7 +102,7 @@ export async function getTaskPhotos(taskId: string): Promise<TaskPhotos> {
 
   const items: Item[] = [];
   const t = task.data as { media_path: string | null; media_kind?: string | null } | null;
-  if (t?.media_path) items.push({ label: 'Job photo', ref: t.media_path, kind: kindOf(t.media_kind) });
+  if (t?.media_path) items.push({ label: 'Task photo', ref: t.media_path, kind: kindOf(t.media_kind) });
   for (const p of (proofs.data ?? []) as { files: unknown }[]) {
     for (const f of Array.isArray(p.files) ? (p.files as { path?: unknown; kind?: unknown; name?: unknown }[]) : []) {
       if (typeof f.path !== 'string' || !f.path) continue;
@@ -153,7 +153,7 @@ export async function getJobPhotos(taskIds: string[]): Promise<Map<string, Admin
   const { data } = await db.from('tasks').select('id, media_path, media_kind').in('id', taskIds);
   const rows = ((data ?? []) as { id: string; media_path: string | null; media_kind?: string | null }[]).filter((r) => r.media_path);
   if (rows.length === 0) return out;
-  const { photos } = await sign(rows.map((r) => ({ label: 'Job photo', ref: r.media_path as string, kind: kindOf(r.media_kind) })));
+  const { photos } = await sign(rows.map((r) => ({ label: 'Task photo', ref: r.media_path as string, kind: kindOf(r.media_kind) })));
   rows.forEach((r, i) => {
     const photo = photos[i];
     if (photo) out.set(r.id, photo);

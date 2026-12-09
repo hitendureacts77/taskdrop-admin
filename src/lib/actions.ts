@@ -101,7 +101,7 @@ export async function cancelTaskWithRefund(_prev: ActionResult, form: FormData):
   revalidatePath('/');
   return {
     ok: true,
-    message: 'The job is cancelled and everyone on it is told. Anything the customer paid goes back to their card or UPI by itself (Money → Pay per task moves shows it). Only a job paid by card before pay per task needs Refunds.',
+    message: 'The job is cancelled and everyone on it is told. Anything the customer paid goes back to their card or UPI by itself (Money → Pay per task moves shows it). Only a task paid by card before pay per task needs Refunds.',
   };
 }
 
@@ -259,7 +259,7 @@ export async function sendRefund(_prev: ActionResult, form: FormData): Promise<A
   const mfa = await moneyMfaGate();
   if (mfa) return { ok: false, message: mfa };
   const taskId = String(form.get('taskId') ?? '');
-  const poster = String(form.get('poster') ?? 'the poster').slice(0, 80);
+  const poster = String(form.get('poster') ?? 'the customer').slice(0, 80);
   if (!isUuid(taskId)) return { ok: false, message: 'That job id looks wrong. Refresh the page.' };
 
   const supabase = await createClient();
