@@ -8,8 +8,8 @@ import { isTestRow } from '@/lib/test-data';
 
 /**
  * Admin v2 Promotions (WP9, F166–F169). Same data (getPromotions) and the same
- * stopPromotion server action as today. Owner decision 6: stopping refunds
- * the unused part to the payment it came from (user repo migration 257); a failed refund gets a Send refund button.
+ * stopPromotion server action as today. Since user repo migration 309 stopping refunds nothing: promotion money is
+ * not refunded. Promotions stopped before 309 may still owe a refund; those keep the Send refund button.
  */
 
 const STATUS: Record<string, { label: string; tone: v2.Tone }> = {
@@ -70,7 +70,7 @@ export function PromotionsV2({
         />
       </v2.Grid>
       <div className="wp9-mt" id="promo-list">
-        <v2.Card title="Latest promotions" sub="The latest 100, newest first. Stopping one refunds the unused part to the card or UPI the poster paid with.">
+        <v2.Card title="Latest promotions" sub="The latest 100, newest first. Stopping one ends it at once. Promotion money is not refunded.">
           <v2.DataTable
             caption="Latest promotions"
             columns={[{ label: 'Job' }, { label: 'Paid by' }, { label: 'Amount', right: true }, { label: 'For' }, { label: 'Status' }, { label: 'Runs' }, { label: '' }]}
@@ -119,9 +119,9 @@ export function PromotionsV2({
                       body={
                         <ul>
                           <li>The job stops showing higher straight away.</li>
-                          <li>What it had not used is refunded through Razorpay to the card or UPI {r.user} paid with (5–7 working days); what it already delivered stays as TaskDrop’s earnings.</li>
+                          <li>Promotion money is not refunded; what it already delivered stays as TaskDrop’s earnings.</li>
                           <li>{r.user} is told, and sees the reason you write.</li>
-                          <li>This cannot be undone.</li>
+                          <li>This can’t be undone.</li>
                         </ul>
                       }
                       reason={{ label: 'Reason (the advertiser sees it)', placeholder: 'e.g. misleading picture' }}
@@ -142,6 +142,7 @@ export function PromotionsV2({
                         <ul>
                           <li>The unused part of the stopped promotion on “{r.title}” goes back through Razorpay to the card or UPI {r.user} paid with.</li>
                           <li>{r.user} is told when Razorpay accepts it.</li>
+                          <li>This can’t be undone.</li>
                         </ul>
                       }
                       confirmLabel="Send refund"
