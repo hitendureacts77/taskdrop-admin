@@ -32,7 +32,7 @@ export function DecideDispute({
   worker: string;
   /** What the worker gets if the work stands, in paise, or null when unknown. */
   workerGets: number | null;
-  /** What the poster gets back if refunded, in paise, or null when unknown. */
+  /** What the customer gets back if refunded, in paise, or null when unknown. */
   posterGets: number | null;
   /** "sent to their bank or UPI" (Plan B). */
   workerWhen: string;
@@ -49,7 +49,7 @@ export function DecideDispute({
     choice === 'worker'
       ? `${workerGets !== null ? inr(workerGets) : 'Their share'} to ${worker}, ${workerWhen}. ${poster} gets nothing back.`
       : choice === 'poster'
-        ? `${posterGets !== null ? inr(posterGets) : 'Everything paid'} ${posterWhere}, service fee included. ${worker} is paid nothing. The job is cancelled.`
+        ? `${posterGets !== null ? inr(posterGets) : 'Everything paid'} ${posterWhere}, service fee included. ${worker} is paid nothing. The task is cancelled.`
         : split
           ? `${inr(split.workerMinor)} to ${worker} (for ${inr(split.partMinor)} of work, after commission) · ${inr(split.posterMinor)} back to ${poster}. TaskDrop keeps ${inr(split.taskdropMinor)}.`
           : 'Pick how much of the price the finished work is worth.';
@@ -69,7 +69,7 @@ export function DecideDispute({
     <div className="wp2-decide">
       <div className="wp2-decide-h">Your decision</div>
       {opt('worker', `The work stands: pay ${worker}`, `${workerGets !== null ? inr(workerGets) : 'Their share'} after the commission, ${workerWhen}.`)}
-      {opt('poster', `Refund ${poster}`, `${posterGets !== null ? inr(posterGets) : 'Everything paid'}, service fee included, ${posterWhere}. The job is cancelled.`)}
+      {opt('poster', `Refund ${poster}`, `${posterGets !== null ? inr(posterGets) : 'Everything paid'}, service fee included, ${posterWhere}. The task is cancelled.`)}
       {hold
         ? opt(
             'split',

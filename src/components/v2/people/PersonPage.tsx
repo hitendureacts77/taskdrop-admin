@@ -22,7 +22,7 @@ import type { UserAuditEntry, UserDevice, UserPayment, UserSignIn, UserWarning }
 import { warnPerson } from '@/lib/v2/people-actions';
 import { Lock } from './Lock';
 
-/** Today's label tones in the v2 colour words (jade = poster, blue = worker, gold = held money). */
+/** Today's label tones in the v2 colour words (jade = customer, blue = worker, gold = held money). */
 const TONE: Record<OldTone, v2.Tone> = { green: 'ok', blue: 'earn', gold: 'wait', red: 'danger', grey: 'mut' };
 
 /** What each delete blocker means for the admin (same words as today's DeleteAccountCard). */
@@ -31,17 +31,17 @@ const BLOCKER_FOR_ADMIN: Record<string, (first: string) => string> = {
   BALANCE: (f) => `${f} still has money held for them. Let it be paid out or settled first.`,
   CLEARING: (f) => `Some of ${f}’s earnings are still on their way to them.`,
   PAYOUT: (f) => `A payment is still on its way to ${f}.`,
-  TASKS_ACTIVE: (f) => `A job ${f} posted is in progress or in dispute.`,
-  TASKS_FUNDED: (f) => `An open job ${f} posted is already paid for. Cancel it so the money goes back to them.`,
-  WORK_ACTIVE: (f) => `${f} is working on a job right now.`,
+  TASKS_ACTIVE: (f) => `A task ${f} posted is in progress or in dispute.`,
+  TASKS_FUNDED: (f) => `An open task ${f} posted is already paid for. Cancel it so the money goes back to them.`,
+  WORK_ACTIVE: (f) => `${f} is working on a task right now.`,
   PROMOTION: (f) => `A promotion of ${f}’s is still running or not settled yet.`,
   PAYMENT_PENDING: (f) => `A payment ${f} started in the last hour is still going through.`,
   // Plan B holds: the database's own sentence for these speaks to the person ("your jobs", "write to Help & support").
-  HOLD_FAILED: (f) => `A payment on one of ${f}’s jobs did not go through. Finish it under Money first, then delete the account.`,
+  HOLD_FAILED: (f) => `A payment on one of ${f}’s tasks did not go through. Finish it under Money first, then delete the account.`,
   HOLD_TO_YOU: (f) => `Money is on its way to ${f}. Wait until it arrives.`,
-  HOLD_MOVING: (f) => `A payment on one of ${f}’s jobs is still being settled. Try again once it is done.`,
-  HOLD_HELD: (f) => `Money is held for a job of ${f}’s that is not finished. Let the job finish or cancel it first.`,
-  HOLD_PAYING: (f) => `A payment on one of ${f}’s jobs is still going through. Try again in a little while.`,
+  HOLD_MOVING: (f) => `A payment on one of ${f}’s tasks is still being settled. Try again once it is done.`,
+  HOLD_HELD: (f) => `Money is held for a task of ${f}’s that is not finished. Let the task finish or cancel it first.`,
+  HOLD_PAYING: (f) => `A payment on one of ${f}’s tasks is still going through. Try again in a little while.`,
 };
 
 const PLATFORM_LABEL: Record<string, string> = { android: 'Android', ios: 'iPhone / iPad', web: 'Web browser', windows: 'Windows', macos: 'Mac' };
@@ -99,7 +99,7 @@ export function PersonPage({
             <span className="v2-row wp3-pills">
               {isAdmin ? <v2.Pill tone="wait">Admin</v2.Pill> : null}
               {u.isWorker ? <v2.Pill tone="earn">Worker</v2.Pill> : null}
-              <v2.Pill tone="ok">Poster</v2.Pill>
+              <v2.Pill tone="ok">Customer</v2.Pill>
               {u.availableNow ? <v2.Pill tone="ok">Available now</v2.Pill> : null}
               {crm.suspension ? <v2.Pill tone="danger">Suspended</v2.Pill> : null}
               {u.deletion ? <v2.Pill tone="mut">Deleted</v2.Pill> : null}
@@ -145,16 +145,16 @@ export function PersonPage({
                   body={
                     <ul>
                       <li>{first} is signed out on every device now and can’t sign in, post, send offers or chat until you let them back in. They are not sent a message.</li>
-                      <li>Their offers on open jobs are withdrawn, and they are taken off any job they were invited to.</li>
+                      <li>Their offers on open tasks are withdrawn, and they are taken off any task they were invited to.</li>
                       <li>
-                        A job they were hired for that has not started goes back to open, and the customer is told (and refunded if they had already paid). A job already in progress is
+                        A task they were hired for that has not started goes back to open, and the customer is told (and refunded if they had already paid). A task already in progress is
                         sent to Disputes for you to decide, and the customer’s money stays held.
                       </li>
-                      <li>Jobs they posted themselves stay as they are.</li>
-                      <li>You can undo the suspension any time with “Let back in”; withdrawn offers and jobs that were reopened do not come back. Admins can’t be suspended.</li>
+                      <li>Tasks they posted themselves stay as they are.</li>
+                      <li>You can undo the suspension any time with “Let back in”; withdrawn offers and tasks that were reopened do not come back. Admins can’t be suspended.</li>
                     </ul>
                   }
-                  reason={{ label: 'Reason (kept on their record)', placeholder: 'e.g. posting spam jobs' }}
+                  reason={{ label: 'Reason (kept on their record)', placeholder: 'e.g. posting spam tasks' }}
                   confirmLabel={`Suspend ${first}`}
                 />
               )}
@@ -166,7 +166,7 @@ export function PersonPage({
       {u.deletion ? (
         <v2.Note title="This account was deleted">
           {u.deletion.by ? <>Deleted by {u.deletion.by}</> : <>The person deleted it themselves</>}, {istDateTime(u.deletion.at)}
-          {u.deletion.reason ? <> · “{u.deletion.reason}”</> : null}. Their name, contact details and sign-in are gone and it can’t be signed in to again. Paid jobs,
+          {u.deletion.reason ? <> · “{u.deletion.reason}”</> : null}. Their name, contact details and sign-in are gone and it can’t be signed in to again. Paid tasks,
           payments stay for the records, as “Deleted user”.
         </v2.Note>
       ) : crm.suspension ? (
@@ -196,7 +196,7 @@ export function PersonPage({
             )
           }
         >
-          “{crm.suspension.reason}” · by {crm.suspension.by} · {istDateTime(crm.suspension.at)}. {first} can’t sign in. Their jobs and money are exactly where they were.
+          “{crm.suspension.reason}” · by {crm.suspension.by} · {istDateTime(crm.suspension.at)}. {first} can’t sign in. Their tasks and money are exactly where they were.
         </v2.Blocker>
       ) : null}
 
@@ -305,9 +305,9 @@ function Overview({
           )}
         </v2.Card>
 
-        <v2.Card title={`Jobs ${first} posted`}>
+        <v2.Card title={`Tasks ${first} posted`}>
           <v2.DataTable
-            columns={[{ label: 'Job' }, { label: 'Status' }, { label: 'Price', right: true }, { label: 'Posted' }]}
+            columns={[{ label: 'Task' }, { label: 'Status' }, { label: 'Price', right: true }, { label: 'Posted' }]}
             rows={posted.map((t) => {
               const st = taskStatus(t.status);
               return {
@@ -317,13 +317,13 @@ function Overview({
                 cells: [t.title, <v2.Pill key="s" tone={TONE[st.tone as OldTone] ?? 'mut'}>{st.label}</v2.Pill>, t.priceMinor !== null ? inr(t.priceMinor) : '—', <span key="d" className="small nowrap">{istDate(t.createdAt)}</span>],
               };
             })}
-            empty="Hasn’t posted a job"
+            empty="Hasn’t posted a task"
           />
         </v2.Card>
 
-        <v2.Card title={`Jobs ${first} worked on`}>
+        <v2.Card title={`Tasks ${first} worked on`}>
           <v2.DataTable
-            columns={[{ label: 'Job' }, { label: 'Status' }, ...(hideMoney ? [] : [{ label: 'Poster paid', right: true }]), { label: 'Hired' }]}
+            columns={[{ label: 'Task' }, { label: 'Status' }, ...(hideMoney ? [] : [{ label: 'Customer paid', right: true }]), { label: 'Hired' }]}
             rows={worked.map((t) => {
               const st = taskStatus(t.status);
               return {
@@ -338,7 +338,7 @@ function Overview({
                 ],
               };
             })}
-            empty="Hasn’t worked on a job"
+            empty="Hasn’t worked on a task"
           />
         </v2.Card>
 
@@ -445,7 +445,7 @@ function Overview({
         <v2.Card title="Ratings">
           <v2.Grid cols={2}>
             <v2.Tile small label="As a worker" value={u.workerReviews ? `${u.workerRating.toFixed(1)}★` : '—'} foot={u.workerReviews ? `${u.workerReviews} reviews` : 'No reviews'} />
-            <v2.Tile small label="As a poster" value={u.posterReviews ? `${u.posterRating.toFixed(1)}★` : '—'} foot={u.posterReviews ? `${u.posterReviews} reviews` : 'No reviews'} />
+            <v2.Tile small label="As a customer" value={u.posterReviews ? `${u.posterRating.toFixed(1)}★` : '—'} foot={u.posterReviews ? `${u.posterReviews} reviews` : 'No reviews'} />
           </v2.Grid>
           {u.reviews.length ? (
             <ul className="wp3-list wp3-mt">
@@ -456,7 +456,7 @@ function Overview({
                     {r.comment ? <> · “{r.comment}”</> : null}
                   </span>
                   <Link href={`/tasks/${r.taskId}`} className="small">
-                    Job →
+                    Task →
                   </Link>
                 </li>
               ))}
@@ -540,8 +540,8 @@ function Overview({
                 body={
                   <ul>
                     <li>{first} is signed out everywhere and their name, photo, contact details, saved payment details and sign-in methods are removed. They are not sent a message.</li>
-                    <li>Open jobs they posted that nobody has paid for are closed, and their chat messages are erased.</li>
-                    <li>Jobs that went ahead and payments stay, shown as “Deleted user”, as the law requires.</li>
+                    <li>Open tasks they posted that nobody has paid for are closed, and their chat messages are erased.</li>
+                    <li>Tasks that went ahead and payments stay, shown as “Deleted user”, as the law requires.</li>
                     <li>
                       <b>This can’t be undone.</b> Their phone number or Google account would make a new, empty account if used again.
                     </li>
@@ -577,7 +577,7 @@ function MoneyTab({ payments }: { payments: UserPayment[] | null }) {
         <v2.Tile label="Paid in" value={payments ? inr(paidIn) : '—'} foot="shown payments" />
       </v2.Grid>
       <v2.Grid cols="main" className="wp3-mt">
-        <v2.Card title="Payments in" sub="Funding a job or topping up. The latest 50.">
+        <v2.Card title="Payments in" sub="Money customers paid in. The latest 50.">
           {payments === null ? (
             <v2.SetupNotice what="Their payments could not be loaded just now. Reload the page. If it keeps happening, ask the developer to check the panel's server access." />
           ) : (
@@ -592,10 +592,10 @@ function MoneyTab({ payments }: { payments: UserPayment[] | null }) {
                     p.purpose === 'escrow' ? (
                       p.taskId ? (
                         <Link key="f" href={`/tasks/${p.taskId}`}>
-                          Funding a job
+                          Funding a task
                         </Link>
                       ) : (
-                        'Funding a job'
+                        'Funding a task'
                       )
                     ) : (
                       'Another payment'

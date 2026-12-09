@@ -24,7 +24,7 @@ const STATUS: Record<NoticeStatus, { label: string; tone: v2.Tone }> = {
 };
 
 const REMOVED: Record<NonNullable<Notice['removedWhat']>, string> = {
-  media: 'Job photo or video',
+  media: 'Task photo or video',
   listing: 'Whole post',
   avatar: 'Profile photo',
 };
@@ -65,7 +65,7 @@ export function CopyrightV2({ ready, rows, now, canAct }: { ready: boolean; rows
                 </span>
               </div>,
               <div key="o" className="wp5-cell">
-                {n.taskId ? <Link href={`/tasks/${n.taskId}`}>{n.taskTitle ?? 'The job'}</Link> : null}
+                {n.taskId ? <Link href={`/tasks/${n.taskId}`}>{n.taskTitle ?? 'The task'}</Link> : null}
                 {n.uploaderId ? (
                   <span>
                     Uploaded by <Link href={`/users/${n.uploaderId}`}>{n.uploader}</Link>
@@ -181,8 +181,8 @@ function Actions({ n, today }: { n: Notice; today: string }) {
             area="people"
             small
             tone="warn"
-            title="Take down this job’s photo or video?"
-            body={<p>The file is detached from the job (not deleted), so only {who} can still see it, and {who} is told why. It can be put back after a valid counter-notice.</p>}
+            title="Take down this task’s photo or video?"
+            body={<p>The file is detached from the task (not deleted), so only {who} can still see it, and {who} is told why. It can be put back after a valid counter-notice.</p>}
             reason={{ label: 'Note (optional)', optional: true, placeholder: 'e.g. matches their original photo' }}
             confirmLabel="Take down"
           />
@@ -196,7 +196,7 @@ function Actions({ n, today }: { n: Notice; today: string }) {
             area="people"
             small
             tone="warn"
-            title="Close the whole job post?"
+            title="Close the whole task post?"
             body={<p>The post is closed and stops showing to anyone, and {who} is told why. No money is held on it. It can be reopened after a valid counter-notice.</p>}
             reason={{ label: 'Note (optional)', optional: true }}
             confirmLabel="Close the post"
@@ -217,7 +217,7 @@ function Actions({ n, today }: { n: Notice; today: string }) {
             confirmLabel="Take down"
           />
         ) : null}
-        {none ? <span className="v2-muted wp5-small">Nothing linked can be taken down. Log it again with the job or person, or reject it.</span> : null}
+        {none ? <span className="v2-muted wp5-small">Nothing linked can be taken down. Log it again with the task or person, or reject it.</span> : null}
         <Confirm
           action={rejectNoticeV2}
           hidden={{ id: n.id }}

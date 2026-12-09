@@ -8,16 +8,16 @@ import { isTestRow } from '@/lib/test-data';
 const PILL: Record<OldTone, v2.Tone> = { green: 'ok', gold: 'wait', blue: 'earn', red: 'bad', grey: 'mut' };
 
 const INTRO: Partial<Record<TaskFilter, string>> = {
-  escrow: 'Jobs the poster has paid for that aren’t finished. The money is held until the work is approved.',
+  escrow: 'Tasks the customer has paid for that aren’t finished. The money is held until the work is approved.',
   open: 'Posted and getting quotes. No worker hired and no money held yet.',
-  active: 'A worker is hired. The job is under way or about to start.',
+  active: 'A worker is hired. The task is under way or about to start.',
   overdue: 'Past the time the worker promised.',
-  waiting: 'The worker says it’s done. The poster has to approve before the money is released.',
-  disputed: 'Poster and worker disagree. The money is frozen until you decide.',
+  waiting: 'The worker says it’s done. The customer has to approve before the money is released.',
+  disputed: 'Customer and worker disagree. The money is frozen until you decide.',
   finished: 'Approved and paid out to the worker.',
   finished_today: 'Approved today (Indian time).',
   posted_today: 'Posted today (Indian time).',
-  cancelled: 'Called off. Any money held went back to the poster.',
+  cancelled: 'Called off. Any money held went back to the customer.',
 };
 
 /** v2 Jobs list (design #/tasks, F196–F201). Same data and paging as today's list. */
@@ -55,12 +55,12 @@ export function TasksV2({
     if (over.page) p.set('page', String(over.page));
     return `/tasks${p.size ? `?${p}` : ''}`;
   };
-  const label = TASK_FILTERS.find((f) => f.key === filter)?.label ?? 'All jobs';
+  const label = TASK_FILTERS.find((f) => f.key === filter)?.label ?? 'All tasks';
   const held = (r: TaskRow) => heldByTask.get(r.id) ?? r.heldMinor;
 
   const columns: v2.Column[] = [
-    { label: 'Job' },
-    { label: 'Poster' },
+    { label: 'Task' },
+    { label: 'Customer' },
     { label: 'Worker' },
     { label: 'Status' },
     { label: 'Price', right: true },
@@ -70,11 +70,11 @@ export function TasksV2({
 
   return (
     <>
-      <v2.PageHeader title="Jobs" sub="Every job posted on TaskDrop, newest change first." crumbs={[{ label: 'Jobs' }]} />
-      <v2.Tabs label="Job filters" items={TASK_FILTERS.map((f) => ({ href: href({ filter: f.key, page: 0 }), label: f.label, active: f.key === filter }))} />
-      <v2.TableSearch action="/tasks" value={q} placeholder="Search job titles" keep={{ filter: filter === 'all' ? undefined : filter }} />
+      <v2.PageHeader title="Tasks" sub="Every task posted on TaskDrop, newest change first." crumbs={[{ label: 'Tasks' }]} />
+      <v2.Tabs label="Task filters" items={TASK_FILTERS.map((f) => ({ href: href({ filter: f.key, page: 0 }), label: f.label, active: f.key === filter }))} />
+      <v2.TableSearch action="/tasks" value={q} placeholder="Search task titles" keep={{ filter: filter === 'all' ? undefined : filter }} />
       <v2.Card
-        title={`${total.toLocaleString('en-IN')} ${total === 1 ? 'job' : 'jobs'}${filter === 'all' ? '' : ` · ${label}`}${q ? ` matching “${q}”` : ''}`}
+        title={`${total.toLocaleString('en-IN')} ${total === 1 ? 'task' : 'tasks'}${filter === 'all' ? '' : ` · ${label}`}${q ? ` matching “${q}”` : ''}`}
         sub={
           <>
             {INTRO[filter] ?? null}
@@ -84,7 +84,7 @@ export function TasksV2({
       >
         <v2.DataTable
           columns={columns}
-          empty={q ? 'No job matches that search. Clear the search to see them all.' : 'Nothing in this list'}
+          empty={q ? 'No task matches that search. Clear the search to see them all.' : 'Nothing in this list'}
           rows={rows.map((r) => {
             const st = taskStatus(r.status);
             const h = held(r);

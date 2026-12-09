@@ -69,7 +69,7 @@ export function AlertsV2({ view, read, now: nowIso, canMark, seesMoney }: { view
             Team alerts <span className="wp5-was">was “Alerts”</span>
           </>
         }
-        sub="Messages the background jobs left for the team: help requests, disputes, failed background jobs and the daily digest."
+        sub="Messages the system left for the team: help requests, disputes, things that failed and the daily summary."
         right={
           canMark && read.unread > 0 ? (
             <Confirm
@@ -214,7 +214,7 @@ export function AlertsV2({ view, read, now: nowIso, canMark, seesMoney }: { view
                     </li>
                   ))}
               </ul>
-              <p className="v2-muted wp5-small">Shown in plain words. Each alert links to the job or help request it is about.</p>
+              <p className="v2-muted wp5-small">Shown in plain words. Each alert links to the task or help request it is about.</p>
             </v2.Card>
             {noisy.length ? (
               <v2.Note tone="orange" title="Worth a look">

@@ -35,25 +35,25 @@ export function IntegrationsV2({ i, role, idleSetting }: { i: Integrations; role
       <SettingsToolsHead active="/settings/integrations" role={role} sub="What TaskDrop is connected to. Read-only: nothing here can be changed from the panel." />
       <v2.Grid cols={2}>
         <Box
-          name="Supabase"
+          name="Database and sign-in"
           status={i.supabase.ok ? 'Connected' : 'Not reachable'}
           tone={i.supabase.ok ? 'ok' : 'danger'}
           rows={[
             ['What it does', 'Database, sign-in and file storage for the app and this panel'],
             ['Project', <span className="v2-mono">{i.supabase.projectRef || '—'}</span>],
-            ['Answered in', i.supabase.ms !== null ? `${i.supabase.ms} ms` : <span className="v2-mono v2-muted">{i.supabase.error ?? 'No answer'}</span>],
+            ['Answered in', i.supabase.ms !== null ? `${i.supabase.ms} ms` : <span className="v2-muted">No answer</span>],
           ]}
         />
         <Box
-          name="Service key"
+          name="Private access key"
           status={i.serviceKey ? 'Set' : 'Missing'}
           tone={i.serviceKey ? 'ok' : 'bad'}
           rows={[
-            ['What it is', 'A server-only key for the few things an admin session can’t read: refunds owed, payment ids, people’s email and phone.'],
+            ['What it is', 'A private key for the few things an admin session can’t read: refunds owed, payment ids, people’s email and phone.'],
             [
               i.serviceKey ? 'If it goes missing' : 'How to add it',
               <>
-                Ask the developer to add it to the panel’s server settings <span className="v2-mono v2-muted">(SUPABASE_SERVICE_ROLE_KEY)</span>. Pages that need it say so.
+                Ask your developer to add it to the panel’s private settings. Pages that need it say so.
               </>,
             ],
           ]}
@@ -84,7 +84,7 @@ export function IntegrationsV2({ i, role, idleSetting }: { i: Integrations; role
           status={i.lastPayment ? 'Receiving' : i.serviceKey ? 'No payments yet' : 'Unknown'}
           tone={i.lastPayment ? 'ok' : 'mut'}
           rows={[
-            ['What it does', 'Posters pay for jobs and promotions through Razorpay checkout'],
+            ['What it does', 'Customers pay for tasks and promotions through Razorpay checkout'],
             ['Last payment', i.lastPayment ? <span title={istDateTime(i.lastPayment)}>{timeAgo(i.lastPayment)}</span> : '—'],
           ]}
         />
@@ -100,7 +100,7 @@ export function IntegrationsV2({ i, role, idleSetting }: { i: Integrations; role
       </v2.Grid>
       <div className="wp8b-gap">
         <v2.Note tone="gold" title="About keys">
-          Keys and secrets are never shown here. The developer changes them in the hosting settings (this panel) or in Supabase function secrets (the app), never in this panel.
+          Keys and secrets are never shown here. Your developer changes them in the hosting settings or in the app’s private settings, never in this panel.
         </v2.Note>
       </div>
     </>

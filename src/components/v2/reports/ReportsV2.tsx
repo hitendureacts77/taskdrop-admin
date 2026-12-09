@@ -125,25 +125,25 @@ export function ReportsV2({
 
       {hideTest ? (
         <v2.Note tone="blue" title="Test data is still counted here">
-          These totals come straight from the database, so they include seed people and test jobs even while Hide test data is on.
+          These totals come straight from the database, so they include seed people and test tasks even while Hide test data is on.
         </v2.Note>
       ) : null}
 
       <v2.SectionTitle>Money</v2.SectionTitle>
       <v2.Grid cols={2}>
-        <v2.Tile label="Value of jobs finished" value={inr(s.gmvMinor)} tone="gold" href="/tasks?filter=finished" foot="Agreed prices of jobs approved in this period · open →" />
+        <v2.Tile label="Value of tasks finished" value={inr(s.gmvMinor)} tone="gold" href="/tasks?filter=finished" foot="Agreed prices of tasks approved in this period · open →" />
         <v2.Tile label="TaskDrop earned" value={inr(earnedMinor)} tone="jade" href="/money/entries" foot="Commission, service fees and promotions · open →" />
       </v2.Grid>
 
       <v2.Grid cols={5} className="wp7-mt">
-        <v2.Tile small label="Jobs posted" value={n(s.tasksPosted)} href="/tasks" />
-        <v2.Tile small label="Jobs finished" value={n(s.tasksCompleted)} href="/tasks?filter=finished" />
-        <v2.Tile small label="Jobs cancelled" value={n(s.tasksCancelled)} foot="posted any time" href="/tasks?filter=cancelled" />
+        <v2.Tile small label="Tasks posted" value={n(s.tasksPosted)} href="/tasks" />
+        <v2.Tile small label="Tasks finished" value={n(s.tasksCompleted)} href="/tasks?filter=finished" />
+        <v2.Tile small label="Tasks cancelled" value={n(s.tasksCancelled)} foot="posted any time" href="/tasks?filter=cancelled" />
         <v2.Tile small label="Getting quotes now" value={n(s.tasksOpen)} href="/tasks?filter=open" />
         <v2.Tile small label="Open disputes" value={n(s.disputesOpen)} href="/disputes" />
       </v2.Grid>
       <v2.Grid cols={4} className="wp7-mt">
-        <v2.Tile small label="Quotes sent" value={n(s.quotesPlaced)} foot={`${pct(quotedShare(s.quotedRate))} of jobs got a quote`} href="/tasks" />
+        <v2.Tile small label="Quotes sent" value={n(s.quotesPlaced)} foot={`${pct(quotedShare(s.quotedRate))} of tasks got a quote`} href="/tasks" />
         <v2.Tile small label="New people" value={n(s.newUsers)} href="/users?filter=new_today" />
         <v2.Tile small label="People in total" value={n(s.totalUsers)} foot={`${n(s.activeUsers)} active in the period`} href="/users" />
         <v2.Tile small label="Average worker rating" value={s.avgWorkerRating ? `${s.avgWorkerRating.toFixed(1)}★` : '—'} href="/users?filter=workers" />
@@ -156,34 +156,34 @@ export function ReportsV2({
       ) : (
         <>
           <v2.Grid cols="main" className="wp7-mt">
-            <v2.Card title="How the business is doing" sub={`Per ${unit}, last ${per}. “Paid in for jobs” is money customers paid to fund jobs.`}>
+            <v2.Card title="How the business is doing" sub={`Per ${unit}, last ${per}. “Paid in for tasks” is money customers paid to fund tasks.`}>
               <LineChart
                 labels={buckets.map((b) => b.label)}
                 ticks={ticks}
                 height={240}
-                summary={`Money paid in for jobs and TaskDrop’s earnings per ${unit} for the last ${per}.`}
+                summary={`Money paid in for tasks and TaskDrop’s earnings per ${unit} for the last ${per}.`}
                 series={[
-                  { name: 'Paid in for jobs', color: CHART_COLORS.escrow, values: buckets.map((b) => b.fundedMinor), area: true },
+                  { name: 'Paid in for tasks', color: CHART_COLORS.escrow, values: buckets.map((b) => b.fundedMinor), area: true },
                   { name: 'TaskDrop earned', color: CHART_COLORS.total, values: buckets.map((b) => b.revenueMinor) },
                 ]}
                 emptyText="No money has come in for this period."
               />
             </v2.Card>
             <v2.Card title="Compared with the days before" sub={pOk ? `Against the ${per} before.` : 'The days before could not be read.'}>
-              <Change label="Paid in for jobs" value={inr(t.fundedMinor)} now={t.fundedMinor} before={pOk ? p.fundedMinor : undefined} />
+              <Change label="Paid in for tasks" value={inr(t.fundedMinor)} now={t.fundedMinor} before={pOk ? p.fundedMinor : undefined} />
               <Change label="TaskDrop earned" value={inr(t.revenueMinor)} now={t.revenueMinor} before={pOk ? p.revenueMinor : undefined} />
               <Change label="Take rate" value={share(t.takeRate)} note={`earned ÷ paid in${pOk ? ` · before: ${share(p.takeRate)}` : ''}`} />
-              <Change label="Jobs finished" value={n(t.jobsFinished)} now={t.jobsFinished} before={pOk ? p.jobsFinished : undefined} />
+              <Change label="Tasks finished" value={n(t.jobsFinished)} now={t.jobsFinished} before={pOk ? p.jobsFinished : undefined} />
               <Change label="New people" value={n(t.newPeople)} now={t.newPeople} before={pOk ? p.newPeople : undefined} />
-              <Change label="Jobs posted" value={n(t.jobsPosted)} now={t.jobsPosted} before={pOk ? p.jobsPosted : undefined} />
+              <Change label="Tasks posted" value={n(t.jobsPosted)} now={t.jobsPosted} before={pOk ? p.jobsPosted : undefined} />
             </v2.Card>
           </v2.Grid>
 
           <v2.Grid cols={2} className="wp7-mt">
-            <v2.Card title="Health of the marketplace" sub="Rates look at the jobs posted in this period. Shown as — when there is nothing to divide by.">
-              <Change label="Jobs finished ÷ posted" value={share(t.finishRate)} note={pOk ? `before: ${share(p.finishRate)}` : undefined} />
+            <v2.Card title="Health of the marketplace" sub="Rates look at the tasks posted in this period. Shown as — when there is nothing to divide by.">
+              <Change label="Tasks finished ÷ posted" value={share(t.finishRate)} note={pOk ? `before: ${share(p.finishRate)}` : undefined} />
               <Change label="Cancelled ÷ posted" value={`${share(t.cancelRate)} (${n(t.cancellations)})`} note={pOk ? `before: ${share(p.cancelRate)}` : undefined} />
-              <Change label="Disputes decided" value={`${n(t.disputesDecided)} · ${share(t.disputeRate)}`} note="share of jobs that ended" now={t.disputesDecided} before={pOk ? p.disputesDecided : undefined} />
+              <Change label="Disputes decided" value={`${n(t.disputesDecided)} · ${share(t.disputeRate)}`} note="share of tasks that ended" now={t.disputesDecided} before={pOk ? p.disputesDecided : undefined} />
             </v2.Card>
             {mOk ? (
               <v2.Card title="Do tasks get offers, and get done?" sub="Wait is counted only for tasks that got an offer. A task still being worked on counts as not filled yet.">
@@ -191,8 +191,8 @@ export function ReportsV2({
                   <v2.KV
                     rows={[
                       ['Time to first offer', `${formatWait(all.medianFirstOfferSeconds)} typical · slowest 1 in 10: ${formatWait(all.p90FirstOfferSeconds)}`],
-                      ['Fill rate', `${share(all.fillRate)} of jobs done and paid (${n(all.filled)} of ${n(all.posted)})`],
-                      ['Got at least one offer', `${share(all.offerRate)} of jobs (${n(all.withOffer)} of ${n(all.posted)})`],
+                      ['Fill rate', `${share(all.fillRate)} of tasks done and paid (${n(all.filled)} of ${n(all.posted)})`],
+                      ['Got at least one offer', `${share(all.offerRate)} of tasks (${n(all.withOffer)} of ${n(all.posted)})`],
                     ]}
                   />
                 ) : (
@@ -251,7 +251,7 @@ export function ReportsV2({
             <v2.Empty title="Nobody joined in this period" />
           )}
         </v2.Card>
-        <v2.Card title="What the promotions earned" sub="Promoted jobs: money spent by posters, and how often they were seen and tapped.">
+        <v2.Card title="What the promotions earned" sub="Promoted tasks: money spent by customers, and how often they were seen and tapped.">
           {promo.setup || promo.error ? (
             <Problem read={promo} what="Promotion results" detail="admin_promotion_roi" />
           ) : promo.data ? (
@@ -275,7 +275,7 @@ export function ReportsV2({
       </v2.Grid>
 
       <div className="wp7-mt">
-        <v2.Card title="Do people stay active?" sub="Share of each sign-up week who posted a job or sent an offer in the weeks after joining.">
+        <v2.Card title="Do people stay active?" sub="Share of each sign-up week who posted a task or sent an offer in the weeks after joining.">
           {retention.setup || retention.error ? (
             <Problem read={retention} what="Retention" detail="admin_retention" />
           ) : grid.length ? (

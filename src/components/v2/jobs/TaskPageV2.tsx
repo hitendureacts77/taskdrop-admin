@@ -126,7 +126,7 @@ export function TaskPageV2({
     if (!paid) {
       decideCard = (
         <v2.Note tone="orange" title="This dispute has no money to decide over">
-          {t.poster} never paid for this job, so there is nothing to pay out or refund. It can only be cancelled.
+          {t.poster} never paid for this task, so there is nothing to pay out or refund. It can only be cancelled.
         </v2.Note>
       );
     } else if (hold && !holdHeld) {
@@ -139,12 +139,12 @@ export function TaskPageV2({
       decideCard = (
         <v2.Card
           title="Decide this dispute"
-          sub="Read the job, the quotes and the reviews first. Money is held safely until you decide."
+          sub="Read the task, the quotes and the reviews first. Money is held safely until you decide."
           right={<v2.Pill tone="bad">Money frozen</v2.Pill>}
         >
           <v2.Grid cols={2}>
             <div className="wp2-says jade">
-              <div className="small b">{t.poster} (poster)</div>
+              <div className="small b">{t.poster} (customer)</div>
               {dispute && dispute.byId === t.posterId ? `“${dispute.reason}”` : <span className="muted">Nothing written.</span>}
             </div>
             <div className="wp2-says blue">
@@ -182,7 +182,7 @@ export function TaskPageV2({
   return (
     <>
       <v2.PageHeader
-        crumbs={[{ label: 'Jobs', href: '/tasks' }, { label: t.title }]}
+        crumbs={[{ label: 'Tasks', href: '/tasks' }, { label: t.title }]}
         title={
           <>
             {t.title} <v2.TestTag show={test} /> <v2.Pill tone={PILL[st.tone]}>{st.label}</v2.Pill>
@@ -192,7 +192,7 @@ export function TaskPageV2({
       />
 
       {moderation?.hidden ? (
-        <v2.Note tone="orange" title="This job is hidden">
+        <v2.Note tone="orange" title="This task is hidden">
           Hidden from everyone.{moderation.reason ? ` Why: ${moderation.reason}.` : ''}
         </v2.Note>
       ) : null}
@@ -218,12 +218,12 @@ export function TaskPageV2({
               <p className="small muted">Your role sees the price only, no earnings or payments.</p>
             </v2.Card>
           ) : (
-            <v2.Card title="The money for this job" right={decision}>
+            <v2.Card title="The money for this task" right={decision}>
               <v2.KV
                 rows={[
                   [t.lockedMinor !== null ? 'Agreed price (quote accepted)' : 'Budget (no quote accepted yet)', inr(price)],
-                  [`Service fee paid by the poster (${pct(settings.posterFeePct)})`, paid && fee !== null ? inr(fee) : 'Not yet'],
-                  ['Poster paid in total', paid && paidTotal !== null ? inr(paidTotal) : 'Not paid yet'],
+                  [`Service fee paid by the customer (${pct(settings.posterFeePct)})`, paid && fee !== null ? inr(fee) : 'Not yet'],
+                  ['Customer paid in total', paid && paidTotal !== null ? inr(paidTotal) : 'Not paid yet'],
                   ...(a && !cancelled && workerGets !== null ? ([[`${a.worker} gets`, inr(hold?.releaseKey?.startsWith('dispute:') && hold.releaseMinor !== null ? hold.releaseMinor : workerGets)]] as [ReactNode, ReactNode][]) : []),
                   ...(taskdropWill !== null && !cancelled ? ([[finished ? 'TaskDrop earned' : 'TaskDrop will earn', inr(taskdropWill)]] as [ReactNode, ReactNode][]) : []),
                   ...(hold ? ([['Paid with', moneyPlace(hold.provider).paidWith]] as [ReactNode, ReactNode][]) : []),
@@ -239,7 +239,7 @@ export function TaskPageV2({
             </v2.Card>
           )}
 
-          <v2.Card title="What the poster asked for">
+          <v2.Card title="What the customer asked for">
             <p className="wp2-prose">{t.description || <span className="muted">No description.</span>}</p>
             <p className="small muted">{[t.category, t.place, t.kind].filter(Boolean).join(' · ')}</p>
           </v2.Card>
@@ -250,7 +250,7 @@ export function TaskPageV2({
             ) : photos.photos.length ? (
               <PhotoStrip photos={photos.photos} />
             ) : (
-              <p className="small muted">No photos or files on this job.</p>
+              <p className="small muted">No photos or files on this task.</p>
             )}
             {photos && !photos.imageKitReady ? <v2.SetupNotice what="Some pictures are stored where this panel can’t read them yet. Ask the developer to finish the picture setup." /> : null}
           </v2.Card>
@@ -286,7 +286,7 @@ export function TaskPageV2({
           </v2.Card>
 
           {hideMoney ? null : (
-            <v2.Card title="TaskDrop’s earnings from this job">
+            <v2.Card title="TaskDrop’s earnings from this task">
               {books.length ? (
                 <v2.DataTable
                   columns={[{ label: 'Type' }, { label: 'When' }, { label: 'Amount', right: true }]}
@@ -326,9 +326,9 @@ export function TaskPageV2({
           </v2.Card>
 
           <div className="wp2-foot small muted">
-            <Link href={`/tasks?q=${encodeURIComponent(t.title.slice(0, 30))}`}>Find similar jobs →</Link>
+            <Link href={`/tasks?q=${encodeURIComponent(t.title.slice(0, 30))}`}>Find similar tasks →</Link>
             <span>
-              Job id <span className="wp2-mono">{t.id}</span> · checked {istDateTime(now)}
+              Task id <span className="wp2-mono">{t.id}</span> · checked {istDateTime(now)}
             </span>
           </div>
         </div>
@@ -337,7 +337,7 @@ export function TaskPageV2({
           <v2.Card title="People">
             <v2.KV
               rows={[
-                ['Poster', <Link key="p" href={`/users/${t.posterId}`}>{t.poster}</Link>],
+                ['Customer', <Link key="p" href={`/users/${t.posterId}`}>{t.poster}</Link>],
                 ['Worker', a ? <Link key="w" href={`/users/${a.workerId}`}>{a.worker}</Link> : <span className="muted">No worker hired yet</span>],
               ]}
             />
@@ -345,7 +345,7 @@ export function TaskPageV2({
           {moderation ? <HideTaskCardV2 taskId={t.id} state={moderation} /> : null}
           {moderation ? <TaskCategoryCardV2 taskId={t.id} category={t.category} /> : null}
           {cancelTask && (t.status === 'OPEN' || t.status === 'LOCKED') ? (
-            <v2.Card title="Cancel this job" sub="For a job where work has not started.">
+            <v2.Card title="Cancel this task" sub="For a task where work has not started.">
               <Confirm
                 action={cancelTask}
                 hidden={{ taskId: t.id }}
@@ -353,10 +353,10 @@ export function TaskPageV2({
                 tier={2}
                 area="money"
                 tone="danger"
-                title={paid && paidTotal !== null ? `Cancel this job and refund ${inr(paidTotal)} to ${t.poster}?` : 'Cancel this job?'}
+                title={paid && paidTotal !== null ? `Cancel this task and refund ${inr(paidTotal)} to ${t.poster}?` : 'Cancel this task?'}
                 body={
                   <ul>
-                    <li>The job closes and nobody can offer on it.</li>
+                    <li>The task closes and nobody can offer on it.</li>
                     <li>
                       {paid && paidTotal !== null
                         ? `${inr(paidTotal)} (everything ${t.poster} paid, service fee included) goes back to the card or UPI they paid with, by itself. No fine.`
@@ -369,8 +369,8 @@ export function TaskPageV2({
                     <li>This can’t be undone.</li>
                   </ul>
                 }
-                reason={{ label: 'Why (the poster sees this)', placeholder: 'e.g. posted twice by mistake' }}
-                confirmLabel="Cancel the job"
+                reason={{ label: 'Why (the customer sees this)', placeholder: 'e.g. posted twice by mistake' }}
+                confirmLabel="Cancel the task"
               />
             </v2.Card>
           ) : null}

@@ -10,7 +10,7 @@ import { hideTask, setTaskCategory, unhideTask } from '@/lib/growth-actions';
 export function HideTaskCardV2({ taskId, state }: { taskId: string; state: { hidden: boolean; reason: string | null; setup: boolean } }) {
   if (state.setup) return null;
   return (
-    <v2.Card title="Visibility" sub={state.hidden ? 'Hidden from everyone except its poster and admins.' : 'Everyone who could see this job can see it.'}>
+    <v2.Card title="Visibility" sub={state.hidden ? 'Hidden from everyone except the customer who posted it and admins.' : 'Everyone who could see this task can see it.'}>
       {state.hidden ? (
         <>
           <p className="small">Why it is hidden: {state.reason}</p>
@@ -21,7 +21,7 @@ export function HideTaskCardV2({ taskId, state }: { taskId: string; state: { hid
             tier={2}
             area="people"
             tone="plain"
-            title="Show this job again?"
+            title="Show this task again?"
             body={<p>Anyone who could see it before can see it again. Money and status are not touched.</p>}
             confirmLabel="Make visible"
           />
@@ -30,12 +30,12 @@ export function HideTaskCardV2({ taskId, state }: { taskId: string; state: { hid
         <Confirm
           action={hideTask}
           hidden={{ taskId }}
-          label="Hide this job"
+          label="Hide this task"
           tier={2}
           area="people"
           tone="danger"
-          title="Hide this job?"
-          body={<p>It disappears from search and lists for everyone except its poster and admins. Money, offers and status are not touched, and you can show it again any time.</p>}
+          title="Hide this task?"
+          body={<p>It disappears from search and lists for everyone except the customer who posted it and admins. Money, offers and status are not touched, and you can show it again any time.</p>}
           reason={{ label: 'Why' }}
           confirmLabel="Hide it"
         />
@@ -47,7 +47,7 @@ export function HideTaskCardV2({ taskId, state }: { taskId: string; state: { hid
 /** Fix a wrong category on a job. Money and status are not touched. */
 export function TaskCategoryCardV2({ taskId, category }: { taskId: string; category: string | null }) {
   return (
-    <v2.Card title="Category" sub={category ? `Filed under ${category}.` : 'This job has no category.'}>
+    <v2.Card title="Category" sub={category ? `Filed under ${category}.` : 'This task has no category.'}>
       <Confirm
         action={setTaskCategory}
         hidden={{ taskId }}
@@ -55,8 +55,8 @@ export function TaskCategoryCardV2({ taskId, category }: { taskId: string; categ
         tier={2}
         area="people"
         tone="plain"
-        title="Change this job’s category?"
-        body={<p>Where the job appears in search and category lists changes. Money, offers and status are not touched, and the change is written to the audit log.</p>}
+        title="Change this task’s category?"
+        body={<p>Where the task appears in search and category lists changes. Money, offers and status are not touched, and the change is written to the audit log.</p>}
         fields={
           <>
             <label htmlFor={`wp-cat-${taskId}`}>Category</label>

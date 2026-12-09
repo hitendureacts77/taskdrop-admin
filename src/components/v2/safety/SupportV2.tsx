@@ -22,7 +22,7 @@ const STATUS: Record<string, { label: string; tone: v2.Tone }> = {
 
 const CATEGORY: Record<string, string> = {
   payment: 'Payment',
-  task: 'A job',
+  task: 'A task',
   account: 'Their account',
   safety: 'Safety',
   bug: 'Something broken',

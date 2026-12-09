@@ -207,7 +207,7 @@ export function ControlsV2({
                     area="admin"
                     tone={areas.on ? 'pri' : 'warn'}
                     title={areas.on ? 'Let people post anywhere?' : 'Limit posting to the launch areas?'}
-                    body={<p>{areas.on ? 'Posting opens everywhere again.' : 'People outside these areas can browse but not post. Remote jobs (no place) are not affected.'}</p>}
+                    body={<p>{areas.on ? 'Posting opens everywhere again.' : 'People outside these areas can browse but not post. Remote tasks (no place) are not affected.'}</p>}
                     fields={
                       <>
                         <label htmlFor="la-msg">Message for other places</label>

@@ -121,7 +121,7 @@ export function ReconcileV2({ days, kind, rows, from, to, runs, notes, refusal, 
                 cells: [
                   <span key="p">
                     <v2.Pill tone={important(r) ? 'danger' : 'wait'}>{important(r) ? 'Important' : 'Check'}</v2.Pill> <b>{checkTitle(r.code)}</b>
-                    <span className="v2-muted small block">{h ? <Link href={h}>{r.subject ?? 'Open'}</Link> : (r.subject ?? 'Not linked to a job')}</span>
+                    <span className="v2-muted small block">{h ? <Link href={h}>{r.subject ?? 'Open'}</Link> : (r.subject ?? 'Not linked to a task')}</span>
                   </span>,
                   r.at ? istDate(r.at) : '—',
                   r.amountMinor === null ? '—' : inr(r.amountMinor),
@@ -206,7 +206,7 @@ export function ReconcileV2({ days, kind, rows, from, to, runs, notes, refusal, 
                           key: `${r.id}-${i}`,
                           cells: [
                             <v2.Pill key="k" tone={x.severity === 'high' ? 'danger' : 'wait'}>{x.severity === 'high' ? 'Important' : 'Check'}</v2.Pill>,
-                            x.refType === 'task' ? <Link href={`/tasks/${x.refId}`}>Job</Link> : '—',
+                            x.refType === 'task' ? <Link href={`/tasks/${x.refId}`}>Task</Link> : '—',
                             x.at ? istDate(x.at) : '—',
                             x.amountMinor === null ? '—' : inr(x.amountMinor),
                             x.detail || checkTitle(x.code),

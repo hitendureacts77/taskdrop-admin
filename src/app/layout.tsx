@@ -17,6 +17,7 @@ import './v2/wp8a-settings.css';
 import './v2/wp8b-settings-tools.css';
 import './v2/wp9-catalog-feedback-promotions.css';
 import './v2/wp10-search-shell.css';
+import './v2/wp11-help.css';
 
 export const metadata: Metadata = {
   // Each page names itself, so tabs and history tell the pages apart (A1-6).

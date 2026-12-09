@@ -1,0 +1,16 @@
+/* Admin v2, plan 1.41 W: the "?" help box and the How your admin works page. Every rule starts with [data-v2]. */
+[data-v2] .v2-helpbtn { font-weight: 800; min-width: 36px; justify-content: center; }
+[data-v2] .v2-helpbox { width: min(340px, calc(100vw - 24px)); font-size: 13.5px; line-height: 1.45; }
+[data-v2] .v2-helpbox p { margin: 0 0 10px; padding: 0 6px; }
+[data-v2] .v2-helpbox a { color: var(--blue-t); }
+@media (max-width: 760px) {
+  [data-v2] .v2-helpbox { position: fixed; top: 60px; right: 12px; left: 12px; width: auto; }
+}
+[data-v2] .v2-howto { max-width: 920px; }
+[data-v2] .v2-howto h2 { margin: 28px 0 8px; }
+[data-v2] .v2-howto dt { font-weight: 700; margin-top: 12px; }
+[data-v2] .v2-howto dd { margin: 2px 0 0; color: var(--ink2); overflow-wrap: anywhere; }
+[data-v2] .v2-howto .v2-tablewrap { overflow-x: auto; }
+[data-v2] .v2-howto table { border-collapse: collapse; width: 100%; font-size: 14px; }
+[data-v2] .v2-howto th, [data-v2] .v2-howto td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+[data-v2] .v2-howto th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }

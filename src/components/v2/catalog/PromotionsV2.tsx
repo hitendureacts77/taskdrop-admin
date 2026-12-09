@@ -48,7 +48,7 @@ export function PromotionsV2({
     <>
       <v2.PageHeader
         title="Promotions"
-        sub="Posters paying to show their job higher. What they pay is TaskDrop’s own earnings (the “Promotions” line)."
+        sub="Customers paying to show their task higher. What they pay is TaskDrop’s own earnings (the “Promotions” line)."
         crumbs={[{ label: 'Money', href: '/money' }, { label: 'Promotions' }]}
       />
       <v2.Grid cols={2}>
@@ -58,7 +58,7 @@ export function PromotionsV2({
           tone="jade"
           foot={
             <>
-              promoted {active.length === 1 ? 'job' : 'jobs'} · <a href="#promo-list">see them below →</a>
+              promoted {active.length === 1 ? 'task' : 'tasks'} · <a href="#promo-list">see them below →</a>
             </>
           }
         />
@@ -73,7 +73,7 @@ export function PromotionsV2({
         <v2.Card title="Latest promotions" sub="The latest 100, newest first. Stopping one ends it at once. Promotion money is not refunded.">
           <v2.DataTable
             caption="Latest promotions"
-            columns={[{ label: 'Job' }, { label: 'Paid by' }, { label: 'Amount', right: true }, { label: 'For' }, { label: 'Status' }, { label: 'Runs' }, { label: '' }]}
+            columns={[{ label: 'Task' }, { label: 'Paid by' }, { label: 'Amount', right: true }, { label: 'For' }, { label: 'Status' }, { label: 'Runs' }, { label: '' }]}
             empty="No promotions yet"
             rows={rows.map((r) => {
               const st = STATUS[r.status] ?? { label: 'Other', tone: 'mut' as const };
@@ -118,7 +118,7 @@ export function PromotionsV2({
                       title={`Stop the promotion on “${r.title}”?`}
                       body={
                         <ul>
-                          <li>The job stops showing higher straight away.</li>
+                          <li>The task stops showing higher straight away.</li>
                           <li>Promotion money is not refunded; what it already delivered stays as TaskDrop’s earnings.</li>
                           <li>{r.user} is told, and sees the reason you write.</li>
                           <li>This can’t be undone.</li>

@@ -13,7 +13,7 @@ async function firstId(table: string, filter?: (q: any) => any): Promise<string 
 export const AREAS: Record<string, () => Promise<Route[]>> = {
   money: async () => {
     return [
-      { path: '/money', name: 'Earnings & escrow', money: true },
+      { path: '/money', name: 'Earnings & held money', money: true },
       { path: '/money/entries', name: 'Entries', money: true },
       { path: '/money/reconcile', name: 'Money check', money: true },
       { path: '/refunds', name: 'Refunds', money: true },
@@ -24,7 +24,7 @@ export const AREAS: Record<string, () => Promise<Route[]>> = {
     const any = task ?? (await firstId('tasks'));
     return [
       { path: '/disputes', name: 'Disputes', money: true },
-      { path: '/tasks', name: 'Jobs' },
+      { path: '/tasks', name: 'Tasks' },
       ...(any ? [{ path: `/tasks/${any}`, name: 'Job page' }] : []),
     ];
   },

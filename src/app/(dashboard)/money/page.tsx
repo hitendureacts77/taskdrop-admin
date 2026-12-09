@@ -5,7 +5,7 @@ import { getEarningsSeries, parseRange } from '@/lib/earnings';
 import { isTestRow } from '@/lib/test-data';
 import { getHideTestData, getV2 } from '@/lib/v2-gate-server';
 
-export const metadata = { title: 'Earnings and escrow' };
+export const metadata = { title: 'Earnings and held money' };
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 

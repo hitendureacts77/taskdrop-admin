@@ -176,7 +176,7 @@ function Actions({ row, kind, noun, others }: { row: CatalogRow; kind: CatalogKi
         tone="plain"
         small
         title={`Rename “${row.label}”?`}
-        body={<p>The new name shows in the app and replaces the old one on every profile and job that uses this {noun}. The change is written to the audit log.</p>}
+        body={<p>The new name shows in the app and replaces the old one on every profile and task that uses this {noun}. The change is written to the audit log.</p>}
         fields={
           <>
             <label htmlFor={`wp9-ren-${row.id}`}>New name</label>
@@ -262,7 +262,7 @@ function Actions({ row, kind, noun, others }: { row: CatalogRow; kind: CatalogKi
             tone="plain"
             small
             title={`Hide “${row.label}”?`}
-            body={<p>The app stops offering it and refuses it when typed. Profiles and jobs that already use it are not changed, and you can unhide it any time.</p>}
+            body={<p>The app stops offering it and refuses it when typed. Profiles and tasks that already use it are not changed, and you can unhide it any time.</p>}
             confirmLabel="Hide"
           />
         )
