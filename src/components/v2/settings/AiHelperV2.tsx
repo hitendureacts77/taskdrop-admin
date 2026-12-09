@@ -104,7 +104,7 @@ export function AiHelperV2({ read }: { read: AiUsageRead }) {
     return (
       <v2.Card title={title}>
         <div className="wp8a-swrow">
-          <div className="tx">{read.error ? 'The AI helper could not be read just now. Try again in a moment.' : 'The AI helper is not set up on this database yet.'}</div>
+          <div className="tx">{read.error ? (/full admin/i.test(read.error) ? 'Only a full admin on a recent sign-in can see this. If you are one, sign out and sign in again.' : 'The AI helper could not be read just now. Try again in a moment.') : 'The AI helper is not set up on this database yet.'}</div>
         </div>
       </v2.Card>
     );

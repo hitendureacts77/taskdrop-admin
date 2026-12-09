@@ -185,7 +185,7 @@ export function ControlsV2({
                 Launch areas <v2.NewTag />
               </>
             }
-            sub="Where people can post jobs. Others can look around but see a “coming soon” message when they try to post."
+            sub="Where people can post tasks. Others can look around but see a “coming soon” message when they try to post."
           >
             {areas.setup ? (
               <v2.SetupNotice what="Launch areas" detail="launch_areas" />

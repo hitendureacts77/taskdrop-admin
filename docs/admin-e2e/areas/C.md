@@ -4,8 +4,18 @@ Pages: Money & timing `/settings`, App switches `/settings/switches`, Web, Andro
 Rules `/settings/rules`, Customer hub `/crm`, Follow-ups `/crm/tasks`, Leads `/crm/leads`, Segments `/crm/segments`,
 Messages `/crm/messages`. Written 9 Dec 2026.
 
-PRs: user repo PR (migration 358, api switches, app hides switched-off features), admin repo PR (switch words, new
-switches, export roles, plain words on area C pages, e2e spec 14). Links in the ledger.
+PRs (all merged 9 Dec): user [taskdrop#969](https://github.com/hitendureacts77/taskdrop/pull/969) (migration 358,
+api switches, app hides switched-off features); admin [taskdrop-admin#125](https://github.com/hitendureacts77/taskdrop-admin/pull/125)
+(switch words, new switches, export roles, plain words on area C pages, e2e spec 14); this report PR.
+
+Checked on staging 9 Dec: migration `20261211100100_358_feature_switches` is in `schema_migrations`, six columns
+there, all on. e2e (local build on port 3013 against staging): spec 14 (exports 200 admin/support/sales, 403
+viewer/finance; Emergency off refuses only emergency tasks, restored), 06-crm (broadcast to the fake 3-person segment
+reaches their notifications; sign-up shows; CSVs respect Hide test data), 08-settings (launch areas, walkthrough
+link, per-platform switch + maintenance, money setting, staff role audit; all restored), 09-rules-audit: all pass.
+Page renders (5 roles, 1280/375, light/dark): every page opens for its roles; the only flag was a local-only
+`ERR_SSL_PROTOCOL_ERROR` (https asset on the http test server). Claude in Chrome on admin.taskdrop.in: controls,
+switches and rules pages show the new words; every switch put back on.
 
 ## 1. Control map (area C rows)
 
@@ -144,6 +154,8 @@ flowchart TD
 | C7 | F-C5 | old rules | Admin | "Topped up / wallet" rules never fire | One plain line "ended" | confusing | a1 problem 5 | fixed |
 | C8 | all C pages | words | Admin | Grey setting keys, "SMS code", RazorpayX shown as live, "money waits at Razorpay" | Plain words, RazorpayX "later", provider-aware | confusing | a1 problem 4/5 | fixed |
 | C9 | F-C1 | phone app | Customer | Today's phone app still shows the six buttons when off | Hidden after the next app update; until then the server refuses with a plain message | looks | app update needed | open: waits for an app update (owner) |
+| C10 | all | full-admin cards | Admin (owner) | On `/settings/switches` the AI helper and Task alerts cards said "could not be read" for the signed-in owner | They load for a full admin who is using the panel | broken | DB log "Only a full admin can see task alerts"; `private.admin_session_ok`: session 38 min old, never refreshed, `admin_session_idle_minutes` = 30 | open: idle limit (30 min) is shorter than the sign-in token refresh (about 60 min), so for about half of each hour every full-admin-only database check refuses an active admin. Fix belongs to security (area T or owner): raise the idle limit to 60+ or count idle from the last request. Card wording now says "sign out and sign in again" instead of "try again" |
+| C11 | F-C1 | launch areas | Admin | "Where people can post jobs" | "tasks" | words | page text | fixed; the stored "coming soon" message still says "jobs" (a setting value, left for the owner) |
 
 ## 4. Asks for other areas
 
