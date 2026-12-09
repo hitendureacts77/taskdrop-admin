@@ -24,7 +24,7 @@ export type HistoryChange = { what: string; from: string; to: string };
 export type HistoryRow = { at: string; who: string; place: string | null; changes: HistoryChange[]; why: string | null };
 
 /** The settings whose changes count as switch changes. */
-export const HISTORY_SETTING_KEYS = ['dev_otp_for_all', 'admin_require_mfa', 'money_flow', 'money_provider', 'money_paused', 'launch_areas_on', 'walkthrough_video_url', 'admin_session_idle_minutes'] as const;
+export const HISTORY_SETTING_KEYS = ['dev_otp_for_all', 'admin_require_mfa', 'money_flow', 'money_provider', 'money_payout_rail', 'money_paused', 'launch_areas_on', 'walkthrough_video_url', 'admin_session_idle_minutes'] as const;
 
 /** The admin events that count as switch changes. */
 export const HISTORY_EVENTS = ['app_control_changed', 'money_paused', 'money_resumed', 'launch_area_saved', 'launch_area_removed', 'launch_areas_changed', 'walkthrough_link_changed', 'switch_reason', 'ai_helper_on', 'ai_helper_off', 'ai_limits_changed', 'ai_user_blocked', 'ai_user_allowed'] as const;
@@ -45,6 +45,7 @@ const LABEL: Record<string, string> = {
   admin_require_mfa: 'Authenticator code for money actions',
   money_flow: 'How money flows',
   money_provider: 'Payment provider',
+  money_payout_rail: 'How workers are paid out',
   money_paused: 'Pause all money',
   launch_areas_on: 'Launch areas',
   walkthrough_video_url: 'Walkthrough video',
@@ -53,7 +54,7 @@ const LABEL: Record<string, string> = {
 
 export const historyLabel = (key: string) => LABEL[key] ?? key.replace(/_/g, ' ');
 
-const WORDS: Record<string, string> = { true: 'On', false: 'Off', null: 'None', none: 'None', plan_b: 'Pay per task', wallet: 'Wallet', simulated: 'Simulated', razorpay: 'Razorpay', info: 'Information', warning: 'Warning', critical: 'Serious' };
+const WORDS: Record<string, string> = { true: 'On', false: 'Off', null: 'None', none: 'None', plan_b: 'Pay per task', wallet: 'Wallet', simulated: 'Test (no real money)', razorpay: 'Razorpay', taskdrop_account: "Plan B (TaskDrop's bank account)", razorpay_route: 'Razorpay Plan B', manual_bank: 'Paid by hand from the bank', razorpayx: 'RazorpayX sends it', info: 'Information', warning: 'Warning', critical: 'Serious' };
 
 /** A stored value in a word or two. */
 export function historyValue(v: unknown): string {

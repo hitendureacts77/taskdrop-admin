@@ -29,6 +29,7 @@ export const V2_NAV: V2NavGroup[] = [
     see: 'money',
     items: [
       { href: '/money', label: 'Earnings & escrow', icon: 'money' },
+      { href: '/payouts', label: 'Payouts', icon: 'send' },
       { href: '/refunds', label: 'Refunds', icon: 'undo', count: 'refunds' },
       { href: '/disputes', label: 'Disputes', icon: 'scale', count: 'disputes' },
       { href: '/money/reconcile', label: 'Money check', icon: 'check', count: 'check' },
@@ -100,6 +101,7 @@ export function v2ActiveHref(path: string): string {
 
 const EXTRA_LABELS: Record<string, string> = {
   '/money/entries': 'Earnings entries',
+  '/payouts': 'Payouts',
   '/search': 'Search',
   '/settings': 'Money & timing',
   '/settings/switches': 'App switches',

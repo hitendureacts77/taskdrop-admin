@@ -40,6 +40,7 @@ export const SETTING_LABELS: Record<string, string> = {
   money_paused: 'Pause all money',
   money_flow: 'Money flow',
   money_provider: 'Money provider',
+  money_payout_rail: 'How workers are paid out',
   payout_method: 'How withdrawals are paid',
   platform_commission_bps: 'TaskDrop commission',
   poster_fee_bps: 'Poster service fee',

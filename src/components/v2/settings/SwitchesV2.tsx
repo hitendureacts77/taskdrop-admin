@@ -31,7 +31,7 @@ export function SwitchesV2({
   switches: Record<SwitchKey, Switch>;
   withMfa: number | null;
   team: number;
-  money: Record<'money_paused' | 'money_flow' | 'money_provider', SettingValue>;
+  money: Record<'money_paused' | 'money_flow' | 'money_provider' | 'money_payout_rail', SettingValue>;
   history: { rows: HistoryRow[]; error: string | null };
   ai: AiUsageRead;
   taskAlerts: TaskAlertsRead;
@@ -40,7 +40,17 @@ export function SwitchesV2({
   const dev = switches.dev_otp_for_all;
   const paused = money.money_paused?.value === true;
   const flow = money.money_flow?.value === 'plan_b' ? 'Pay per task' : 'Not set';
-  const provider = money.money_provider?.value === 'razorpay' ? 'Razorpay' : money.money_provider?.value === 'simulated' ? 'Simulated (test)' : 'Not set';
+  const providerValue = money.money_provider?.value;
+  const provider =
+    providerValue === 'taskdrop_account'
+      ? "Plan B (TaskDrop's bank account holds the money)"
+      : providerValue === 'razorpay_route'
+        ? 'Razorpay Plan B (Razorpay holds the money)'
+        : providerValue === 'simulated'
+          ? 'Test (no real money)'
+          : 'Not set';
+  const railValue = money.money_payout_rail?.value;
+  const rail = railValue === 'razorpayx' ? 'RazorpayX sends it' : railValue === 'manual_bank' ? 'Paid by hand from the bank (Payouts page)' : 'Not set';
 
   return (
     <>
@@ -129,9 +139,16 @@ export function SwitchesV2({
             <div className="wp8a-swrow">
               <div className="tx">
                 <b>Payment provider</b> <span className="v2-mono v2-muted wp8a-key">money_provider</span>
-                <div className="d">Razorpay handles real payments. “Simulated” only fakes them for tests.</div>
+                <div className="d">Where customers’ money is held while a task is under way. “Test” only fakes payments.</div>
               </div>
               <v2.Pill tone="wait">{provider}</v2.Pill>
+            </div>
+            <div className="wp8a-swrow">
+              <div className="tx">
+                <b>How workers are paid out</b> <span className="v2-mono v2-muted wp8a-key">money_payout_rail</span>
+                <div className="d">By hand: staff send the money from the bank and type the UTR on the Payouts page. RazorpayX: it is sent automatically.</div>
+              </div>
+              <v2.Pill tone="wait">{rail}</v2.Pill>
             </div>
           </v2.Card>
         </div>
