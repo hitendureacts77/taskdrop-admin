@@ -1,7 +1,7 @@
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getDisputes, getRefundsOwed, getTickets, type RefundOwed } from './data';
-import { copyrightNeed, disputeNeed, helpNeed, payoutNeed, refundNeed, type NeedsItem } from './needs-you';
+import { copyrightNeed, copyrightRestoreNeed, disputeNeed, flagNeed, helpNeed, istToday, payoutNeed, refundNeed, type NeedsItem } from './needs-you';
 import { staffCanSee, type StaffRole } from './staff-roles';
 import { isTestRow } from './test-data';
 import { createClient as createSessionClient } from './supabase/server';
@@ -16,21 +16,48 @@ import { createClient as createSessionClient } from './supabase/server';
  * whatever it showed before).
  */
 
-/** Waiting copyright notices: lean on purpose (this runs every minute per open panel). */
+/**
+ * Copyright notices waiting for a person: new ones to decide, and countered takedowns whose waiting time is over
+ * (restore_from has come, Indian calendar day) and should be restored (plan 1.41 P8). Lean on purpose (this runs
+ * every minute per open panel).
+ */
 async function waitingNotices(): Promise<NeedsItem[]> {
   // Newer than the generated types.
   const db = (await createSessionClient()) as unknown as SupabaseClient;
   const { data, error } = await db
     .from('copyright_notices')
-    .select('id, received_at, complainant, work')
-    .eq('status', 'received')
+    .select('id, received_at, complainant, work, status, restore_from')
+    .or(`status.eq.received,and(status.eq.countered,restore_from.lte.${istToday(Date.now())})`)
     .order('received_at', { ascending: true })
     .limit(200);
   // Before migration 085 the table doesn't exist: nothing is waiting.
   if (error) return [];
-  return ((data ?? []) as { id: string; received_at: string; complainant: string | null; work: string | null }[]).map((n) =>
-    copyrightNeed({ id: n.id, complainant: n.complainant, work: n.work, since: n.received_at }),
+  type N = { id: string; received_at: string; complainant: string | null; work: string | null; status: string; restore_from: string | null };
+  return ((data ?? []) as N[]).map((n) =>
+    n.status === 'countered' && n.restore_from
+      ? copyrightRestoreNeed({ id: n.id, work: n.work, restoreFrom: n.restore_from })
+      : copyrightNeed({ id: n.id, complainant: n.complainant, work: n.work, since: n.received_at }),
   );
+}
+
+/**
+ * Open reports of flagged content (plan 1.41 P9): lean on purpose, no names or titles (the queue page has them).
+ * The database decides who may read reports; a refused read shows nothing.
+ */
+async function openReports(): Promise<NeedsItem[]> {
+  const db = (await createSessionClient()) as unknown as SupabaseClient;
+  const { data, error } = await db
+    .from('reports')
+    .select('id, reporter_id, target_type, target_id, reason, created_at')
+    .eq('status', 'open')
+    .order('created_at', { ascending: true })
+    .limit(200);
+  if (error) return [];
+  type R = { id: string; reporter_id: string | null; target_type: string; target_id: string; reason: string | null; created_at: string };
+  return ((data ?? []) as R[]).map((r) => ({
+    ...flagNeed({ id: r.id, targetType: r.target_type, reason: r.reason, since: r.created_at }),
+    test: isTestRow({ userId: r.reporter_id ?? '', posterId: r.target_type === 'user' ? r.target_id : null }),
+  }));
 }
 
 export type PayoutWaiting = { id: string; taskId: string | null; title: string | null; workerId: string | null; worker: string | null; amountMinor: number; status: string; since: string };
@@ -64,14 +91,15 @@ export async function getNeedsYou(role: StaffRole = 'admin', refundsRead?: Promi
   // A role that cannot see company money never reads those sources (the database refuses it too, migration 099).
   const money = staffCanSee(role, 'money');
   const none = Promise.resolve(null);
-  const [refunds, disputes, tickets, notices, payouts] = await Promise.allSettled([
+  const [refunds, disputes, tickets, notices, payouts, reports] = await Promise.allSettled([
     money ? (refundsRead ?? getRefundsOwed()) : none,
     money ? getDisputes() : Promise.resolve([] as Awaited<ReturnType<typeof getDisputes>>),
     getTickets('waiting'),
     waitingNotices(),
     money ? getPayoutsWaiting() : none,
+    openReports(),
   ]);
-  if ([refunds, disputes, tickets, notices].every((r) => r.status === 'rejected')) return null;
+  if ([refunds, disputes, tickets, notices, reports].every((r) => r.status === 'rejected')) return null;
 
   const items: NeedsItem[] = [];
 
@@ -101,6 +129,7 @@ export async function getNeedsYou(role: StaffRole = 'admin', refundsRead?: Promi
     for (const t of tickets.value) items.push({ ...helpNeed({ id: t.id, user: t.user, subject: t.subject, since: t.waitingSince ?? t.updatedAt, number: t.number, priority: t.priority }), test: isTestRow({ userId: t.userId }) });
   }
   if (notices.status === 'fulfilled') items.push(...notices.value);
+  if (reports.status === 'fulfilled') items.push(...reports.value);
   if (payouts.status === 'fulfilled' && payouts.value) {
     for (const p of payouts.value) {
       items.push({ ...payoutNeed({ id: p.id, worker: p.worker, amountMinor: p.amountMinor, title: p.title, status: p.status, since: p.since }), test: isTestRow({ userId: p.workerId, title: p.title }) });

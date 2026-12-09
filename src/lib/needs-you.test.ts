@@ -2,9 +2,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   copyrightNeed,
+  copyrightRestoreNeed,
   describeSla,
   disputeNeed,
+  flagNeed,
   helpNeed,
+  istToday,
   lateHeadline,
   needsFilterHref,
   needsSummary,
@@ -192,4 +195,30 @@ test('worker payouts: due and failed read plainly, link to the right tab, count 
   assert.equal(parseNeedsFilter('payout'), 'payout');
   assert.equal(parseNeedsFilter('payouts'), 'payout');
   assert.equal(needsFilterHref('payout'), '/needs-you?kind=payout');
+});
+
+test('flagged content: an open report reads plainly, links to the queue, is a people item (plan 1.41 P9)', () => {
+  const f = flagNeed({ id: 'r1', targetType: 'message', reason: '  Rude words  ', since: '2026-12-09T05:00:00Z' });
+  assert.equal(f.kind, 'flag');
+  assert.equal(f.title, 'Look at a report of a chat message');
+  assert.equal(f.sub, 'Reason: Rude words');
+  assert.equal(f.href, '/reports-queue');
+  assert.equal(f.area, 'people');
+  assert.equal(flagNeed({ id: 'r2', targetType: 'odd', reason: null, since: '2026-12-09T05:00:00Z' }).title, 'Look at a report of something');
+  assert.equal(flagNeed({ id: 'r2', targetType: 'task', reason: ' ', since: '2026-12-09T05:00:00Z' }).sub, 'Reason: no reason given');
+  assert.equal(parseNeedsFilter('flags'), 'flag');
+  assert.equal(parseNeedsFilter('flag'), 'flag');
+});
+
+test('copyright restore: due from the start of restore_from in India, never clashes with the notice id (plan 1.41 P8)', () => {
+  const r = copyrightRestoreNeed({ id: 'n1', work: 'My photo', restoreFrom: '2026-12-09' });
+  assert.equal(r.kind, 'copyright');
+  assert.equal(r.id, 'restore:n1');
+  assert.notEqual(r.id, copyrightNeed({ id: 'n1', complainant: null, work: null, since: '2026-12-01T00:00:00Z' }).id);
+  assert.equal(Date.parse(r.since), Date.parse('2026-12-08T18:30:00Z'));
+  assert.match(r.sub, /“My photo”/);
+  assert.equal(r.href, '/copyright');
+  // 18:30 UTC is midnight in India.
+  assert.equal(istToday(Date.parse('2026-12-08T18:29:59Z')), '2026-12-08');
+  assert.equal(istToday(Date.parse('2026-12-08T18:30:00Z')), '2026-12-09');
 });

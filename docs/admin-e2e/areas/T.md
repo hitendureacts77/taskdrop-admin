@@ -78,6 +78,10 @@ flowchart LR
 | T13 | Integrations | Admin | shows env var name and "service key" | plain words | looks | IntegrationsV2:56 | open (area W) |
 | T14 | Deploy | n/a | `deploy-migrations.mjs` skips a file whose version is lower than the newest applied | number check only | wrong | script lines 75-87 | open, see notes |
 | T15 | Assignments table | Sales | can still read per-job `escrow_minor` by direct select (equals public task price) | low | money (low) | pg_policies | open, low |
+| T16 | Payouts menu, Needs you payout items | Admin, Finance, Support, Viewer | an old `next.config.mjs` redirect sent `/payouts` to `/money`: the Plan B Payouts page could not be opened (staging too) | `/payouts` opens; only old `/payouts/<id>` links go to the list | wrong | e2e `12-team-security` (Payouts is not redirected) | fixed, PR 129 |
+| T17 | Needs you (P9) | Admin, Support, Sales | open flagged-content reports were not in Needs you | listed (kind `flag`, people, 24 h), filter chip "Flagged content"; menu badge already counted them | nobody acts | unit + e2e | fixed, PR 129 |
+| T18 | Needs you, Copyright badge (P8) | Admin, Support, Sales | nothing prompted the restore once the counter-notice wait was over | "Restore material after a counter-notice" from the first day `restore_from` allows (India day); Copyright badge counts it | nobody acts | unit + e2e | fixed, PR 129 (no migration: data was there) |
+| T19 | `admin_log_event` (P10) | Viewer | can write a `people.*` line under their own name | keep as T11: the row always carries the caller's real id, so it cannot blame anyone else; the panel itself logs `people.view_contact` and exports through it, so reserving prefixes would break that logging | low | function comment (364) | decided, no change |
 
 ## Asks for other areas
 - **P:** delete `markAlertsReadV2` / `markAlertsUnreadV2` from `lib/v2/safety-actions.ts` (unused; they now fail).
@@ -95,8 +99,11 @@ flowchart LR
 2. Viewer may mark alerts read for themselves (changes nothing for others). **Suggest: yes.**
 3. Turn on the authenticator code on production at release. **Suggest: yes, as already planned for launch.**
 4. Support and Viewer: see the Payouts list without bank details? **Suggest: yes; only Admin and Finance see details.**
+5. Flagged content shows as late in Needs you after 24 hours (P9). **Suggest: yes, 24 h.**
+6. Viewer keeps writing their own staff events, including `people.*` lines under their own name (P10; area P suggested no). **Suggest: keep; the real name is always on the line.**
 
 ## Tests
 - SQL (staging, rolled back, and CI): `admin_roles_alerts` (new), `admin_money_totals`, `sales_money_block`, `role_doors`, `admin_growth`: pass.
 - Admin unit tests: `npm test` pass (+ needs-you, roles, audit-words tests). Typecheck/lint/build green on both PRs.
-- Not done: the 5-role Playwright run of a new `12-team-security` spec on port 3014 and the Chrome walk-through (Chrome tab did not respond). Usage limit reached.
+- Playwright `e2e/v2/specs/12-team-security.e2e.ts`, 5 roles on port 3014 against staging (PR 129): per-person alerts, Sales never sees money alerts, own-row team numbers, Needs you payouts + menu, My security wording, no dead tile, Sales bounced from settings pages, 1280/375 px matrix, flagged report + copyright restore in Needs you. The first run found T16.
+- Not done: the Chrome walk-through on admin.taskdrop.in (the tab did not respond).
