@@ -36,6 +36,12 @@ const BLOCKER_FOR_ADMIN: Record<string, (first: string) => string> = {
   WORK_ACTIVE: (f) => `${f} is working on a job right now.`,
   PROMOTION: (f) => `A promotion of ${f}’s is still running or not settled yet.`,
   PAYMENT_PENDING: (f) => `A payment ${f} started in the last hour is still going through.`,
+  // Plan B holds: the database's own sentence for these speaks to the person ("your jobs", "write to Help & support").
+  HOLD_FAILED: (f) => `A payment on one of ${f}’s jobs did not go through. Finish it under Money first, then delete the account.`,
+  HOLD_TO_YOU: (f) => `Money is on its way to ${f}. Wait until it arrives.`,
+  HOLD_MOVING: (f) => `A payment on one of ${f}’s jobs is still being settled. Try again once it is done.`,
+  HOLD_HELD: (f) => `Money is held for a job of ${f}’s that is not finished. Let the job finish or cancel it first.`,
+  HOLD_PAYING: (f) => `A payment on one of ${f}’s jobs is still going through. Try again in a little while.`,
 };
 
 const PLATFORM_LABEL: Record<string, string> = { android: 'Android', ios: 'iPhone / iPad', web: 'Web browser', windows: 'Windows', macos: 'Mac' };
@@ -138,9 +144,14 @@ export function PersonPage({
                   title={`Suspend ${u.name}?`}
                   body={
                     <ul>
-                      <li>{first} is signed out now and can’t sign in until you let them back in.</li>
-                      <li>Their jobs and money stay exactly as they are.</li>
-                      <li>You can undo this any time. Admins can’t be suspended.</li>
+                      <li>{first} is signed out on every device now and can’t sign in, post, send offers or chat until you let them back in. They are not sent a message.</li>
+                      <li>Their offers on open jobs are withdrawn, and they are taken off any job they were invited to.</li>
+                      <li>
+                        A job they were hired for that has not started goes back to open, and the customer is told (and refunded if they had already paid). A job already in progress is
+                        sent to Disputes for you to decide, and the customer’s money stays held.
+                      </li>
+                      <li>Jobs they posted themselves stay as they are.</li>
+                      <li>You can undo the suspension any time with “Let back in”; withdrawn offers and jobs that were reopened do not come back. Admins can’t be suspended.</li>
                     </ul>
                   }
                   reason={{ label: 'Reason (kept on their record)', placeholder: 'e.g. posting spam jobs' }}
@@ -422,7 +433,7 @@ function Overview({
               ]}
             />
           ) : (
-            <v2.SetupNotice what="Phone and email need the server key." detail="SUPABASE_SERVICE_ROLE_KEY" />
+            <v2.SetupNotice what="Phone and email could not be loaded just now. Reload the page. If it keeps happening, ask the developer to check the panel's server access." />
           )}
           {u.contactKnown ? (
             <p className="small v2-muted wp3-mt">
@@ -462,7 +473,7 @@ function Overview({
           sub="Warnings staff sent them. They read each one in their notifications."
         >
           {warnings.setup ? (
-            <v2.SetupNotice what="Warnings" />
+            <v2.SetupNotice what="Their warnings could not be loaded just now. Reload the page." />
           ) : warnings.rows.length ? (
             <ul className="wp3-list">
               {warnings.rows.map((w) => (
@@ -528,7 +539,8 @@ function Overview({
                 title={`Delete ${u.name}’s account?`}
                 body={
                   <ul>
-                    <li>{first} is signed out everywhere and their name, photo, contact details, saved payment details and sign-in methods are removed.</li>
+                    <li>{first} is signed out everywhere and their name, photo, contact details, saved payment details and sign-in methods are removed. They are not sent a message.</li>
+                    <li>Open jobs they posted that nobody has paid for are closed, and their chat messages are erased.</li>
                     <li>Jobs that went ahead and payments stay, shown as “Deleted user”, as the law requires.</li>
                     <li>
                       <b>This can’t be undone.</b> Their phone number or Google account would make a new, empty account if used again.
@@ -567,7 +579,7 @@ function MoneyTab({ payments }: { payments: UserPayment[] | null }) {
       <v2.Grid cols="main" className="wp3-mt">
         <v2.Card title="Payments in" sub="Funding a job or topping up. The latest 50.">
           {payments === null ? (
-            <v2.SetupNotice what="Their payments need the server key." detail="SUPABASE_SERVICE_ROLE_KEY" />
+            <v2.SetupNotice what="Their payments could not be loaded just now. Reload the page. If it keeps happening, ask the developer to check the panel's server access." />
           ) : (
             <v2.DataTable
               columns={[{ label: 'When' }, { label: 'For' }, { label: 'Status' }, { label: 'Amount', right: true }]}
@@ -603,7 +615,7 @@ function MoneyTab({ payments }: { payments: UserPayment[] | null }) {
 }
 
 function FollowUpsTab({ userId, items, staff, me, now }: { userId: string; items: Read<FollowUp[]>; staff: { id: string; name: string }[]; me: string; now: Date }) {
-  if (items.setup) return <v2.SetupNotice what="Follow-ups" />;
+  if (items.setup) return <v2.SetupNotice what="Their follow-ups could not be loaded just now. Reload the page." />;
   return (
     <v2.Grid cols="main">
       <v2.Card title="Follow-ups about this person">
@@ -647,7 +659,7 @@ function DevicesTab({ u, now, list, signIn, canSignOut }: { u: UserDetail; now: 
     <v2.Grid cols="main">
       <v2.Card title="Devices" sub="Installs this person has used, newest first. App version and system show once they open a build that reports them.">
         {list === null ? (
-          <v2.SetupNotice what="Their devices need the server key." detail="SUPABASE_SERVICE_ROLE_KEY" />
+          <v2.SetupNotice what="Their devices could not be loaded just now. Reload the page. If it keeps happening, ask the developer to check the panel's server access." />
         ) : (
           <v2.DataTable
             columns={[{ label: 'Platform' }, { label: 'App version' }, { label: 'Phone or browser' }, { label: 'First seen' }, { label: 'Last active' }]}
@@ -667,7 +679,7 @@ function DevicesTab({ u, now, list, signIn, canSignOut }: { u: UserDetail; now: 
       </v2.Card>
       <v2.Card title="Sign-in" sub="How this person can get into their account.">
         {signIn === null ? (
-          <v2.SetupNotice what="Sign-in methods need the server key." detail="SUPABASE_SERVICE_ROLE_KEY" />
+          <v2.SetupNotice what="Sign-in methods could not be loaded just now. Reload the page. If it keeps happening, ask the developer to check the panel's server access." />
         ) : (
           <>
             <v2.KV

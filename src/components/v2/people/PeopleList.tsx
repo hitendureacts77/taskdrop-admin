@@ -12,7 +12,7 @@ import { FixBirthDate } from './FixBirthDate';
  * Admin v2 People list (/users). Same data and links as today's UsersView; v2 table, tabs and chips.
  * `hideTest` comes from the account menu; the rows and the total are already filtered by getUsers.
  */
-export function PeopleList({ d, hideTest, contactsInExport }: { d: UsersData; hideTest: boolean; contactsInExport: boolean }) {
+export function PeopleList({ d, hideTest, contactsInExport, canExport }: { d: UsersData; hideTest: boolean; contactsInExport: boolean; canExport: boolean }) {
   const now = new Date(d.now);
   const href = (over: { filter?: string; page?: number; q?: string; tag?: string }) => {
     const p = new URLSearchParams();
@@ -103,9 +103,11 @@ export function PeopleList({ d, hideTest, contactsInExport }: { d: UsersData; hi
                 Clear search
               </a>
             ) : null}
-            <a className="v2-btn sm" href={`/api/crm/export?${exportQs.toString()}`} download>
-              Download spreadsheet
-            </a>
+            {canExport ? (
+              <a className="v2-btn sm" href={`/api/crm/export?${exportQs.toString()}`} download>
+                Download spreadsheet
+              </a>
+            ) : null}
             <FixBirthDate />
           </div>
         }

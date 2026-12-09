@@ -218,6 +218,8 @@ export async function fixBirthDate(_prev: ActionResult, form: FormData): Promise
   const me = await requireAdmin();
   const denied = await staffGate('people');
   if (denied) return { ok: false, message: denied };
+  // The 18+ check is a legal control: only Admin and Support may lift it (the database checks the same, migration 350).
+  if (me.staffRole !== 'admin' && me.staffRole !== 'support') return { ok: false, message: 'Only Admin and Support can fix a birth date. Ask one of them.' };
   const slow = await actionLimit(me.id, 'suspend');
   if (slow) return { ok: false, message: slow };
   const userId = str(form, 'userId');

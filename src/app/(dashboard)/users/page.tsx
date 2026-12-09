@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { PeopleList } from '@/components/v2/people/PeopleList';
 import { UsersView, type UsersData } from '@/components/views/UsersView';
 import { staffSeesContacts } from '@/lib/contact-mask';
+import { staffCan } from '@/lib/staff-roles';
 import { getHideTestData, getV2 } from '@/lib/v2-gate-server';
 import { getSuspendedAmong, getTags, getTagsFor, idsSuspended, idsWithTag } from '@/lib/crm';
 import { lastPageIndex } from '@/lib/data/paging';
@@ -56,6 +57,6 @@ export default async function UsersPage({ searchParams }: { searchParams: SP }) 
     tagsByUser: Object.fromEntries(tagsByUser),
     suspended: Object.fromEntries([...suspended].map(([id, s]) => [id, s.reason])),
   };
-  if (v2) return <PeopleList d={d} hideTest={hideTest} contactsInExport={staffSeesContacts(me.staffRole)} />;
+  if (v2) return <PeopleList d={d} hideTest={hideTest} contactsInExport={staffSeesContacts(me.staffRole)} canExport={staffCan(me.staffRole, 'people')} />;
   return <UsersView d={d} />;
 }
