@@ -97,7 +97,6 @@ test('navCountsFor zeroes money counts for a role that may not see money (B129)'
   for (const r of ['admin', 'finance', 'support', 'viewer'] as StaffRole[]) assert.deepEqual(navCountsFor(r, nav), nav);
 });
 
-test('only a view-only role may not mark team alerts read (B124)', () => {
-  assert.equal(staffCanMarkAlerts('viewer'), false);
-  for (const r of ['admin', 'finance', 'support', 'sales'] as StaffRole[]) assert.equal(staffCanMarkAlerts(r), true);
+test('every role marks its own team alerts read (read marks are per person since migration 364)', () => {
+  for (const r of ['admin', 'finance', 'support', 'sales', 'viewer'] as StaffRole[]) assert.equal(staffCanMarkAlerts(r), true);
 });

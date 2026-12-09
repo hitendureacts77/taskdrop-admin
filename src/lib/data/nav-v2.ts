@@ -5,6 +5,7 @@ import type { V2Counts } from '@/components/v2/nav';
 import { getCatalog } from '../catalog';
 import { filterCounts } from '../catalog-calc';
 import { countMoneyProblems } from '../growth';
+import { getPayoutsWaiting } from '../needs-you-data';
 import { createClient as createSessionClient } from '../supabase/server';
 import type { StaffRole } from '../staff-roles';
 import { staffCanSee } from '../staff-roles';
@@ -26,7 +27,7 @@ export const getV2NavCounts = cache(async (role: StaffRole, base: NavCounts): Pr
     disputes: money ? base.disputes : 0,
     support: base.support,
     ...extra,
-    ...(money ? {} : { check: 0 }),
+    ...(money ? {} : { check: 0, payouts: 0 }),
   };
 });
 
@@ -55,13 +56,14 @@ async function headCount(build: (db: SupabaseClient) => PromiseLike<{ count: num
  * Team alerts = unread; Feedback board = ideas in the Open tab (not hidden);
  * Skills & categories = added in the last 7 days (the page's "New" chip);
  * Money check = problems the check lists now (money roles only; others never read it).
+ * Payouts = worker payouts due, being sent or failed (money roles only; plan 1.41, migration 364).
  */
 async function readExtraCounts(role: StaffRole): Promise<V2Counts> {
   const money = staffCanSee(role, 'money');
-  const [flags, copyright, alerts, feedback, catalog, check] = await Promise.all([
+  const [flags, copyright, alerts, feedback, catalog, check, payouts] = await Promise.all([
     withinTime(headCount((db) => db.from('reports').select('id', { count: 'exact', head: true }).eq('status', 'open'))),
     withinTime(headCount((db) => db.from('copyright_notices').select('id', { count: 'exact', head: true }).eq('status', 'received'))),
-    withinTime(headCount((db) => db.from('admin_alerts').select('id', { count: 'exact', head: true }).is('read_at', null))),
+    withinTime(headCount((db) => db.from('admin_alerts_mine').select('id', { count: 'exact', head: true }).is('read_at', null))),
     withinTime(headCount((db) => db.from('feedback_posts').select('id', { count: 'exact', head: true }).eq('status', 'open').is('hidden_at', null))),
     withinTime(
       Promise.all([getCatalog('skill'), getCatalog('category')]).then(([s, c]) => {
@@ -71,6 +73,7 @@ async function readExtraCounts(role: StaffRole): Promise<V2Counts> {
       }),
     ),
     money ? withinTime(countMoneyProblems()) : Promise.resolve(null),
+    money ? withinTime(getPayoutsWaiting().then((rows) => (rows ? rows.length : null))) : Promise.resolve(null),
   ]);
   const out: V2Counts = {};
   const put = (k: keyof V2Counts, n: number | null) => {
@@ -82,5 +85,6 @@ async function readExtraCounts(role: StaffRole): Promise<V2Counts> {
   put('feedback', feedback);
   put('catalog', catalog);
   put('check', check);
+  put('payouts', payouts);
   return out;
 }

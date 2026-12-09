@@ -26,3 +26,10 @@ test('type-to-confirm', () => {
   assert.equal(wordMatches('147', '1470'), false);
   assert.equal(wordMatches('', ''), false);
 });
+
+test('self: every role, Viewer too, may change what only they see (own alert read marks)', () => {
+  for (const r of ['admin', 'finance', 'support', 'sales', 'viewer'] as const) {
+    assert.equal(canAct(r, 'self'), true);
+    assert.equal(lockReason(r, 'self'), null);
+  }
+});
