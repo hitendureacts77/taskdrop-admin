@@ -119,7 +119,7 @@ test.describe('catalog-feedback-promotions: (b) and (c)', () => {
     });
   });
 
-  test('Promotions: a promotion shows in the admin; Stop removes the badge and returns the unused part', async ({ browser }) => {
+  test('Promotions: a promotion shows in the admin; Stop removes the badge and refunds nothing (owner rule, migration 309)', async ({ browser }) => {
     await check({ area: AREA, feature: 'Promotions: new + Stop', fid: 'F310/F312', direction: 'admin→customer' }, async () => {
       // Pass 2: an active promotion of the test poster on an [e2e] post, paid on the current Razorpay test
       // account (made here when none is running; see lib/make.ts).
@@ -133,6 +133,8 @@ test.describe('catalog-feedback-promotions: (b) and (c)', () => {
       const s = await customer(PAIR.poster);
       const live = async () => ((await api<any[]>(s, 'promotions/listPromotions', {})).data ?? []).find((x: any) => x.id === promo.id);
       const before = await live();
+      const { data: p0 } = await db.from('task_promotions').select('payment_id').eq('id', promo.id).single();
+      const pay0 = p0?.payment_id ? ((await db.from('payments').select('refunded_minor').eq('id', p0.payment_id).single()).data as any) : null;
       assert(before?.status === 'active', `the app does not show the promotion as running (${before?.status})`);
       const w = await adminAs(browser, 'finance');
       await w.page.goto('/promotions');
@@ -148,22 +150,19 @@ test.describe('catalog-feedback-promotions: (b) and (c)', () => {
         const x = await live();
         return x && x.status !== 'active' ? x : null;
       }, 30_000);
-      // B11 (user repo migration 257): the unused part goes back as a Razorpay refund of the promotion's own
-      // payment (Plan B holds no balance).
+      // Migration 309 (owner, 3 Dec): promotion money never comes back, a staff stop included. Nothing is owed and
+      // the payment is not refunded (257's unused-part refund is gone).
       const { data: p2 } = await db.from('task_promotions').select('status, spent_minor, settled_at, refund_due_minor, payment_id').eq('id', promo.id).single();
-      const unused = Math.max(Number(promo.amount_minor) - Math.min(Number(p2?.spent_minor ?? 0), Number(promo.amount_minor)), 0);
-      assert(Number((p2 as any)?.refund_due_minor) === unused, `owed back ${(p2 as any)?.refund_due_minor}, expected ${unused}`);
-      const pay = (await db.from('payments').select('refunded_minor, refund_ref').eq('id', (p2 as any)?.payment_id).single()).data as any;
-      assert(Number(pay?.refunded_minor) === unused && (unused === 0 || Boolean(pay?.refund_ref)), `unused part ₹${unused / 100} expected refunded on the payment, saw ${JSON.stringify(pay)}`);
+      assert(Number((p2 as any)?.refund_due_minor ?? 0) === 0, `owed back ${(p2 as any)?.refund_due_minor}, expected nothing (migration 309)`);
+      const pay = (p2 as any)?.payment_id ? ((await db.from('payments').select('refunded_minor, refund_ref').eq('id', (p2 as any).payment_id).single()).data as any) : null;
+      assert(Number(pay?.refunded_minor ?? 0) === Number(pay0?.refunded_minor ?? 0), `the promotion payment was refunded after Stop: ${JSON.stringify(pay)}`);
+      assert(/not refunded/i.test(r.message), `the Stop message does not say promotion money is not refunded: "${r.message}"`);
       const notes = (await api<any[]>(s, 'notifications/listNotifications', { limit: 30 })).data ?? [];
       const n = notes.find((x: any) => x.kind === 'admin_promo_stopped' && x.task_id === promo.task_id);
       assert(n, 'the poster was not told the promotion was stopped');
       assert(!/wallet/i.test(String(n.body)), `the stop notice still promises the wallet: ${n.body}`);
-      const told = unused === 0 || notes.find((x: any) => x.kind === 'refund_sent' && x.task_id === promo.task_id);
-      assert(told, 'the poster was not told the refund was sent');
-      const ledger = unused === 0 || ((await db.from('money_ledger').select('amount_minor').eq('user_id', PAIR.poster).eq('kind', 'refunded').eq('task_id', promo.task_id)).data ?? []).some((x: any) => Number(x.amount_minor) === unused);
-      assert(ledger, 'no refunded line in the poster’s money record');
-      return `promotion ${promo.id} (₹${promo.amount_minor / 100}, Razorpay test payment): app ${before.status} → ${after.status}; toast "${r.message}"; ₹${unused / 100} unused refunded to the payment (ref ${String(pay?.refund_ref ?? '—').slice(0, 9)}…, spent ₹${Number(p2?.spent_minor ?? 0) / 100}), wallet unchanged; poster told "${n.title}"${unused ? ' and "Promotion refund sent"' : ''}; ledger line; ${ev1}; ${ev2}`;
+      assert(!notes.some((x: any) => x.kind === 'refund_sent' && x.task_id === promo.task_id), 'the customer was told a promotion refund was sent');
+      return `promotion ${promo.id} (₹${promo.amount_minor / 100}, Razorpay test payment): app ${before.status} → ${after.status}; toast "${r.message}"; nothing refunded (payment refunded ₹${Number(pay?.refunded_minor ?? 0) / 100} before and after); customer told "${n.title}"; ${ev1}; ${ev2}`;
 
     });
   });

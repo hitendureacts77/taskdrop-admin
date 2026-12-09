@@ -10,6 +10,7 @@ import type { TaskHold } from '@/lib/data/tasks';
 import { inr, istDateTime, pct } from '@/lib/format';
 import { disputeOutcome, ledgerKind, taskStatus, type Tone as OldTone } from '@/lib/labels';
 import type { TaskPhotos } from '@/lib/photos';
+import { moneyPlace } from '@/lib/money-calc';
 import { buildTimeline } from '@/lib/task-timeline';
 import { isTestRow } from '@/lib/test-data';
 import { DecideDispute } from './DecideDispute';
@@ -20,15 +21,20 @@ const HOLDING = new Set(['assigned', 'started']);
 /** Plan B hold status in words that say whose money it is (task_holds.status, migration 195/255). */
 function holdWords(h: TaskHold, poster: string, worker: string | null): { tone: v2.NoteTone; text: string } {
   const w = worker ?? 'the worker';
+  const place = moneyPlace(h.provider);
   switch (h.status) {
     case 'awaiting_payment':
       return { tone: 'plain', text: `${w} is hired, but ${poster} hasn’t paid yet. Nothing is held.` };
     case 'held':
-      return { tone: 'gold', text: `Held by the payment company since ${h.paidAt ? istDateTime(h.paidAt) : 'payment'}. It still belongs to ${poster} until the work is approved or a dispute is decided.` };
+      return { tone: 'gold', text: `Held ${place.held} since ${h.paidAt ? istDateTime(h.paidAt) : 'payment'}. It still belongs to ${poster} until the work is approved or a dispute is decided.` };
     case 'release_asked':
-      return { tone: 'blue', text: `Being sent to ${w}’s bank or UPI (${inr(h.releaseMinor ?? h.workerShareMinor)}).` };
+      return place.byHand
+        ? { tone: 'blue', text: `${inr(h.releaseMinor ?? h.workerShareMinor)} for ${w} is going to Payouts, where staff send it to their bank or UPI by hand.` }
+        : { tone: 'blue', text: `Being sent to ${w}’s bank or UPI (${inr(h.releaseMinor ?? h.workerShareMinor)}).` };
     case 'released':
-      return { tone: 'jade', text: `Released${h.settledAt ? ` on ${istDateTime(h.settledAt)}` : ''}: ${inr(h.releaseMinor ?? h.workerShareMinor)} went to ${w}’s bank or UPI.` };
+      return place.byHand
+        ? { tone: 'jade', text: `Released${h.settledAt ? ` on ${istDateTime(h.settledAt)}` : ''}: ${inr(h.releaseMinor ?? h.workerShareMinor)} for ${w} is on the Payouts page, which shows whether it was sent.` }
+        : { tone: 'jade', text: `Released${h.settledAt ? ` on ${istDateTime(h.settledAt)}` : ''}: ${inr(h.releaseMinor ?? h.workerShareMinor)} went to ${w}’s bank or UPI.` };
     case 'refund_asked':
       return { tone: 'blue', text: `Going back to ${poster}’s card or UPI (${inr(h.refundMinor ?? h.chargedMinor)}).` };
     case 'refunded':
@@ -38,7 +44,7 @@ function holdWords(h: TaskHold, poster: string, worker: string | null): { tone: 
     case 'split':
       return { tone: 'jade', text: `Split${h.settledAt ? ` on ${istDateTime(h.settledAt)}` : ''}: ${inr(h.refundMinor ?? 0)} back to ${poster}, ${inr(h.releaseMinor ?? 0)} to ${w}.` };
     case 'failed':
-      return { tone: 'orange', text: `The payment company refused a move${h.note ? `: ${h.note}` : ''}. Retry it from Money → Pay per task moves.` };
+      return { tone: 'orange', text: `A money move did not go through${h.note ? `: ${h.note}` : ''}. It is tried again by itself; you can also retry it from Money → Pay per task moves.` };
     case 'expired':
       return { tone: 'plain', text: `${poster} didn’t pay in time, so the hire ended. No money moved.` };
     default:
@@ -155,7 +161,7 @@ export function TaskPageV2({
               worker={a.worker}
               workerGets={workerGets}
               posterGets={paidTotal}
-              workerWhen="sent to their bank or UPI"
+              workerWhen={moneyPlace(hold?.provider).release}
               posterWhere="back to the card or UPI they paid with"
               hold={holdHeld && hold ? { offerMinor: hold.offerMinor, chargedMinor: hold.chargedMinor, workerShareMinor: hold.workerShareMinor } : null}
             />
@@ -220,7 +226,7 @@ export function TaskPageV2({
                   ['Poster paid in total', paid && paidTotal !== null ? inr(paidTotal) : 'Not paid yet'],
                   ...(a && !cancelled && workerGets !== null ? ([[`${a.worker} gets`, inr(hold?.releaseKey?.startsWith('dispute:') && hold.releaseMinor !== null ? hold.releaseMinor : workerGets)]] as [ReactNode, ReactNode][]) : []),
                   ...(taskdropWill !== null && !cancelled ? ([[finished ? 'TaskDrop earned' : 'TaskDrop will earn', inr(taskdropWill)]] as [ReactNode, ReactNode][]) : []),
-                  ...(hold ? ([['Paid with', hold.provider === 'simulated' ? 'Pay per task (simulated on staging)' : 'Pay per task (Razorpay)']] as [ReactNode, ReactNode][]) : []),
+                  ...(hold ? ([['Paid with', moneyPlace(hold.provider).paidWith]] as [ReactNode, ReactNode][]) : []),
                   ...(hold?.paymentId ? ([['Razorpay payment', <span key="p" className="wp2-mono">{hold.paymentId}</span>]] as [ReactNode, ReactNode][]) : []),
                   ...(!hold && t.payment
                     ? ([['Razorpay payment', `${t.payment.providerPaymentId ?? '—'} · ${t.payment.status} · refunded ${inr(t.payment.refundedMinor)}`]] as [ReactNode, ReactNode][])
@@ -246,7 +252,7 @@ export function TaskPageV2({
             ) : (
               <p className="small muted">No photos or files on this job.</p>
             )}
-            {photos && !photos.imageKitReady ? <v2.SetupNotice what="Some pictures are stored in ImageKit, which this panel can’t read yet." detail="IMAGEKIT_PRIVATE_KEY, IMAGEKIT_URL_ENDPOINT" /> : null}
+            {photos && !photos.imageKitReady ? <v2.SetupNotice what="Some pictures are stored where this panel can’t read them yet. Ask the developer to finish the picture setup." /> : null}
           </v2.Card>
 
           <v2.Card title={`Quotes (${t.quotes.length})`}>
@@ -347,8 +353,22 @@ export function TaskPageV2({
                 tier={2}
                 area="money"
                 tone="danger"
-                title="Cancel this job and refund the poster?"
-                body={<p>The job closes and nobody can offer on it. Anything the poster paid goes back to them with no fine. The poster{a ? ' and the hired worker are' : ' is'} told. This can’t be undone.</p>}
+                title={paid && paidTotal !== null ? `Cancel this job and refund ${inr(paidTotal)} to ${t.poster}?` : 'Cancel this job?'}
+                body={
+                  <ul>
+                    <li>The job closes and nobody can offer on it.</li>
+                    <li>
+                      {paid && paidTotal !== null
+                        ? `${inr(paidTotal)} (everything ${t.poster} paid, service fee included) goes back to the card or UPI they paid with, by itself. No fine.`
+                        : hold?.status === 'awaiting_payment'
+                          ? `${t.poster} hasn’t paid yet, so no money moves. If their payment arrives later, it goes back to them by itself.`
+                          : `${t.poster} hasn’t paid, so no money moves.`}
+                    </li>
+                    <li>A promotion running on it stops too; promotion money is not refunded.</li>
+                    <li>{t.poster}{a ? ` and ${a.worker} are` : ' is'} told in the app, with your reason.</li>
+                    <li>This can’t be undone.</li>
+                  </ul>
+                }
                 reason={{ label: 'Why (the poster sees this)', placeholder: 'e.g. posted twice by mistake' }}
                 confirmLabel="Cancel the job"
               />

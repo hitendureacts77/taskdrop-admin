@@ -43,8 +43,8 @@ export async function decideDisputeV2(_prev: ActionResult, form: FormData): Prom
       ok: true,
       message:
         outcome === 'worker'
-          ? 'Decided for the worker. Their share is released to them and the job is finished.'
-          : 'Decided for the poster. What they paid, service fee included, goes back to them and the job is cancelled.',
+          ? r.message
+          : 'Decided for the customer. What they paid, service fee included, goes back to their card or UPI by itself and the job is cancelled. Both people are told.',
     };
   }
   if (outcome !== 'split') return { ok: false, message: 'Pick a decision first.' };
@@ -65,6 +65,7 @@ export async function decideDisputeV2(_prev: ActionResult, form: FormData): Prom
   revalidatePath('/disputes');
   revalidatePath(`/tasks/${taskId}`);
   revalidatePath('/');
+  revalidatePath('/payouts');
   return { ok: true, message: `Split decided. ${inr(part)} of the price counts as done; the rest goes back to the poster. Both people were told.` };
 }
 
@@ -74,5 +75,5 @@ function splitError(message: string): string {
   if (/not disputed/i.test(message)) return 'Someone already decided this one. Refresh to see where it stands.';
   if (/could not find the function|does not exist/i.test(message)) return 'Split is not set up on this server yet. Pay the worker or refund the poster instead.';
   if (/pay per task|worker''?s part|reason|do not add up|No worker/i.test(message)) return message;
-  return `The database said: ${message}`;
+  return 'That didn’t work and nothing was changed. Try again in a minute; if it keeps happening, tell the developer.';
 }

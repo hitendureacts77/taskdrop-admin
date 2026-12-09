@@ -47,7 +47,9 @@ function Change({ label, value, now, before, note }: { label: ReactNode; value: 
 }
 
 function Problem({ read, what, detail }: { read: { setup: boolean; error: string | null }; what: string; detail: string }) {
-  if (read.setup) return <v2.SetupNotice what={what} detail={detail} />;
+  // detail (the database read behind it) stays in the code for the developer, not on screen (1.41 M).
+  void detail;
+  if (read.setup) return <v2.SetupNotice what={`${what}: not switched on for this server yet. Ask the developer.`} />;
   if (read.error) return <v2.ErrorState title={`Could not load ${what.toLowerCase()}`} detail={read.error} />;
   return null;
 }

@@ -50,7 +50,7 @@ export function ReconcileV2({ days, kind, rows, from, to, runs, notes, refusal, 
   const range = (
     <v2.Chips label="Range" items={[7, 30, 90].map((d) => ({ href: `/money/reconcile?days=${d}${kind !== 'all' ? `&kind=${kind}` : ''}`, label: `Last ${d} days`, active: d === days }))} />
   );
-  if (rows.setup) return (<>{header}{range}<v2.SetupNotice what="The money check" detail="admin_reconcile" /></>);
+  if (rows.setup) return (<>{header}{range}<v2.SetupNotice what="The money check is not switched on for this server yet. Ask the developer." /></>);
   if (rows.error) {
     return (
       <>
@@ -121,7 +121,7 @@ export function ReconcileV2({ days, kind, rows, from, to, runs, notes, refusal, 
                 cells: [
                   <span key="p">
                     <v2.Pill tone={important(r) ? 'danger' : 'wait'}>{important(r) ? 'Important' : 'Check'}</v2.Pill> <b>{checkTitle(r.code)}</b>
-                    <span className="v2-muted small block">{h ? <Link href={h}>{r.subject ?? 'Open'}</Link> : (r.subject ?? 'Not linked to a job or withdrawal')}</span>
+                    <span className="v2-muted small block">{h ? <Link href={h}>{r.subject ?? 'Open'}</Link> : (r.subject ?? 'Not linked to a job')}</span>
                   </span>,
                   r.at ? istDate(r.at) : '—',
                   r.amountMinor === null ? '—' : inr(r.amountMinor),
@@ -164,7 +164,7 @@ export function ReconcileV2({ days, kind, rows, from, to, runs, notes, refusal, 
       </v2.Grid>
 
       {notes.setup ? (
-        <v2.SetupNotice what="Notes on Money check lines" detail="admin_money_check_explained" />
+        <v2.SetupNotice what="Notes on Money check lines are not switched on for this server yet. Ask the developer." />
       ) : explained.length ? (
         <v2.Card title="Explained" sub="Lines a staff member wrote a note on. They stay out of the list above." right={<v2.NewTag />}>
           <v2.DataTable
@@ -179,7 +179,7 @@ export function ReconcileV2({ days, kind, rows, from, to, runs, notes, refusal, 
 
       <v2.Card title="Nightly checks" sub="Newest first. Open a run to see each difference.">
         {runs.setup ? (
-          <v2.SetupNotice what="Nightly check history" detail="admin_reconciliation_runs" />
+          <v2.SetupNotice what="The history of nightly checks is not switched on for this server yet. Ask the developer." />
         ) : runs.refused ? (
           <v2.Note tone="gold">{refusal}</v2.Note>
         ) : runs.error ? (
