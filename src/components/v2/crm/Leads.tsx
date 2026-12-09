@@ -67,7 +67,7 @@ export function LeadsV2({ d }: { d: LeadsV2Data }) {
       />
 
       {d.leads.setup ? (
-        <v2.SetupNotice what="Leads" detail="crm_leads" />
+        <v2.SetupNotice what="Leads" />
       ) : d.leads.error ? (
         <v2.ErrorState detail={d.leads.error} retryHref="/crm/leads" />
       ) : (
