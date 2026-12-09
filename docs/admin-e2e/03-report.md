@@ -145,7 +145,7 @@ flowchart LR
 ```
 
 - If nobody acts: a due or failed payout shows in Needs you and the Payouts badge; late after 24 hours (decision 5).
-- If two staff act at once: not tested in the area work (Payouts was a separate job). "Mark as sent" has no undo, so check the bank first.
+- If two staff act at once: checked in the database (9 Dec): the payout row is locked, so it is marked paid once and the second press changes nothing. The real risk is outside the app: two people could each send the bank transfer by hand. Agree who sends payouts (one person, or Finance only) until RazorpayX sends them automatically.
 
 ### Suspend a person
 
