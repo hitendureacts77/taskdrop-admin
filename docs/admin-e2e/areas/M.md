@@ -169,7 +169,7 @@ flowchart LR
 | ID | Flow | Step | Role | What happened | What should happen | Severity | Proof | Status |
 |---|---|---|---|---|---|---|---|---|
 | M1 | Dispute | decide | Admin/Finance | Known problem said no audit row | Audit row | - | proof 1 | **Not a bug** (trigger) |
-| M2 | Promotion | Stop | Admin/Finance | Box and toast promised the unused part back; the database refunds nothing (309) | Say promotion money is not refunded | money (wrong promise) | `PromotionsV2.tsx:122`, `actions.ts` stopPromotion | Toast fixed (PR); box text: ask P |
+| M2 | Promotion | Stop | Admin/Finance | Box and toast promised the unused part back; the database refunds nothing (309) | Say promotion money is not refunded | money (wrong promise) | `PromotionsV2.tsx:122`, `actions.ts` stopPromotion | Fixed (toast PR 127; box, page note and code comment after P agreed) |
 | M3 | Job page | Where the money is | all | "Held by the payment company", "went to their bank or UPI" for every provider | Per provider: TaskDrop's account / Razorpay / staging test; with TaskDrop's account the share goes to Payouts | wrong | `TaskPageV2.tsx` holdWords | Fixed |
 | M4 | Dispute | box + toast | Admin/Finance | Worker's share "sent to their bank or UPI" | Current Plan B: added to Payouts, sent by hand | wrong | `DecideDispute` workerWhen, `resolveDispute` | Fixed |
 | M5 | Cancel and refund | box + toast | Admin/Finance | Box had no amount; toast said "refunded from the Refunds page" (Plan B refunds go by themselves) | Box: exact amount, who is told, promotion stops, can't be undone; toast: goes back by itself | confusing (risk of a second refund attempt) | `TaskPageV2.tsx`, `cancelTaskWithRefund` | Fixed |
@@ -195,8 +195,7 @@ flowchart LR
 
 ## 6. Asks for other areas
 
-- **P (owner of `components/v2/catalog/PromotionsV2.tsx`):** asked in a message whether M may edit it. If P keeps
-  it, the change is: line 12 comment and line 73 sub → "Stopping one ends it at once. Promotion money is not refunded.";
+- **P (owner of `components/v2/catalog/PromotionsV2.tsx`):** DONE. P agreed M may edit the confirm words; M made this change: line 12 comment and line 73 sub → "Stopping one ends it at once. Promotion money is not refunded.";
   Stop box line 122 → `<li>Promotion money is not refunded; what it already delivered stays as TaskDrop’s earnings.</li>`;
   Send refund box (old promotions only) keep, add `<li>This can’t be undone.</li>`.
 - **T (`lib/needs-you*`, alerts):** mark disputes older than 48 h as late in Needs you and send one team alert (Q3).
