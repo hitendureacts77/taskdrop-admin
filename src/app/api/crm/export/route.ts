@@ -11,7 +11,6 @@ import { TOO_FAST, withinRate } from '@/lib/rate-limit';
 import { createClient } from '@/lib/supabase/server';
 import { isTestUserId } from '@/lib/test-data';
 import { getHideTestData } from '@/lib/v2-gate-server';
-import { staffCan } from '@/lib/staff-roles';
 import { PEOPLE_EXPORT_REFUSED } from '@/lib/crm-calc';
 
 export const dynamic = 'force-dynamic';
@@ -32,11 +31,6 @@ export async function GET(req: Request) {
   // the database refuses them too (admin_record_people_export, migration 358 in the app repo).
   if (!staffCan(who.user.staffRole, 'people')) return NextResponse.json({ error: PEOPLE_EXPORT_REFUSED }, { status: 403 });
 
-  // A spreadsheet of everyone is a bulk copy of personal details: only the roles that work with people may take one
-  // (Admin, Support, Sales -- Sales gets phone and email partly hidden). Viewer and Finance may look, not copy.
-  if (!staffCan(who.user.staffRole, 'people')) {
-    return NextResponse.json({ error: 'Your staff role cannot download the people list. Ask a full admin.' }, { status: 403 });
-  }
 
   if (!(await withinRate(who.user.id, 'admin-export', 10))) return NextResponse.json({ error: TOO_FAST }, { status: 429 });
 
