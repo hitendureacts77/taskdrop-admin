@@ -80,7 +80,7 @@ test('switch history: settings rows, money pause, walkthrough link', () => {
   const s = toHistoryRow({ at: 'x', actorName: 'Owner', action: 'UPDATE settings', targetTable: 'settings', targetId: 'dev_otp_for_all', before: { value: false }, after: { value: true }, detail: null });
   assert.deepEqual(s.changes, [{ what: 'Developer sign-in', from: 'Off', to: 'On' }]);
   const f = toHistoryRow({ at: 'x', actorName: 'Owner', action: 'UPDATE settings', targetTable: 'settings', targetId: 'money_flow', before: { value: 'wallet' }, after: { value: 'plan_b' }, detail: null });
-  assert.deepEqual(f.changes, [{ what: 'How money flows', from: 'Wallet', to: 'Pay per task' }]);
+  assert.deepEqual(f.changes, [{ what: 'How money flows', from: 'Old wallet (ended)', to: 'Pay per task' }]);
   const m = toHistoryRow({ at: 'x', actorName: 'Owner', action: 'money_paused', targetTable: 'event', targetId: 'settings:money_paused', before: null, after: null, detail: 'reason: Razorpay down' });
   assert.equal(m.why, 'Razorpay down');
   assert.deepEqual(m.changes, [{ what: 'Pause all money', from: 'Off', to: 'On' }]);

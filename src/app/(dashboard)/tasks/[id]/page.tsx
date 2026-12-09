@@ -10,7 +10,7 @@ import { isTaskHidden } from '@/lib/growth';
 import { getTaskPhotos } from '@/lib/photos';
 import { getV2 } from '@/lib/v2-gate-server';
 
-export const metadata = { title: 'Job' };
+export const metadata = { title: 'Task' };
 
 export default async function TaskPage({ params }: { params: Promise<{ id: string }> }) {
   const me = await requireAdmin();

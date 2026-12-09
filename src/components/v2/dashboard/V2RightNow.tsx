@@ -67,7 +67,7 @@ export function V2RightNow() {
     { label: 'Getting quotes', v: c.open_tasks, foot: `${fmt(c.quotes_last_hour)} quote${c.quotes_last_hour === 1 ? '' : 's'} in the last hour`, href: '/tasks?filter=open' },
     { label: 'Hired & in progress', v: c.in_progress, foot: 'being worked on now', href: '/tasks?filter=active' },
     { label: 'Overdue', v: c.overdue, foot: c.overdue ? 'past their due time' : 'nothing late', href: '/tasks?filter=overdue', tone: c.overdue ? ('orange' as const) : undefined },
-    { label: 'Waiting for poster’s OK', v: c.waiting_approval, foot: 'released by itself after the review days', href: '/tasks?filter=waiting' },
+    { label: 'Waiting for the customer’s OK', v: c.waiting_approval, foot: 'released by itself after the review days', href: '/tasks?filter=waiting' },
     ...(staffCanSee(live.role, 'money')
       ? [{ label: 'Open disputes', v: c.disputes_open, foot: c.disputes_open ? 'money frozen until you decide' : 'none', href: '/disputes', tone: c.disputes_open ? ('orange' as const) : undefined }]
       : []),

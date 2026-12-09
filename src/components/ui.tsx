@@ -253,7 +253,7 @@ export function JobLink({ id, title }: { id: string | null | undefined; title: s
   if (!id) return <span>{title ?? '—'}</span>;
   return (
     <Link href={`/tasks/${id}`} className="job-link">
-      {title ?? 'Job'}
+      {title ?? 'Task'}
     </Link>
   );
 }

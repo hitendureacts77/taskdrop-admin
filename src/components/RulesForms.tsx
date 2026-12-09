@@ -30,7 +30,7 @@ export function RuleForm({ rule }: { rule?: { id: string; name: string; kind: st
       <input type="hidden" name="enabled" value={rule?.enabled ? 'true' : 'false'} />
       <label className="confirm-field lead-note" htmlFor={`${id}-name`}>
         <span>Name</span>
-        <input id={`${id}-name`} name="name" className="field" maxLength={120} required defaultValue={rule?.name ?? ''} placeholder="e.g. Topped up but has not posted a job" autoComplete="off" />
+        <input id={`${id}-name`} name="name" className="field" maxLength={120} required defaultValue={rule?.name ?? ''} placeholder="e.g. Signed up but has not posted a task" autoComplete="off" />
       </label>
       <label className="confirm-field" htmlFor={`${id}-kind`}>
         <span>When</span>

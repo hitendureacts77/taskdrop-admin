@@ -5,7 +5,7 @@
  */
 const SINGULAR: [RegExp, string][] = [
   [/(^|[^\d.,])1 new people\b/g, '$11 new person'],
-  [/(^|[^\d.,])1 jobs\b/g, '$11 job'],
+  [/(^|[^\d.,])1 (?:jobs|tasks)\b/g, '$11 task'],
   [/(^|[^\d.,])1 open disputes\b/g, '$11 open dispute'],
   [/(^|[^\d.,])1 open help requests\b/g, '$11 open help request'],
 ];
@@ -105,11 +105,11 @@ export function alertLink(kind: string, data: Record<string, unknown> | null | u
     }
     case 'dispute': {
       const t = idOf(d.task_id);
-      return t ? { href: `/tasks/${t}`, label: 'Open the job' } : { href: '/disputes', label: 'Open Disputes' };
+      return t ? { href: `/tasks/${t}`, label: 'Open the task' } : { href: '/disputes', label: 'Open Disputes' };
     }
     case 'self_dealing': {
       const t = idOf(d.taskId) ?? idOf(d.task_id);
-      return t ? { href: `/tasks/${t}`, label: 'Open the job' } : null;
+      return t ? { href: `/tasks/${t}`, label: 'Open the task' } : null;
     }
     case 'reconcile':
       return seesMoney ? { href: '/money/reconcile', label: 'Open the Money check' } : null;
@@ -130,11 +130,22 @@ export function alertJobKey(kind: string, data: Record<string, unknown> | null |
   return typeof j === 'string' && /^[a-z0-9][a-z0-9_-]{0,60}$/i.test(j) ? j : null;
 }
 
+/**
+ * The database wrote some alerts with the old words ("Poster: Ravi.", "On job <id> the poster and the worker use the same
+ * device"). Staff see the current words: customer for poster, task for job. "Background job(s)" is another thing and stays.
+ */
+export function plainWords(text: string): string {
+  const swap = (m: string, to: string) => (/^[A-Z]/.test(m) ? to.charAt(0).toUpperCase() + to.slice(1) : to);
+  return text
+    .replace(/\bposters?\b/gi, (m) => swap(m, m.length > 6 ? 'customers' : 'customer'))
+    .replace(/(?<!background )\bjobs?\b/gi, (m) => swap(m, m.length > 3 ? 'tasks' : 'task'));
+}
+
 const UUID_IN_TEXT = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 
 /** Alert text without raw ids: "On job <id> the poster…" reads "On this job the poster…"; any other id is dropped. */
 export function plainAlertBody(body: string): string {
-  return body
+  return plainWords(body)
     .replace(new RegExp(`\\b(job|task)\\s+${UUID_IN_TEXT}\\b`, 'gi'), 'this $1')
     .replace(new RegExp(`\\s*\\(?\\b${UUID_IN_TEXT}\\b\\)?`, 'gi'), '')
     .replace(/\(see cron\.job_run_details\)/gi, '(see the background job log)')

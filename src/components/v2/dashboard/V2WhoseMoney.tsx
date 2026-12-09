@@ -19,8 +19,8 @@ export function V2WhoseMoney({
 }) {
   const rows: { label: string; hint: string; value: number | null; color: string; href: string }[] = [
     { label: 'TaskDrop’s own earnings', hint: 'Commission, service fees and promotions since the start.', value: ownMinor, color: 'var(--jade)', href: '/money/entries' },
-    { label: 'Posters’ money held for jobs (escrow)', hint: 'Paid in, not released yet.', value: escrowMinor, color: 'var(--gold)', href: '/tasks?filter=escrow' },
-    { label: 'Refunds owed to posters', hint: 'From cancelled jobs.', value: held.refundsOwed, color: 'var(--red)', href: '/refunds' },
+    { label: 'Customers’ money held for tasks', hint: 'Paid in, not released yet.', value: escrowMinor, color: 'var(--gold)', href: '/tasks?filter=escrow' },
+    { label: 'Refunds owed to customers', hint: 'From cancelled tasks.', value: held.refundsOwed, color: 'var(--red)', href: '/refunds' },
   ];
   const total = rows.reduce((a, r) => a + (r.value ?? 0), 0);
   const max = Math.max(1, ...rows.map((r) => r.value ?? 0));
@@ -29,7 +29,7 @@ export function V2WhoseMoney({
     <div>
       <div className="v2-muted wp4-small">In TaskDrop’s account right now</div>
       <div className="wp4-bignum">{inr(total)}</div>
-      <div className="v2-muted wp4-small">of which {inr(total - ownMinor)} belongs to posters</div>
+      <div className="v2-muted wp4-small">of which {inr(total - ownMinor)} belongs to customers</div>
       <div className="wp4-stack" role="img" aria-label="Money in TaskDrop's account, by owner">
         {rows.map((r) => (r.value && r.value > 0 && total > 0 ? <span key={r.label} title={r.label} style={{ width: `${(r.value / total) * 100}%`, background: r.color }} /> : null))}
       </div>

@@ -18,11 +18,11 @@ export type TasksData = {
 };
 
 const INTRO: Partial<Record<TaskFilter, string>> = {
-  escrow: 'Jobs the poster has paid for and that aren’t finished. TaskDrop is holding their money.',
+  escrow: 'Tasks the customer has paid for and that aren’t finished. TaskDrop is holding their money.',
   open: 'Posted and getting quotes. No worker hired and no money held yet.',
   active: 'A worker is hired. The job is under way or about to start.',
   waiting: 'The worker says it’s done. The poster has to approve before the money is released.',
-  disputed: 'Poster and worker disagree. The money is frozen until you decide.',
+  disputed: 'Customer and worker disagree. The money is frozen until you decide.',
   finished: 'Approved and paid out to the worker.',
   finished_today: 'Approved today (Indian time).',
   posted_today: 'Posted today (Indian time).',
@@ -46,9 +46,9 @@ export function TasksView({ d }: { d: TasksData }) {
   return (
     <>
       <PageHeader
-        crumbs={[{ label: 'Jobs' }]}
-        title="Jobs"
-        sub="Every job on TaskDrop. Click a job to see its money, people and timeline."
+        crumbs={[{ label: 'Tasks' }]}
+        title="Tasks"
+        sub="Every task on TaskDrop. Click a task to see its money, people and timeline."
         right={<SearchBox action="/tasks" defaultValue={d.q} placeholder="Search jobs by title" hidden={d.filter !== 'all' ? { filter: d.filter } : undefined} />}
       />
       <Tabs label="Show" items={TASK_FILTERS.map((f) => ({ href: href({ filter: f.key, page: 0 }), label: f.label, active: f.key === d.filter }))} />
@@ -62,7 +62,7 @@ export function TasksView({ d }: { d: TasksData }) {
         }
         sub={
           <>
-            {d.total.toLocaleString('en-IN')} job{d.total === 1 ? '' : 's'}
+            {d.total.toLocaleString('en-IN')} task{d.total === 1 ? '' : 's'}
             {d.heldTotal !== null ? (
               <>
                 {' '}
@@ -79,8 +79,8 @@ export function TasksView({ d }: { d: TasksData }) {
             <table>
               <thead>
                 <tr>
-                  <th className="th">Job</th>
-                  <th className="th">Poster</th>
+                  <th className="th">Task</th>
+                  <th className="th">Customer</th>
                   <th className="th">Worker</th>
                   <th className="th">Status</th>
                   <th className="th num">Price</th>

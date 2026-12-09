@@ -24,9 +24,9 @@ export function WhoseMoney({
       color: CHART_COLORS.total,
       href: '/money',
     },
-    { label: 'Posters’ money held for jobs (escrow)', hint: 'Not yours yet. Released to the worker’s UPI or bank when the poster approves.', value: escrowMinor, color: CHART_COLORS.escrow, href: '/tasks?filter=escrow' },
+    { label: 'Customers’ money held for tasks', hint: 'Not yours yet. Released to the worker’s UPI or bank when the customer approves.', value: escrowMinor, color: CHART_COLORS.escrow, href: '/tasks?filter=escrow' },
     ...(held.refundsOwed !== null
-      ? [{ label: 'Refunds owed to posters', hint: 'The posters’. From cancelled jobs.', value: held.refundsOwed, color: '#E0A85A', href: '/refunds' }]
+      ? [{ label: 'Refunds owed to customers', hint: 'Customers’ money from cancelled tasks.', value: held.refundsOwed, color: '#E0A85A', href: '/refunds' }]
       : []),
   ];
   const total = rows.reduce((a, r) => a + r.value, 0);
@@ -37,7 +37,7 @@ export function WhoseMoney({
       <div className="whose-total">
         <Money minor={total} className="big-num" />
         <span className="muted">
-          in total before anything is moved out, of which <Money minor={notOurs} /> belongs to posters
+          in total before anything is moved out, of which <Money minor={notOurs} /> belongs to customers
         </span>
       </div>
       <StackBar label="Money in TaskDrop's account, by owner" parts={rows.map((r) => ({ value: r.value, color: r.color, label: r.label }))} />
@@ -56,7 +56,7 @@ export function WhoseMoney({
         ))}
       </ul>
       {held.refundsOwed === null ? (
-        <p className="muted small">Refunds owed to posters aren’t counted: reading them needs SUPABASE_SERVICE_ROLE_KEY on the server.</p>
+        <p className="muted small">Refunds owed to customers aren’t counted: reading them needs SUPABASE_SERVICE_ROLE_KEY on the server.</p>
       ) : null}
     </div>
   );

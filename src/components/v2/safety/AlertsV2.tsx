@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { AdminAlertV2, AlertsReadV2 } from '@/lib/alerts';
-import { ALERT_KIND, alertJobKey, alertKind, alertLink, digestParts, groupAlerts, plainAlertBody } from '@/lib/alerts-text';
+import { ALERT_KIND, alertJobKey, alertKind, alertLink, digestParts, groupAlerts, plainAlertBody, plainWords } from '@/lib/alerts-text';
 import { istDateTime, timeAgo } from '@/lib/format';
 import { markAlertsReadV2, markAlertsUnreadV2 } from '@/lib/alerts-actions';
 import { Icon } from '@/components/Icon';
@@ -132,7 +132,7 @@ export function AlertsV2({ view, read, now: nowIso, canMark, seesMoney }: { view
                               {rest.length ? <span className="v2-tag-role">{rest.length + 1} ×</span> : null}
                               {a.readAt ? <v2.Pill tone="mut">Read</v2.Pill> : null}
                             </div>
-                            <div className="wp5-t">{a.title}</div>
+                            <div className="wp5-t">{plainWords(a.title)}</div>
                             {a.kind === 'digest' && a.body ? <DigestBody a={a} /> : text ? <div className="wp5-text">{text}</div> : null}
                             {link ? (
                               <Link className="wp5-go" href={link.href}>
@@ -149,7 +149,7 @@ export function AlertsV2({ view, read, now: nowIso, canMark, seesMoney }: { view
                                       <li key={r.id}>
                                         <span title={istDateTime(r.createdAt)}>{timeAgo(r.createdAt, now)}</span>
                                         {' · '}
-                                        {l ? <Link href={l.href}>{l.label}</Link> : r.title}
+                                        {l ? <Link href={l.href}>{l.label}</Link> : plainWords(r.title)}
                                         {r.readAt ? ' · read' : ''}
                                       </li>
                                     );

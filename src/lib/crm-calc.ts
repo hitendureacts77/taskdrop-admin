@@ -122,7 +122,7 @@ const days = (n: number) => `${n} day${n === 1 ? '' : 's'}`;
 
 /** What a rule does, in a sentence a non-technical admin can read. */
 export function describeRule(kind: string, n: number): string {
-  if (kind === 'funded_no_task') return `A customer paid in money ${days(n)} ago and has not posted a job since: a follow-up is created for them.`;
+  if (kind === 'funded_no_task') return `A customer paid in money ${days(n)} ago and has not posted a task since: a follow-up is created for them.`;
   if (kind === 'dispute_opened') return `A dispute was opened in the last ${days(n)}: a follow-up is created for the person who opened it.`;
   return 'An unknown kind of rule. It does nothing until you change its type.';
 }

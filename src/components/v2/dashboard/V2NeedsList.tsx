@@ -209,7 +209,7 @@ export function V2NeedsBoard({ filter }: { filter: NeedsFilter }) {
       />
       {view.hidden ? (
         <v2.Note>
-          <Icon name="eye" size={14} /> {view.hidden} test {view.hidden === 1 ? 'row is' : 'rows are'} hidden (fake seed people and “[e2e]” jobs). Turn off “Hide test data” in your account menu to see them.
+          <Icon name="eye" size={14} /> {view.hidden} test {view.hidden === 1 ? 'row is' : 'rows are'} hidden (fake seed people and “[e2e]” tasks). Turn off “Hide test data” in your account menu to see them.
         </v2.Note>
       ) : null}
       <v2.Card>

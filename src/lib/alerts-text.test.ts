@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { alertKind, alertLink, alertsHeading, digestParts, groupAlerts, plainAlertBody, singularDigest } from './alerts-text.ts';
+import { alertKind, alertLink, alertsHeading, digestParts, groupAlerts, plainAlertBody, plainWords, singularDigest } from './alerts-text.ts';
 
 test('alert kinds read as plain words', () => {
   assert.equal(alertKind('self_dealing').label, 'Possible self-dealing');
@@ -11,8 +11,8 @@ test('alert kinds read as plain words', () => {
 test('alerts link to the thing they are about', () => {
   const t = '7e9239c5-9345-4d1d-9da4-e96cd585654a';
   assert.deepEqual(alertLink('support', { ticket_id: t }), { href: `/support/${t}`, label: 'Open the help request' });
-  assert.deepEqual(alertLink('dispute', { task_id: t }), { href: `/tasks/${t}`, label: 'Open the job' });
-  assert.deepEqual(alertLink('self_dealing', { taskId: t }), { href: `/tasks/${t}`, label: 'Open the job' });
+  assert.deepEqual(alertLink('dispute', { task_id: t }), { href: `/tasks/${t}`, label: 'Open the task' });
+  assert.deepEqual(alertLink('self_dealing', { taskId: t }), { href: `/tasks/${t}`, label: 'Open the task' });
   assert.equal(alertLink('withdrawal', { payout_id: t }), null);
   assert.equal(alertLink('reconcile', {}, false), null);
   assert.equal(alertLink('self_dealing', { taskId: 'not-an-id' }), null);
@@ -23,7 +23,7 @@ test('alerts link to the thing they are about', () => {
 test('alert text drops raw ids', () => {
   assert.equal(
     plainAlertBody('On job fe16ebe9-6476-4cac-88e4-1f7985f7f6c0 the poster and the worker use the same device.'),
-    'On this job the poster and the worker use the same device.',
+    'On this task the customer and the worker use the same device.',
   );
   assert.equal(plainAlertBody('Run 926470b2-6425-4700-abb1-26e8b14556f1 found 3.'), 'Run found 3.');
 });
@@ -51,7 +51,7 @@ test('noisy alerts are grouped under the newest', () => {
 
 test('a lone 1 gets the singular word', () => {
   assert.equal(singularDigest('1 new people (10 in all)'), '1 new person (10 in all)');
-  assert.equal(singularDigest('1 jobs posted, 1 finished'), '1 job posted, 1 finished');
+  assert.equal(singularDigest('1 jobs posted, 1 finished'), '1 task posted, 1 finished');
   assert.equal(singularDigest('1 open disputes, 1 open help requests'), '1 open dispute, 1 open help request');
 });
 
@@ -77,4 +77,11 @@ test('the morning brief marks the needs-a-look bullets and reads the AI note', (
   assert.equal(p.aiNote, 'Watch the paid tasks.');
   assert.equal(digestParts('1 new people', null).aiNote, null);
   assert.equal(digestParts('x', { ai_note: 5 }).aiNote, null);
+});
+
+test('old alert words read customer and task, background jobs stay', () => {
+  assert.equal(plainWords('Poster: Ravi. Open Disputes to decide.'), 'Customer: Ravi. Open Disputes to decide.');
+  assert.equal(plainWords('A job may be paid between two accounts. The job is not blocked.'), 'A task may be paid between two accounts. The task is not blocked.');
+  assert.equal(plainWords('3 jobs posted, 5 posters'), '3 tasks posted, 5 customers');
+  assert.equal(plainWords('Background jobs not receiving events'), 'Background jobs not receiving events');
 });

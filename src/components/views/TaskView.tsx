@@ -77,7 +77,7 @@ export function TaskView({
       ) : t.fundedAt ? (
         <>Cancelled. Everything {t.poster} paid, service fee included, went back to them.</>
       ) : (
-        'Cancelled before the poster paid, so no money was involved.'
+        'Cancelled before the customer paid, so no money was involved.'
       );
   else whereNow = '—';
 
@@ -86,7 +86,7 @@ export function TaskView({
   return (
     <>
       <PageHeader
-        crumbs={[{ href: '/tasks', label: 'Jobs' }, { label: t.title }]}
+        crumbs={[{ href: '/tasks', label: 'Tasks' }, { label: t.title }]}
         title={t.title}
         sub={
           <span className="head-meta">
@@ -108,7 +108,7 @@ export function TaskView({
       ) : null}
 
       {t.status === 'DISPUTED' && a && t.fundedAt && !hideMoney ? (
-        <Card title="Decide this dispute" sub="Read the job, the quotes and the reviews first. Both choices are final.">
+        <Card title="Decide this dispute" sub="Read the task, the quotes and the reviews first. Both choices are final.">
           <div className="decide">
             <div className="decide-option">
               <strong>The work stands: pay {a.worker}</strong>
@@ -160,16 +160,16 @@ export function TaskView({
         <div className="stack">
           {hideMoney ? (
             <Card title="Price">
-              <KV rows={[{ label: t.lockedMinor !== null ? 'Agreed price' : 'Poster’s budget', value: <Money minor={price} />, hint: t.lockedMinor !== null ? 'The quote the poster accepted' : 'No quote accepted yet' }]} />
+              <KV rows={[{ label: t.lockedMinor !== null ? 'Agreed price' : 'Customer’s budget', value: <Money minor={price} />, hint: t.lockedMinor !== null ? 'The quote the customer accepted' : 'No quote accepted yet' }]} />
             </Card>
           ) : (
-          <Card title="The money for this job">
+          <Card title="The money for this task">
             <KV
               rows={[
-                { label: t.lockedMinor !== null ? 'Agreed price' : 'Poster’s budget', value: <Money minor={price} />, hint: t.lockedMinor !== null ? 'The quote the poster accepted' : 'No quote accepted yet' },
-                ...(!t.fundedAt && a ? [{ label: 'Paid by the poster', value: <span className="muted">Not yet</span>, hint: 'Nothing is held for this job' }] : []),
-                ...(fee !== null && t.fundedAt ? [{ label: 'Service fee paid by the poster', value: <Money minor={fee} />, hint: `${pct(settings.posterFeePct)} on top of the price` }] : []),
-                ...(escrow !== null && t.fundedAt ? [{ label: 'Poster paid in total', value: <Money minor={escrow} />, strong: true }] : []),
+                { label: t.lockedMinor !== null ? 'Agreed price' : 'Customer’s budget', value: <Money minor={price} />, hint: t.lockedMinor !== null ? 'The quote the customer accepted' : 'No quote accepted yet' },
+                ...(!t.fundedAt && a ? [{ label: 'Paid by the customer', value: <span className="muted">Not yet</span>, hint: 'Nothing is held for this task' }] : []),
+                ...(fee !== null && t.fundedAt ? [{ label: 'Service fee paid by the customer', value: <Money minor={fee} />, hint: `${pct(settings.posterFeePct)} on top of the price` }] : []),
+                ...(escrow !== null && t.fundedAt ? [{ label: 'Customer paid in total', value: <Money minor={escrow} />, strong: true }] : []),
                 // A cancelled job pays nobody: everything went back to the poster (see "Where the money is now"), so no "gets" or "will earn" lines (B163).
                 ...(workerNet !== null && a && t.fundedAt && !cancelled ? [{ label: `${a.worker} gets`, value: <Money minor={workerNet} />, hint: `${pct(1 - settings.commissionPct)} of the price` }] : []),
                 ...(t.lockedMinor !== null && t.fundedAt && !cancelled
@@ -195,13 +195,13 @@ export function TaskView({
           </Card>
           )}
 
-          <Card title="What the poster asked for">
+          <Card title="What the customer asked for">
             <p className="prose">{t.description || <span className="muted">No description.</span>}</p>
             <p className="muted small">{[t.category, t.place, t.kind].filter(Boolean).join(' · ')}</p>
           </Card>
 
           {photos && photos.photos.length ? (
-            <Card title={`Photos and files (${photos.photos.length})`} sub="The job’s own photo and the worker’s proof. Each opens full size in a new tab; the links stop working within two hours.">
+            <Card title={`Photos and files (${photos.photos.length})`} sub="The task’s own photo and the worker’s proof. Each opens full size in a new tab; the links stop working within two hours.">
               <PhotoStrip photos={photos.photos} />
               {!photos.imageKitReady ? (
                 <Notice tone="gold" title="Some pictures cannot be shown yet">
@@ -249,7 +249,7 @@ export function TaskView({
           <Card title="People">
             <KV
               rows={[
-                { label: 'Poster', value: <PersonLink id={t.posterId} name={t.poster} /> },
+                { label: 'Customer', value: <PersonLink id={t.posterId} name={t.poster} /> },
                 { label: 'Worker', value: a ? <PersonLink id={a.workerId} name={a.worker} /> : <span className="muted">Not hired</span> },
               ]}
             />
@@ -259,16 +259,16 @@ export function TaskView({
           {moderation ? <TaskCategoryCard taskId={t.id} category={t.category} /> : null}
 
           {cancelTask && (t.status === 'OPEN' || t.status === 'LOCKED') ? (
-            <Card title="Cancel this job" sub="For a job where work has not started.">
+            <Card title="Cancel this task" sub="For a task where work has not started.">
               <ConfirmAction
                 action={cancelTask}
                 hidden={{ taskId: t.id }}
                 trigger="Cancel and refund"
                 tone="danger"
-                title="Cancel this job and refund the poster?"
-                consequence={<>The job closes and nobody can offer on it. A job the poster paid for is refunded from the Refunds page. The poster{a ? ' and the hired worker are' : ' is'} told. This cannot be undone.</>}
-                field={{ name: 'reason', label: 'Why (the poster sees this)', placeholder: 'e.g. posted twice by mistake', required: true }}
-                confirmLabel="Cancel the job"
+                title="Cancel this task and refund the customer?"
+                consequence={<>The task closes and nobody can offer on it. A task the customer paid for is refunded from the Refunds page. The customer{a ? ' and the hired worker are' : ' is'} told. This cannot be undone.</>}
+                field={{ name: 'reason', label: 'Why (the customer sees this)', placeholder: 'e.g. posted twice by mistake', required: true }}
+                confirmLabel="Cancel the task"
               />
             </Card>
           ) : null}
@@ -289,7 +289,7 @@ export function TaskView({
             </ol>
           </Card>
 
-          {hideMoney ? null : <Card title="TaskDrop’s earnings from this job">
+          {hideMoney ? null : <Card title="TaskDrop’s earnings from this task">
             {t.ledger.length ? (
               <ul className="plain-list">
                 {t.ledger.map((l) => (
@@ -303,7 +303,7 @@ export function TaskView({
                 ))}
               </ul>
             ) : (
-              <p className="muted small">Nothing booked yet. TaskDrop earns when the poster approves the work.</p>
+              <p className="muted small">Nothing booked yet. TaskDrop earns when the customer approves the work.</p>
             )}
           </Card>}
 
@@ -325,7 +325,7 @@ export function TaskView({
           <p className="small">
             <Link href={`/tasks?q=${encodeURIComponent(t.title.slice(0, 30))}`}>Find similar jobs →</Link>
           </p>
-          <p className="muted small">Job id {t.id} · checked {istDateTime(now.toISOString())}</p>
+          <p className="muted small">Task id {t.id} · checked {istDateTime(now.toISOString())}</p>
         </div>
       </div>
     </>

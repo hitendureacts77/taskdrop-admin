@@ -11,7 +11,7 @@ import { retryPlanBMove } from '@/lib/v2/money-actions';
 const MOVE_WORDS = { release: 'Release to worker', refund: 'Refund to customer', split: 'Split: worker and customer', none: '—' } as const;
 
 /**
- * "Pay per task: releases and refunds" on Earnings & escrow (design v2, New). Plan B holds that are moving,
+ * "Pay per task: releases and refunds" on Earnings & held money (design v2, New). Plan B holds that are moving,
  * failed (with Retry now), just landed, and jobs that expired unpaid. Retry uses admin_plan_b_retry_move.
  */
 export function PlanBMovesV2({ overview, moves, hide }: { overview: V2Read<PlanBOverview | null>; moves: V2Read<PlanBMove[]>; hide: boolean }) {

@@ -52,7 +52,7 @@ export function GrowthReports({
     <div className="stack">
       <Card
         title="How the business is doing"
-        sub={`The last ${days} days, against the ${days} days before. “Paid in for jobs” is money customers paid to fund jobs.`}
+        sub={`The last ${days} days, against the ${days} days before. “Paid in for tasks” is money customers paid to fund tasks.`}
         right={
           <a className="btn" href={exportHref}>
             Download as spreadsheet
@@ -61,7 +61,7 @@ export function GrowthReports({
       >
         <div className="figures">
           <div className="figure">
-            <span className="figure-label">Paid in for jobs</span>
+            <span className="figure-label">Paid in for tasks</span>
             <Money minor={t.fundedMinor} className="figure-num" />
             <Delta current={t.fundedMinor} previous={p.fundedMinor} versus="the days before" />
           </div>
@@ -76,7 +76,7 @@ export function GrowthReports({
             <span className="muted small">Earned ÷ paid in</span>
           </div>
           <div className="figure">
-            <span className="figure-label">Jobs finished</span>
+            <span className="figure-label">Tasks finished</span>
             <span className="figure-num">{t.jobsFinished.toLocaleString('en-IN')}</span>
             <Delta current={t.jobsFinished} previous={p.jobsFinished} versus="the days before" />
           </div>
@@ -86,7 +86,7 @@ export function GrowthReports({
             <Delta current={t.newPeople} previous={p.newPeople} versus="the days before" />
           </div>
           <div className="figure">
-            <span className="figure-label">Jobs posted</span>
+            <span className="figure-label">Tasks posted</span>
             <span className="figure-num">{t.jobsPosted.toLocaleString('en-IN')}</span>
             <Delta current={t.jobsPosted} previous={p.jobsPosted} versus="the days before" />
           </div>
@@ -95,19 +95,19 @@ export function GrowthReports({
           labels={labels}
           ticks={ticks}
           height={240}
-          summary={`Money paid in for jobs and TaskDrop’s earnings each day for the last ${days} days.`}
+          summary={`Money paid in for tasks and TaskDrop’s earnings each day for the last ${days} days.`}
           series={[
-            { name: 'Paid in for jobs', color: CHART_COLORS.escrow, values: daily.data.map((d) => d.fundedMinor), area: true },
+            { name: 'Paid in for tasks', color: CHART_COLORS.escrow, values: daily.data.map((d) => d.fundedMinor), area: true },
             { name: 'TaskDrop earned', color: CHART_COLORS.total, values: daily.data.map((d) => d.revenueMinor) },
           ]}
           emptyText="No money has come in for this period."
         />
       </Card>
 
-      <Card title="Health of the marketplace" sub="These rates look at the jobs posted in this period, so they can differ a little from the counts above. Shown as — when there is nothing to divide by.">
+      <Card title="Health of the marketplace" sub="These rates look at the tasks posted in this period, so they can differ a little from the counts above. Shown as — when there is nothing to divide by.">
         <div className="figures">
           <div className="figure">
-            <span className="figure-label">Jobs finished ÷ posted</span>
+            <span className="figure-label">Tasks finished ÷ posted</span>
             <span className="figure-num">{t.finishRate === null ? '—' : pct(t.finishRate)}</span>
             <span className="muted small">Before: {p.finishRate === null ? '—' : pct(p.finishRate)}</span>
           </div>
@@ -119,7 +119,7 @@ export function GrowthReports({
           <div className="figure">
             <span className="figure-label">Disputes decided</span>
             <span className="figure-num">{t.disputesDecided}</span>
-            <span className="muted small">{t.disputeRate === null ? '—' : pct(t.disputeRate)} of jobs that ended</span>
+            <span className="muted small">{t.disputeRate === null ? '—' : pct(t.disputeRate)} of tasks that ended</span>
           </div>
         </div>
       </Card>
@@ -149,7 +149,7 @@ export function GrowthReports({
         )}
       </Card>
 
-      <Card title="Do people stay active?" sub="Each row is a sign-up week. A cell is the share of that week’s sign-ups who posted a job or sent an offer, that many weeks after joining." flush>
+      <Card title="Do people stay active?" sub="Each row is a sign-up week. A cell is the share of that week’s sign-ups who posted a task or sent an offer, that many weeks after joining." flush>
         {retention.setup ? (
           <SetupNotice what="Retention" migration="096_business_analytics" />
         ) : grid.length ? (

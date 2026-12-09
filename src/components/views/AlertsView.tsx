@@ -1,6 +1,6 @@
 import { markAlertsRead } from '@/lib/alerts-actions';
 import type { AlertsRead } from '@/lib/alerts';
-import { alertsHeading, singularDigest } from '@/lib/alerts-text';
+import { alertsHeading, plainWords, singularDigest } from '@/lib/alerts-text';
 import { istDateTime, timeAgo } from '@/lib/format';
 import { ConfirmAction } from '../ConfirmAction';
 import { Card, Empty, PageHeader, Pill, Tabs } from '../ui';
@@ -47,8 +47,8 @@ export function AlertsView({ view, read, now: nowIso, canMark }: { view: 'unread
               {read.alerts.map((a) => (
                 <li key={a.id}>
                   <span>
-                    <strong>{a.title}</strong> <Pill tone={a.readAt ? 'grey' : 'blue'}>{KIND[a.kind] ?? a.kind}</Pill>
-                    {a.body ? <span className="muted small block">{a.kind === 'digest' ? singularDigest(a.body) : a.body}</span> : null}
+                    <strong>{plainWords(a.title)}</strong> <Pill tone={a.readAt ? 'grey' : 'blue'}>{KIND[a.kind] ?? a.kind}</Pill>
+                    {a.body ? <span className="muted small block">{a.kind === 'digest' ? singularDigest(plainWords(a.body)) : plainWords(a.body)}</span> : null}
                     <span className="muted small block" title={istDateTime(a.createdAt)}>
                       {timeAgo(a.createdAt, now)}
                       {a.readAt ? ' · read' : ''}

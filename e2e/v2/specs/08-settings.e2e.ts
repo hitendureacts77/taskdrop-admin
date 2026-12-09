@@ -176,7 +176,7 @@ test.describe('settings: (b) admin → customer and (c) customer → admin', () 
       const changeTo = async (n: number) => {
         await w.page.goto('/settings');
         await settle(w.page);
-        const row = w.page.locator('.wp8a-swrow').filter({ hasText: 'Days a poster has to approve' });
+        const row = w.page.locator('.wp8a-swrow').filter({ hasText: 'Days a customer has to approve' });
         return confirmAct(w.page, row.getByRole('button', { name: 'Change' }), { word: 'CHANGE', fill: async (m) => m.locator('input[name="value"]').fill(String(n)), reason: 'e2e v2 settings test, restored after' });
       };
       try {

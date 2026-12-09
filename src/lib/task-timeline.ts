@@ -27,7 +27,7 @@ export function buildTimeline(t: TimelineJob, hired: { worker: string; createdAt
     { label: `${t.poster} paid into escrow`, at: t.fundedAt },
     { label: 'Work started', at: t.startedAt },
     { label: 'Marked done by the worker', at: t.workDoneAt },
-    ...(t.status === 'WORK_DONE' && t.autoCompleteAt ? [{ label: 'Releases on its own if the poster stays silent', at: null, note: fmt(t.autoCompleteAt) }] : []),
+    ...(t.status === 'WORK_DONE' && t.autoCompleteAt ? [{ label: 'Releases on its own if the customer stays silent', at: null, note: fmt(t.autoCompleteAt) }] : []),
     { label: t.status === 'AUTO_COMPLETED' ? 'Approved automatically' : 'Approved, money released', at: finished ? t.completedAt : null },
     ...(cancelled ? [{ label: 'Cancelled', at: t.completedAt, note: t.completedAt ? undefined : 'Time not recorded' }] : []),
   ];

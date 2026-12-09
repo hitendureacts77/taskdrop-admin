@@ -95,13 +95,13 @@ export function retentionGrid(rows: RetentionRow[], maxOffset = 8): { week: stri
 }
 
 export const RECONCILE_CHECKS: Record<string, { title: string; why: string }> = {
-  funded_without_paid_payment: { title: 'Funded without a paid payment', why: 'The job is marked funded but the payment behind it is not paid.' },
-  paid_not_credited: { title: 'Paid but not credited', why: 'Razorpay says it was paid, but no job funding was recorded.' },
+  funded_without_paid_payment: { title: 'Funded without a paid payment', why: 'The task is marked funded but the payment behind it is not paid.' },
+  paid_not_credited: { title: 'Paid but not credited', why: 'Razorpay says it was paid, but no task funding was recorded.' },
   payment_stuck_created: { title: 'Payment never completed', why: 'A payment link was made more than two days ago and never paid.' },
   // Retired checks from the old wallet flow: kept only so an old stored row still gets a readable title.
-  payout_waiting_long: { title: 'Old withdrawal waiting too long (retired)', why: 'From the old wallet flow, which no longer exists.' },
-  payout_paid_no_reference: { title: 'Old payout without a transfer reference (retired)', why: 'From the old wallet flow, which no longer exists.' },
-  finished_without_commission: { title: 'Finished with no commission booked', why: 'The job finished but TaskDrop’s commission is missing from the ledger.' },
+  payout_waiting_long: { title: 'Old withdrawal waiting too long (retired)', why: 'From the old wallet (ended), which no longer exists.' },
+  payout_paid_no_reference: { title: 'Old payout without a transfer reference (retired)', why: 'From the old wallet (ended), which no longer exists.' },
+  finished_without_commission: { title: 'Finished with no commission booked', why: 'The task finished but TaskDrop’s commission is missing from the ledger.' },
 };
 
 export function checkTitle(code: string): string {
@@ -187,11 +187,11 @@ export function reconcileSubject(
 ): { subject: string; href: string | null; amountMinor: number | null } {
   if (r.refType === 'task') {
     const t = ctx.tasks.get(r.refId);
-    if (!t) return { subject: 'Job (no longer readable)', href: `/tasks/${r.refId}`, amountMinor: r.amountMinor };
-    const who = [t.poster ? `poster ${t.poster}` : '', t.worker ? `worker ${t.worker}` : ''].filter(Boolean);
-    return { subject: ['Job “' + t.title + '”', ...who].join(' · '), href: `/tasks/${r.refId}`, amountMinor: r.amountMinor ?? t.amountMinor };
+    if (!t) return { subject: 'Task (no longer readable)', href: `/tasks/${r.refId}`, amountMinor: r.amountMinor };
+    const who = [t.poster ? `customer ${t.poster}` : '', t.worker ? `worker ${t.worker}` : ''].filter(Boolean);
+    return { subject: ['Task “' + t.title + '”', ...who].join(' · '), href: `/tasks/${r.refId}`, amountMinor: r.amountMinor ?? t.amountMinor };
   }
-  if (r.refType === 'payout') return { subject: 'Old withdrawal (retired flow)', href: null, amountMinor: r.amountMinor };
+  if (r.refType === 'payout') return { subject: 'Old withdrawal (ended)', href: null, amountMinor: r.amountMinor };
   if (r.refType === 'payment') {
     const p = ctx.payments.get(r.refId);
     if (!p) return { subject: 'Payment (no longer readable)', href: null, amountMinor: r.amountMinor };

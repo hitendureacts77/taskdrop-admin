@@ -44,7 +44,7 @@ export async function decideDisputeV2(_prev: ActionResult, form: FormData): Prom
       message:
         outcome === 'worker'
           ? r.message
-          : 'Decided for the customer. What they paid, service fee included, goes back to their card or UPI by itself and the job is cancelled. Both people are told.',
+          : 'Decided for the customer. What they paid, service fee included, goes back to their card or UPI by itself and the task is cancelled. Both people are told.',
     };
   }
   if (outcome !== 'split') return { ok: false, message: 'Pick a decision first.' };
@@ -73,7 +73,7 @@ function splitError(message: string): string {
   if (/authenticator code/i.test(message)) return 'Enter your authenticator code on the Security page first, then try again.';
   if (/admins only|can't do this|can.t do this/i.test(message)) return 'Your role can’t decide money. Ask a full admin or finance.';
   if (/not disputed/i.test(message)) return 'Someone already decided this one. Refresh to see where it stands.';
-  if (/could not find the function|does not exist/i.test(message)) return 'Split is not set up on this server yet. Pay the worker or refund the poster instead.';
+  if (/could not find the function|does not exist/i.test(message)) return 'Split is not set up on this server yet. Pay the worker or refund the customer instead.';
   if (/pay per task|worker''?s part|reason|do not add up|No worker/i.test(message)) return message;
   return 'That didn’t work and nothing was changed. Try again in a minute; if it keeps happening, tell the developer.';
 }

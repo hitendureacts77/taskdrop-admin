@@ -6,7 +6,7 @@ import { timeAgo } from '@/lib/format';
 import { Card, Empty, PageHeader, Pill, Tabs } from '../ui';
 import { ReadError, SetupNotice } from './SetupNotice';
 
-const KIND: Record<string, string> = { user: 'Person', task: 'Job', message: 'Message', review: 'Review' };
+const KIND: Record<string, string> = { user: 'Person', task: 'Task', message: 'Message', review: 'Review' };
 
 function targetHref(r: ReportRow): string | null {
   if (r.targetType === 'user') return `/users/${r.targetId}`;
@@ -123,7 +123,7 @@ export function ReportsQueueView({ view, reports, now, canAct }: { view: 'open' 
                         hidden={{ reportId: r.id, status: 'actioned' }}
                         trigger="Mark acted on"
                         title="Mark this report as acted on?"
-                        consequence="Use this once you have done something about it (hid the job, suspended the person, messaged them). It closes the report; nothing else changes."
+                        consequence="Use this once you have done something about it (hid the task, suspended the person, messaged them). It closes the report; nothing else changes."
                         field={{ name: 'note', label: 'What you did (optional)' }}
                         confirmLabel="Mark acted on"
                       />
@@ -163,7 +163,7 @@ export function ReportsQueueView({ view, reports, now, canAct }: { view: 'open' 
 export function HideTaskCard({ taskId, state }: { taskId: string; state: { hidden: boolean; reason: string | null; setup: boolean } }) {
   if (state.setup) return null;
   return (
-    <Card title="Visibility" sub={state.hidden ? 'Hidden from everyone except its poster and admins.' : 'Everyone who could see this job can see it.'}>
+    <Card title="Visibility" sub={state.hidden ? 'Hidden from everyone except its customer and admins.' : 'Everyone who could see this task can see it.'}>
       {state.hidden ? (
         <>
           <p className="prose small">Why it is hidden: {state.reason}</p>
@@ -172,7 +172,7 @@ export function HideTaskCard({ taskId, state }: { taskId: string; state: { hidde
             hidden={{ taskId }}
             trigger="Make visible again"
             tone="quiet"
-            title="Show this job again?"
+            title="Show this task again?"
             consequence="Anyone who could see it before can see it again. Money and status are not touched."
             confirmLabel="Make visible"
           />
@@ -181,10 +181,10 @@ export function HideTaskCard({ taskId, state }: { taskId: string; state: { hidde
         <ConfirmAction
           action={hideTask}
           hidden={{ taskId }}
-          trigger="Hide this job"
+          trigger="Hide this task"
           tone="danger"
-          title="Hide this job?"
-          consequence="It disappears from search and lists for everyone except its poster and admins. Money, offers and status are not touched, and you can show it again any time."
+          title="Hide this task?"
+          consequence="It disappears from search and lists for everyone except its customer and admins. Money, offers and status are not touched, and you can show it again any time."
           field={{ name: 'reason', label: 'Why', required: true }}
           confirmLabel="Hide it"
         />
@@ -202,8 +202,8 @@ export function TaskCategoryCard({ taskId, category }: { taskId: string; categor
         hidden={{ taskId }}
         trigger="Change category"
         tone="quiet"
-        title="Change this job’s category?"
-        consequence="Where the job appears in search and category lists changes. Money, offers and status are not touched, and the change is written to the audit log."
+        title="Change this task’s category?"
+        consequence="Where the task appears in search and category lists changes. Money, offers and status are not touched, and the change is written to the audit log."
         field={{ name: 'category', label: 'Category', required: true, defaultValue: category ?? '' }}
         confirmLabel="Change it"
       />

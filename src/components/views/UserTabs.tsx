@@ -47,7 +47,7 @@ export function MoneyTab({ u, payments }: { u: UserDetail; payments: UserPayment
         </div>
       </Card>
 
-      <Card title="Payments in" sub="What they paid for jobs. The latest 50." flush>
+      <Card title="Payments in" sub="What they paid for tasks. The latest 50." flush>
         {payments === null ? (
           NEEDS_KEY
         ) : payments.length ? (
@@ -67,7 +67,7 @@ export function MoneyTab({ u, payments }: { u: UserDetail; payments: UserPayment
                   return (
                     <tr key={p.id}>
                       <td className="td nowrap">{istDateTime(p.paidAt ?? p.createdAt)}</td>
-                      <td className="td">{p.purpose === 'escrow' ? p.taskId ? <JobLink id={p.taskId} title="Funding a job" /> : 'Funding a job' : 'Another payment'}</td>
+                      <td className="td">{p.purpose === 'escrow' ? p.taskId ? <JobLink id={p.taskId} title="Funding a task" /> : 'Funding a task' : 'Another payment'}</td>
                       <td className="td">
                         <Pill tone={st.tone}>{st.label}</Pill>
                       </td>

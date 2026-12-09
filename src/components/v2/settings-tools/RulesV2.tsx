@@ -52,7 +52,7 @@ function RuleRow({ r, now }: { r: Rule; now: Date }) {
           {r.created ? `${r.created.toLocaleString('en-IN')} follow-up${r.created === 1 ? '' : 's'} made so far` : 'No follow-ups made yet'}
           {r.lastCreatedAt ? <span title={istDateTime(r.lastCreatedAt)}> · last {timeAgo(r.lastCreatedAt, now)}</span> : null}
         </div>
-        {old ? <div className="v2-muted wp8b-sm">Ended: top-ups and the wallet ended with pay per task, so this rule never runs.</div> : null}
+        {old ? <div className="v2-muted wp8b-sm">Old wallet (ended): top-ups and the wallet ended with pay per task, so this rule never runs.</div> : null}
       </div>
       <Confirm
         action={setRuleEnabled}

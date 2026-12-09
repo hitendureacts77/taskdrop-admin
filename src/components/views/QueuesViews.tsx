@@ -20,16 +20,16 @@ export function DisputesView({ rows, total = null, now: nowIso }: { rows: Disput
       <PageHeader
         crumbs={[{ label: 'Disputes' }]}
         title="Disputes"
-        sub="Jobs where the poster and the worker disagree. The money stays frozen until you decide."
+        sub="Tasks where the customer and the worker disagree. The money stays frozen until you decide."
       />
       <HowItWorks
         steps={[
-          <>Open the job and read what was asked, the quotes, the timeline and any reviews.</>,
+          <>Open the task and read what was asked, the quotes, the timeline and any reviews.</>,
           <>
             <strong>Pay the worker</strong> if the work was done: they get their share and TaskDrop keeps its commission.
           </>,
           <>
-            <strong>Refund the poster</strong> if it wasn’t: the job is cancelled and everything they paid, service fee included, is owed back to them. It shows up in <Link href="/refunds">Refunds</Link> to send.
+            <strong>Refund the customer</strong> if it wasn’t: the task is cancelled and everything they paid, service fee included, is owed back to them. It shows up in <Link href="/refunds">Refunds</Link> to send.
           </>,
         ]}
       />
@@ -49,8 +49,8 @@ export function DisputesView({ rows, total = null, now: nowIso }: { rows: Disput
             <table>
               <thead>
                 <tr>
-                  <th className="th">Job</th>
-                  <th className="th">Poster</th>
+                  <th className="th">Task</th>
+                  <th className="th">Customer</th>
                   <th className="th">Worker</th>
                   <th className="th">Reason given</th>
                   <th className="th num">Frozen</th>
@@ -91,7 +91,7 @@ export function DisputesView({ rows, total = null, now: nowIso }: { rows: Disput
             </table>
           </div>
         ) : (
-          <Empty title="No disputes">When a poster or worker raises one, it shows up here.</Empty>
+          <Empty title="No disputes">When a customer or worker raises one, it shows up here.</Empty>
         )}
       </Card>
     </>
@@ -104,7 +104,7 @@ export function RefundsView({ rows, sendRefund }: { rows: RefundOwed[] | null; s
   const owed = (rows ?? []).reduce((a, r) => a + r.dueMinor, 0);
   return (
     <>
-      <PageHeader crumbs={[{ label: 'Refunds' }]} title="Refunds" sub="Posters’ money from cancelled jobs that still has to go back to them." />
+      <PageHeader crumbs={[{ label: 'Refunds' }]} title="Refunds" sub="Customers’ money from cancelled tasks that still has to go back to them." />
       {rows === null ? (
         <Notice tone="gold" title="This list needs the server key">
           Refunds owed are kept in a view that only the server can read. Add <code>SUPABASE_SERVICE_ROLE_KEY</code> to the admin app’s environment (never with a
@@ -114,11 +114,11 @@ export function RefundsView({ rows, sendRefund }: { rows: RefundOwed[] | null; s
         <>
           <HowItWorks
             steps={[
-              <>When a paid job is cancelled, the poster is owed what they paid, minus anything already paid to the worker for their time.</>,
+              <>When a paid task is cancelled, the customer is owed what they paid, minus anything already paid to the worker for their time.</>,
               <>
-                <strong>Send refund</strong> asks Razorpay to return it to the card or UPI the poster paid with. The amount is worked out by the database, not typed in.
+                <strong>Send refund</strong> asks Razorpay to return it to the card or UPI the customer paid with. The amount is worked out by the database, not typed in.
               </>,
-              <>It is only marked refunded after Razorpay accepts it. Money usually reaches the poster in 5–7 working days.</>,
+              <>It is only marked refunded after Razorpay accepts it. Money usually reaches the customer in 5–7 working days.</>,
             ]}
           />
           <Card
@@ -131,8 +131,8 @@ export function RefundsView({ rows, sendRefund }: { rows: RefundOwed[] | null; s
                 <table>
                   <thead>
                     <tr>
-                      <th className="th">Job</th>
-                      <th className="th">Poster</th>
+                      <th className="th">Task</th>
+                      <th className="th">Customer</th>
                       <th className="th num">Paid</th>
                       <th className="th num">Kept for worker</th>
                       <th className="th num">Owed back</th>
@@ -192,7 +192,7 @@ export function RefundsView({ rows, sendRefund }: { rows: RefundOwed[] | null; s
                 </table>
               </div>
             ) : (
-              <Empty title="Nothing owed">Every cancelled job has been refunded.</Empty>
+              <Empty title="Nothing owed">Every cancelled task has been refunded.</Empty>
             )}
           </Card>
         </>

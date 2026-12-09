@@ -55,7 +55,7 @@ export function CrmHubView({ o, now: nowIso }: { o: CrmOverview; now: string }) 
             Open anyone from <Link href="/users">People</Link> to add private notes, tags and follow-up reminders, send them a message, or suspend them.
           </>,
           <>
-            <Link href="/crm/segments">Segments</Link> find groups by what they do (workers who haven’t been seen for 30 days, people who never posted a job…). Save one and it keeps itself up to date.
+            <Link href="/crm/segments">Segments</Link> find groups by what they do (workers who haven’t been seen for 30 days, people who never posted a task…). Save one and it keeps itself up to date.
           </>,
           <>
             <Link href="/crm/messages">Messages</Link> go to a person or a group, land in their TaskDrop notifications, and send a push to phones with the app.
@@ -311,7 +311,7 @@ export function SegmentsView({ d }: { d: SegmentsData }) {
           </label>
           <fieldset className="seg-checks">
             <label>
-              <input type="checkbox" name="never_posted" value="1" defaultChecked={c.never_posted} /> Never posted a job
+              <input type="checkbox" name="never_posted" value="1" defaultChecked={c.never_posted} /> Never posted a task
             </label>
             <label>
               <input type="checkbox" name="live" value="1" defaultChecked={c.available_now} /> Available now
@@ -397,7 +397,7 @@ export function SegmentsView({ d }: { d: SegmentsData }) {
                     </td>
                     <td className="td">
                       <span className="pill-row">
-                        <Pill tone={u.isWorker ? 'blue' : 'grey'}>{u.isWorker ? 'Worker' : 'Poster'}</Pill>
+                        <Pill tone={u.isWorker ? 'blue' : 'grey'}>{u.isWorker ? 'Worker' : 'Customer'}</Pill>
                         {u.suspended ? <Pill tone="red">Suspended</Pill> : null}
                       </span>
                     </td>

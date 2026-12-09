@@ -123,7 +123,7 @@ export async function hideTask(_prev: ActionResult, form: FormData): Promise<Act
   if (err) return { ok: false, message: err };
   revalidatePath(`/tasks/${id}`);
   revalidatePath('/reports-queue');
-  return { ok: true, message: 'Hidden. Only its poster and admins can see it now.' };
+  return { ok: true, message: 'Hidden. Only its customer and admins can see it now.' };
 }
 
 export async function unhideTask(_prev: ActionResult, form: FormData): Promise<ActionResult> {
@@ -144,7 +144,7 @@ export async function setTaskCategory(_prev: ActionResult, form: FormData): Prom
   const id = str(form, 'taskId');
   const category = str(form, 'category').slice(0, 100);
   if (!isUuid(id)) return { ok: false, message: 'That job id looks wrong. Refresh the page.' };
-  if (!category) return { ok: false, message: 'Type the category this job belongs in.' };
+  if (!category) return { ok: false, message: 'Type the category this task belongs in.' };
   const err = await call('admin_set_task_category', { p_task: id, p_category: category });
   if (err) return { ok: false, message: err };
   revalidatePath(`/tasks/${id}`);

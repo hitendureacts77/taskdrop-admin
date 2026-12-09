@@ -9,15 +9,15 @@ export type Tone = 'green' | 'gold' | 'blue' | 'red' | 'grey';
 
 export const TASK_STATUS: Record<string, { label: string; tone: Tone; hint: string }> = {
   OPEN: { label: 'Getting quotes', tone: 'grey', hint: 'Posted. Workers are sending prices; nobody is hired yet.' },
-  LOCKED: { label: 'Worker hired', tone: 'blue', hint: 'The poster picked a worker. Work has not started.' },
+  LOCKED: { label: 'Worker hired', tone: 'blue', hint: 'The customer picked a worker. Work has not started.' },
   TASK_STARTED: { label: 'In progress', tone: 'blue', hint: 'The worker has started.' },
   OVERDUE: { label: 'Running late', tone: 'red', hint: 'Past the agreed time and not marked done.' },
-  WORK_DONE: { label: "Waiting for poster's OK", tone: 'gold', hint: 'The worker says it is done. The poster has to approve.' },
-  REVISION_REQUESTED: { label: 'Changes asked', tone: 'gold', hint: 'The poster asked the worker to fix something.' },
+  WORK_DONE: { label: "Waiting for the customer's OK", tone: 'gold', hint: 'The worker says it is done. The customer has to approve.' },
+  REVISION_REQUESTED: { label: 'Changes asked', tone: 'gold', hint: 'The customer asked the worker to fix something.' },
   COMPLETED: { label: 'Finished', tone: 'green', hint: 'Approved. The worker was paid and TaskDrop took its share.' },
-  AUTO_COMPLETED: { label: 'Finished (auto)', tone: 'green', hint: 'The poster did not reply in time, so the money was released on its own.' },
+  AUTO_COMPLETED: { label: 'Finished (auto)', tone: 'green', hint: 'The customer did not reply in time, so the money was released on its own.' },
   CANCELLED: { label: 'Cancelled', tone: 'grey', hint: 'Called off.' },
-  DISPUTED: { label: 'Disputed', tone: 'red', hint: 'Poster and worker disagree. Money is frozen until an admin decides.' },
+  DISPUTED: { label: 'Disputed', tone: 'red', hint: 'Customer and worker disagree. Money is frozen until an admin decides.' },
 };
 
 export function taskStatus(status: string) {
@@ -72,9 +72,9 @@ export function disputeOutcome(
 }
 
 export const LEDGER_KIND: Record<string, { label: string; short: string; tone: Tone; hint: string }> = {
-  worker_commission: { label: 'Commission', short: 'Commission', tone: 'green', hint: "TaskDrop's cut of the job price, taken when a job is approved." },
-  poster_fee: { label: 'Service fee', short: 'Service fee', tone: 'blue', hint: 'The small extra a poster pays on top of the job price.' },
-  ad_revenue: { label: 'Promotions', short: 'Promotion', tone: 'gold', hint: 'Posters paying to show their job higher.' },
+  worker_commission: { label: 'Commission', short: 'Commission', tone: 'green', hint: "TaskDrop's cut of the task price, taken when a task is approved." },
+  poster_fee: { label: 'Service fee', short: 'Service fee', tone: 'blue', hint: 'The small extra a customer pays on top of the task price.' },
+  ad_revenue: { label: 'Promotions', short: 'Promotion', tone: 'gold', hint: 'Customers paying to show their task higher.' },
   adjustment: { label: 'Corrections', short: 'Correction', tone: 'grey', hint: 'A manual fix to the books.' },
 };
 

@@ -37,9 +37,9 @@ export function EntriesView({ d, exportHref }: { d: EntriesData; exportHref?: st
   return (
     <>
       <PageHeader
-        crumbs={[{ href: '/money', label: 'Earnings & escrow' }, { label: 'Entries' }]}
+        crumbs={[{ href: '/money', label: 'Earnings & held money' }, { label: 'Entries' }]}
         title="Earnings entries"
-        sub="Every rupee TaskDrop has earned, one line per earning, with the job it came from."
+        sub="Every rupee TaskDrop has earned, one line per earning, with the task it came from."
         right={
           exportHref ? (
             <a className="btn" href={exportHref} download title="Every line for the time and type chosen below. Each download is written to the audit log.">
@@ -77,7 +77,7 @@ export function EntriesView({ d, exportHref }: { d: EntriesData; exportHref?: st
                 <tr>
                   <th className="th">When</th>
                   <th className="th">Type</th>
-                  <th className="th">Job</th>
+                  <th className="th">Task</th>
                   <th className="th">Note</th>
                   <th className="th num">Amount</th>
                 </tr>
@@ -91,7 +91,7 @@ export function EntriesView({ d, exportHref }: { d: EntriesData; exportHref?: st
                       <td className="td">
                         <Pill tone={k.tone}>{k.label}</Pill>
                       </td>
-                      <td className="td">{l.taskId ? <JobLink id={l.taskId} title={l.title ?? 'Job'} /> : <span className="muted">—</span>}</td>
+                      <td className="td">{l.taskId ? <JobLink id={l.taskId} title={l.title ?? 'Task'} /> : <span className="muted">—</span>}</td>
                       <td className="td muted small">{l.note ?? ''}</td>
                       <td className="td num">
                         <Money minor={l.amount} />

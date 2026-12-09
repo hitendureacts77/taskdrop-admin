@@ -21,7 +21,7 @@ const SECTIONS: { title: string | null; items: Item[] }[] = [
   {
     title: 'Money',
     items: [
-      { href: '/money', label: 'Earnings & escrow', icon: 'money', view: 'money' },
+      { href: '/money', label: 'Earnings & held money', icon: 'money', view: 'money' },
       { href: '/refunds', label: 'Refunds', icon: 'undo', badge: 'refunds', alert: true, view: 'money' },
       { href: '/money/reconcile', label: 'Money check', icon: 'check', view: 'money' },
     ],
@@ -29,7 +29,7 @@ const SECTIONS: { title: string | null; items: Item[] }[] = [
   {
     title: 'People & jobs',
     items: [
-      { href: '/tasks', label: 'Jobs', icon: 'jobs' },
+      { href: '/tasks', label: 'Tasks', icon: 'jobs' },
       { href: '/users', label: 'People', icon: 'people' },
       { href: '/devices', label: 'Devices', icon: 'device' },
       { href: '/disputes', label: 'Disputes', icon: 'scale', badge: 'disputes', alert: true, view: 'money' },

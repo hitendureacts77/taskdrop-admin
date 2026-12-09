@@ -130,7 +130,7 @@ test.describe('money: (b) admin → customer and (c) customer → admin', () => 
           const html = await res.text();
           const redirect = /__next-page-redirect[^>]*url=\/"/.test(html) || (res.status() >= 300 && res.status() < 400 && res.headers()['location'] === '/');
           // The answer is the loading shell plus the redirect: no table, no amount column, no decision box.
-          const leaked = /<table|wp2-decide|Held in escrow|Send refund|Paid by UPI/.test(html);
+          const leaked = /<table|wp2-decide|Held by TaskDrop|Send refund|Paid by UPI/.test(html);
           assert(redirect, `${path}: no redirect to / in the server answer (${res.status()})`);
           assert(!leaked, `${path}: the server answer carries money page content`);
           seen.push(`${path} ${res.status()}`);

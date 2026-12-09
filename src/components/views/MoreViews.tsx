@@ -18,7 +18,7 @@ export function PromotionsView({ rows, stop }: { rows: PromotionRow[]; /** Only 
       <PageHeader
         crumbs={[{ label: 'Promotions' }]}
         title="Promotions"
-        sub="Posters paying to show their job higher. What they pay is TaskDrop’s own earnings (the “Promotions” line)."
+        sub="Customers paying to show their task higher. What they pay is TaskDrop’s own earnings (the “Promotions” line)."
       />
       <div className="figures figures-cards">
         <ClickCard className="figure card" href="#latest">
@@ -43,7 +43,7 @@ export function PromotionsView({ rows, stop }: { rows: PromotionRow[]; /** Only 
             <table>
               <thead>
                 <tr>
-                  <th className="th">Job</th>
+                  <th className="th">Task</th>
                   <th className="th">Paid by</th>
                   <th className="th num">Amount</th>
                   <th className="th">For</th>
@@ -96,7 +96,7 @@ export function PromotionsView({ rows, stop }: { rows: PromotionRow[]; /** Only 
             </table>
           </div>
         ) : (
-          <Empty title="No promotions yet">When a poster boosts a job, it shows up here.</Empty>
+          <Empty title="No promotions yet">When a customer boosts a task, it shows up here.</Empty>
         )}
       </Card>
     </>
@@ -111,32 +111,32 @@ const SETTINGS: Record<string, Info> = {
   worker_commission_pct: {
     label: 'Commission TaskDrop keeps',
     help:
-      'Share of the job price TaskDrop keeps when a poster approves. Read-only here: changing it would move money on jobs already approved. Change it in a migration when no job is waiting to be released.',
+      'Share of the task price TaskDrop keeps when a customer approves. Read-only here: changing it would move money on tasks already approved. Change it in a migration when no task is waiting to be released.',
     kind: 'percent',
     editable: false,
   },
   poster_service_fee_pct: {
     label: 'Service fee posters pay',
-    help: 'Added on top of the job price when a poster pays.',
+    help: 'Added on top of the task price when a customer pays.',
     kind: 'percent',
     editable: true,
-    consequence: 'Applies to payments made from now on. Jobs already paid for keep the fee they paid.',
+    consequence: 'Applies to payments made from now on. Tasks already paid for keep the fee they paid.',
   },
   post_start_cancel_penalty_pct: {
     label: 'Paid to the worker if a started job is cancelled',
-    help: 'Share of the price the worker keeps when a poster cancels after work began.',
+    help: 'Share of the price the worker keeps when a customer cancels after work began.',
     kind: 'percent',
     editable: true,
     consequence: 'Applies to cancellations from now on.',
   },
   review_window_days: {
-    label: 'Days a poster has to approve',
-    help: 'After the worker marks a job done, the money releases on its own after this many days.',
+    label: 'Days a customer has to approve',
+    help: 'After the worker marks a task done, the money releases on its own after this many days.',
     kind: 'days',
     editable: true,
-    consequence: 'Applies to jobs marked done from now on.',
+    consequence: 'Applies to tasks marked done from now on.',
   },
-  max_video_seconds: { label: 'Longest video on a job post', help: 'In seconds.', kind: 'seconds', editable: true },
+  max_video_seconds: { label: 'Longest video on a task post', help: 'In seconds.', kind: 'seconds', editable: true },
   sms_daily_cap: {
     label: 'Sign-in codes a day',
     help: 'The most text messages with a sign-in code that go out in one day (India time). It stops bots from running up the SMS bill; people can still sign in with Google.',
@@ -146,21 +146,21 @@ const SETTINGS: Record<string, Info> = {
   },
   new_account_max_task_minor: {
     label: 'Biggest job a new account can post',
-    help: 'Until an account is both old enough and has finished enough jobs, one job can be worth at most this. It grows by this much for each finished job reviewed 4 stars or more.',
+    help: 'Until an account is both old enough and has finished enough jobs, one task can be worth at most this. It grows by this much for each finished task reviewed 4 stars or more.',
     kind: 'rupees',
     editable: true,
-    consequence: 'Applies to jobs posted and offers chosen from now on. Jobs already posted are not changed.',
+    consequence: 'Applies to tasks posted and offers chosen from now on. Tasks already posted are not changed.',
   },
   new_account_days: {
     label: 'Days an account counts as new',
-    help: 'An account is new until it is this many days old and has also finished the number of jobs below.',
+    help: 'An account is new until it is this many days old and has also finished the number of tasks below.',
     kind: 'days',
     editable: true,
     consequence: 'Applies from now on, to everyone.',
   },
   new_account_tasks: {
     label: 'Finished jobs that end “new”',
-    help: 'An account stops being new once it has finished this many jobs (as poster or worker) and is old enough.',
+    help: 'An account stops being new once it has finished this many tasks (as poster or worker) and is old enough.',
     kind: 'count',
     editable: true,
     consequence: 'Applies from now on, to everyone.',
@@ -282,9 +282,9 @@ export function ReportsView({ s, days, earnedMinor }: { s: PlatformStats; days: 
       <Card title="Money">
         <div className="figures">
           <ClickCard className="figure" href="/tasks?filter=finished">
-            <span className="figure-label">Value of jobs finished</span>
+            <span className="figure-label">Value of tasks finished</span>
             <Money minor={s.gmvMinor} className="figure-num" />
-            <span className="muted small">Agreed prices of jobs approved in this period</span>
+            <span className="muted small">Agreed prices of tasks approved in this period</span>
             <Link href="/tasks?filter=finished" className="figure-link">
               Finished jobs →
             </Link>
@@ -299,14 +299,14 @@ export function ReportsView({ s, days, earnedMinor }: { s: PlatformStats; days: 
         </div>
       </Card>
       <div className="stats">
-        <StatLink href="/tasks" icon="jobs" label="Jobs posted" value={s.tasksPosted.toLocaleString('en-IN')} sub="Posted in this period" />
-        <StatLink href="/tasks?filter=finished" icon="check" label="Jobs finished" value={s.tasksCompleted.toLocaleString('en-IN')} sub="Approved in this period" />
-        <StatLink href="/tasks?filter=cancelled" icon="undo" label="Jobs cancelled" value={s.tasksCancelled.toLocaleString('en-IN')} sub="Cancelled in this period, posted any time" />
+        <StatLink href="/tasks" icon="jobs" label="Tasks posted" value={s.tasksPosted.toLocaleString('en-IN')} sub="Posted in this period" />
+        <StatLink href="/tasks?filter=finished" icon="check" label="Tasks finished" value={s.tasksCompleted.toLocaleString('en-IN')} sub="Approved in this period" />
+        <StatLink href="/tasks?filter=cancelled" icon="undo" label="Tasks cancelled" value={s.tasksCancelled.toLocaleString('en-IN')} sub="Cancelled in this period, posted any time" />
         <StatLink href="/tasks?filter=open" icon="clock" label="Getting quotes now" value={s.tasksOpen.toLocaleString('en-IN')} />
         <StatLink href="/tasks?filter=disputed" icon="scale" label="Open disputes" value={s.disputesOpen.toLocaleString('en-IN')} />
       </div>
       <div className="stats">
-        <StatLink href="/tasks" icon="send" label="Quotes sent" value={s.quotesPlaced.toLocaleString('en-IN')} sub={`${pct(s.quotedRate > 1 ? s.quotedRate / 100 : s.quotedRate)} of jobs got a quote`} />
+        <StatLink href="/tasks" icon="send" label="Quotes sent" value={s.quotesPlaced.toLocaleString('en-IN')} sub={`${pct(s.quotedRate > 1 ? s.quotedRate / 100 : s.quotedRate)} of tasks got a quote`} />
         <StatLink href="/users?filter=new_today" icon="people" label="New people" value={s.newUsers.toLocaleString('en-IN')} />
         <StatLink href="/users" icon="people" label="People in total" value={s.totalUsers.toLocaleString('en-IN')} sub={`${s.activeUsers.toLocaleString('en-IN')} active in this period`} />
         <StatLink href="/users?filter=workers" icon="star" label="Average worker rating" value={s.avgWorkerRating ? `★ ${s.avgWorkerRating.toFixed(1)}` : '—'} />
@@ -322,10 +322,10 @@ export function SearchView({ q, tasks, people }: { q: string; tasks: TaskRow[]; 
     <>
       <PageHeader crumbs={[{ label: 'Search' }]} title="Search" right={<SearchBox action="/search" defaultValue={q} placeholder="Search jobs and people" />} />
       {!q ? (
-        <Empty title="Type a job title or a person’s name" />
+        <Empty title="Type a task title or a person’s name" />
       ) : (
         <div className="grid-2">
-          <Card title={`Jobs (${tasks.length})`} right={<Link href={`/tasks?q=${encodeURIComponent(q)}`}>All →</Link>}>
+          <Card title={`Tasks (${tasks.length})`} right={<Link href={`/tasks?q=${encodeURIComponent(q)}`}>All →</Link>}>
             {tasks.length ? (
               <ul className="plain-list">
                 {tasks.map((t) => {
