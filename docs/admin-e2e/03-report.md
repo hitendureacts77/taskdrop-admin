@@ -304,3 +304,4 @@ Each line: the question, the suggested answer in bold, and one line why. Reply "
 17. **Sales may lift the age check?** **No (already done): Admin and Support only.** Sales could before; that was a safety gap.
 18. **Who may download the people list?** **Admin, Support, Sales; not Viewer or Finance (already done).** They work with people; the other two do not need it.
 19. **A counter-notice starts a visible 14-day timer in Needs you?** **Yes (already built).** Without it nothing reminds staff to restore the material on day 14.
+20. **Who sends payouts by hand until RazorpayX does it?** **One named person (you, or Finance only).** The app records each payout once, but it cannot stop two people each sending the same bank transfer.
