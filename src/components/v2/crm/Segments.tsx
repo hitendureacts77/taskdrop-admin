@@ -160,9 +160,11 @@ export function SegmentsV2({ d }: { d: SegmentsV2Data }) {
                   Message them
                 </Link>
               )}
-              <a className="v2-btn sm" href={`/api/crm/export?segment=1${ownered ? `&${ownered}` : ''}`} download>
-                Download spreadsheet
-              </a>
+              {d.canEdit ? (
+                <a className="v2-btn sm" href={`/api/crm/export?segment=1${ownered ? `&${ownered}` : ''}`} download>
+                  Download spreadsheet
+                </a>
+              ) : null}
               {d.canEdit && hasFilters(c) && !ownerFiltered ? <SaveSegmentV2 query={query} /> : null}
             </div>
           ) : null}

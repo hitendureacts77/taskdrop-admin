@@ -7,6 +7,8 @@ import { TOO_FAST, withinRate } from '@/lib/rate-limit';
 import { createClient } from '@/lib/supabase/server';
 import { isTestTitle, isTestUserId } from '@/lib/test-data';
 import { getHideTestData } from '@/lib/v2-gate-server';
+import { staffCan } from '@/lib/staff-roles';
+import { PEOPLE_EXPORT_REFUSED } from '@/lib/crm-calc';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,6 +22,8 @@ export async function GET(req: Request) {
   const who = await checkAdmin();
   if (who.status === 'unauthenticated') return NextResponse.json({ error: 'Sign in first' }, { status: 401 });
   if (who.status === 'forbidden') return NextResponse.json({ error: 'Admins only' }, { status: 403 });
+  // Same rule as the people list: full admin, support and sales only, checked again by the database (migration 358).
+  if (!staffCan(who.user.staffRole, 'people')) return NextResponse.json({ error: PEOPLE_EXPORT_REFUSED }, { status: 403 });
 
   if (!(await withinRate(who.user.id, 'admin-export', 10))) return NextResponse.json({ error: TOO_FAST }, { status: 429 });
 
@@ -32,10 +36,13 @@ export async function GET(req: Request) {
 
   const supabase = await createClient();
   const { error: auditError } = await supabase.rpc(
-    'admin_log_event' as never,
-    { p_action: 'crm.export', p_target: 'leads', p_detail: `${rows.length} leads; stage ${filter.stage}, owner ${filter.owner}`.slice(0, 480) } as never,
+    'admin_record_people_export' as never,
+    { p_target: 'leads', p_detail: `${rows.length} leads; stage ${filter.stage}, owner ${filter.owner}`.slice(0, 480) } as never,
   );
-  if (auditError) return NextResponse.json({ error: 'Could not record this export, so it was not produced' }, { status: 500 });
+  if (auditError) {
+    const refused = auditError.code === '42501';
+    return NextResponse.json({ error: refused ? PEOPLE_EXPORT_REFUSED : 'Could not record this export, so it was not produced' }, { status: refused ? 403 : 500 });
+  }
 
   const head = ['Name', 'Kind', 'Stage', 'Contact', 'Source', 'Looked after by', 'Note', 'Added (India)', 'Stage since (India)', 'Added by', 'In the app', 'Lead id'];
   const lines = rows.map((l) => [l.name, leadKindLabel(l.kind), leadStageLabel(l.stage), l.contact ?? '', l.source ?? '', l.owner ?? '', l.note ?? '', csvDay(l.createdAt), csvDay(l.stageChangedAt), l.createdBy ?? '', l.userId ?? '', l.id]);
