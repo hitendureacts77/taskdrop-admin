@@ -45,7 +45,8 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
         hideMoney={hideMoney}
         canMoney={canMoney}
         decide={decideDisputeV2}
-        cancelTask={canMoney ? cancelTaskWithRefund : undefined}
+        // Every role gets the button; Confirm greys it out with why for a role that may not move money, and the action and the database refuse it too.
+        cancelTask={cancelTaskWithRefund}
       />
     );
   }
