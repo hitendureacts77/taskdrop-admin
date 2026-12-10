@@ -534,5 +534,29 @@
   "direction": "admin",
   "verdict": "PASS",
   "evidence": "Settings > Team & access > Add admin (or the role next to a name): admin, add box \"CHECK AND CONFIRM Add someone to the team They must already have a TaskDrop account. STAGING: fake m…\", added as Viewer, role changed to Support, removed (admin_staff and admin role gone), audit UPDATE admin_staff, INSERT user_roles, INSERT admin_staff; support: greyed"
+ },
+ {
+  "area": "help-jobs",
+  "feature": "G1. Take down a copyright photo (Copyright notices > Take down the photo)",
+  "fid": "G1",
+  "direction": "admin",
+  "verdict": "PASS",
+  "evidence": "Copyright notices > Take down the photo: support, box \"CHECK AND CONFIRM Take down this task’s photo or video? The file is detached from the task (not deleted), so only Sana Kapoor can …\" shown before the change (photo still on the post while it was open), toast \"Taken down, and the person who posted it has been told. Repl\", notice removed (media), photo detached from the post, 1 notification to the owner (\"We removed something after a copyright notice\"), audit UPDATE copyright_notices; viewer: not shown, finance: not shown, both refused by the database; shots/help-jobs/flows/gap-G1-copyright.png"
+ },
+ {
+  "area": "help-jobs",
+  "feature": "G2. Remove a bad review (Flagged content > Remove this review)",
+  "fid": "G2",
+  "direction": "admin",
+  "verdict": "PASS",
+  "evidence": "Flagged content > Remove this review: sales, box \"CHECK AND CONFIRM Remove this review? It stops showing, and the person’s rating and review count are worked out again without it. …\" shown before the change, toast \"Removed. It no longer shows, and their rating is worked out \", review hidden (content_hidden by sales, customers can no longer read it), audit review.hide; viewer: not shown, refused by the database; shots/help-jobs/flows/gap-G2-review.png"
+ },
+ {
+  "area": "help-jobs",
+  "feature": "G3. Change the service fee (Settings > Money & timing > Change)",
+  "fid": "G3",
+  "direction": "admin",
+  "verdict": "PASS",
+  "evidence": "Settings > Money & timing > Change: admin, fee shown \"3%\" (stored 0.03) changed to 3.5% (stored 0.035), box \"TYPE TO CONFIRM Change: Service fee customers pay Added on top of the task price. Customers see it when they pay. This changes the…\" shown before the change, toast \"Saved. It applies from now on.\", saved in the database, audit UPDATE settings; finance: greyed, support: greyed, viewer: greyed, all refused by the database; shots/help-jobs/flows/gap-G3-fee.png; restored to exactly 0.03 and verified in the database"
  }
 ]
