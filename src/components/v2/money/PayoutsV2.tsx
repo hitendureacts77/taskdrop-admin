@@ -4,12 +4,18 @@ import { Confirm } from '@/components/v2/Confirm';
 import type { FormAction } from '@/components/ConfirmAction';
 import { CopyButton } from '@/components/CopyButton';
 import type { PayoutRow, PayoutStatus, PayoutTotals, V2Read } from '@/lib/data/money';
+import { HIDDEN_FOR_ROLE } from '@/lib/role-hiding';
 import { inr, istDateTime } from '@/lib/format';
 
 const KIND: Record<string, string> = { release: 'Task payment', fine: 'Fine' };
 const RAIL: Record<string, string> = { manual_bank: 'By hand', razorpayx: 'RazorpayX' };
 
-function Where({ r }: { r: PayoutRow }) {
+function Where({ r, canPay }: { r: PayoutRow; canPay: boolean }) {
+  // Support and Viewer: the database and the page already masked the values; no copy buttons, no IFSC or holder.
+  if (!canPay) {
+    const masked = r.method === 'upi' ? r.upi : r.accountNumber;
+    return <span className="v2-muted small">{masked ? <>{r.method === 'upi' ? 'UPI' : 'Bank'} <code className="v2-mono">{masked}</code> · {HIDDEN_FOR_ROLE}</> : HIDDEN_FOR_ROLE}</span>;
+  }
   if (r.method === 'upi' && r.upi) {
     return (
       <span className="small">
@@ -40,12 +46,15 @@ export function PayoutsV2({
   totals,
   markSent,
   markFailed,
+  canPay = true,
 }: {
   tab: PayoutStatus;
   rows: V2Read<PayoutRow[]>;
   totals: V2Read<PayoutTotals>;
   markSent: FormAction;
   markFailed: FormAction;
+  /** Admin and Finance: full bank details and the Mark as sent buttons. Others read a masked list. */
+  canPay?: boolean;
 }) {
   const t = totals.data;
   const tabs: v2.TabItem[] = [
@@ -53,7 +62,7 @@ export function PayoutsV2({
     { href: '/payouts?tab=sent', label: 'Sent', active: tab === 'sent' },
     { href: '/payouts?tab=failed', label: 'Failed', count: totals.setup ? undefined : t.failedCount, hot: t.failedCount > 0, active: tab === 'failed' },
   ];
-  const actionable = tab !== 'sent';
+  const actionable = tab !== 'sent' && canPay;
   return (
     <>
       <v2.PageHeader
@@ -61,6 +70,7 @@ export function PayoutsV2({
         sub="Workers’ money to send from TaskDrop’s bank account."
         crumbs={[{ label: 'Money', href: '/money' }, { label: 'Payouts' }]}
       />
+      <v2.Note>Only one person sends payouts by hand. Agree who before you send any.</v2.Note>
       {rows.setup || totals.setup ? (
         <v2.SetupNotice what="Payouts need the latest database update" detail="migration 341" />
       ) : rows.error || totals.error ? (
@@ -84,7 +94,7 @@ export function PayoutsV2({
                 { label: 'Method' },
                 { label: 'Send to' },
                 { label: tab === 'sent' ? 'Sent' : 'Created' },
-                ...(actionable ? [{ label: '' }] : [{ label: 'UTR' }]),
+                ...(tab === 'sent' ? [{ label: 'UTR' }] : [{ label: '' }]),
               ]}
               empty={tab === 'due' ? 'Nothing to pay. Every approved task has been paid out.' : 'Nothing here.'}
               rows={rows.data.map((r) => ({
@@ -95,7 +105,7 @@ export function PayoutsV2({
                   <b key="a" className="v2-num" style={{ fontVariantNumeric: 'tabular-nums' }}>{inr(r.amountMinor)}</b>,
                   KIND[r.kind] ?? r.kind,
                   <span key="m">{r.method === 'upi' ? 'UPI' : r.method === 'bank' ? 'Bank' : '—'} · {RAIL[r.rail] ?? r.rail}</span>,
-                  <Where key="d" r={r} />,
+                  <Where key="d" r={r} canPay={canPay} />,
                   istDateTime(tab === 'sent' && r.sentAt ? r.sentAt : r.createdAt),
                   actionable ? (
                     <span key="x" className="v2-inline-form">
@@ -134,6 +144,8 @@ export function PayoutsV2({
                         />
                       ) : null}
                     </span>
+                  ) : tab !== 'sent' ? (
+                    <span key="n" className="v2-muted small">Admin or Finance sends it</span>
                   ) : (
                     <span key="u"><code className="v2-mono">{r.utr ?? '—'}</code>{r.utr ? <> <CopyButton value={r.utr} label="UTR" compact /></> : null}</span>
                   ),

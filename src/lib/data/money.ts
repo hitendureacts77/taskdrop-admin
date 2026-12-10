@@ -280,8 +280,9 @@ export type PayoutRow = {
 };
 
 /** Worker payouts by status. The database shows the full UPI / account only on due and failed rows. */
-export async function getPayoutQueue(status: PayoutStatus): Promise<V2Read<PayoutRow[]>> {
-  return v2Rpc('admin_worker_payout_queue', { p_status: status }, [], (raw) =>
+export async function getPayoutQueue(status: PayoutStatus, masked = false): Promise<V2Read<PayoutRow[]>> {
+  // masked: Support and Viewer read the same list with bank details masked by the database (migration 382).
+  return v2Rpc(masked ? 'admin_worker_payout_queue_masked' : 'admin_worker_payout_queue', { p_status: status }, [], (raw) =>
     (Array.isArray(raw) ? raw : []).map((x) => {
       const o = (x ?? {}) as Record<string, unknown>;
       return {
@@ -310,8 +311,8 @@ export async function getPayoutQueue(status: PayoutStatus): Promise<V2Read<Payou
 
 export type PayoutTotals = { dueMinor: number; dueCount: number; sentTodayMinor: number; failedCount: number };
 
-export async function getPayoutTotals(): Promise<V2Read<PayoutTotals>> {
-  return v2Rpc('admin_worker_payout_totals', {}, { dueMinor: 0, dueCount: 0, sentTodayMinor: 0, failedCount: 0 }, (raw) => {
+export async function getPayoutTotals(masked = false): Promise<V2Read<PayoutTotals>> {
+  return v2Rpc(masked ? 'admin_worker_payout_totals_masked' : 'admin_worker_payout_totals', {}, { dueMinor: 0, dueCount: 0, sentTodayMinor: 0, failedCount: 0 }, (raw) => {
     const o = (raw ?? {}) as Record<string, unknown>;
     return { dueMinor: n(o.due_minor), dueCount: n(o.due_count), sentTodayMinor: n(o.sent_today_minor), failedCount: n(o.failed_count) };
   });

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { checkAdmin } from '@/lib/auth';
 import { csvResponse, toCsv } from '@/lib/csv';
 import { getRefundsOwed } from '@/lib/data';
+import { withoutPaymentIds } from '@/lib/role-hiding';
 import { REFUND_HEAD, refundRows } from '@/lib/money-export';
 import { TOO_FAST, withinRate } from '@/lib/rate-limit';
 import { NOT_RECORDED, recordExport } from '@/lib/record-export';
@@ -25,7 +26,8 @@ export async function GET() {
 
   if (!(await recordExport('refunds.export', 'refunds:owed', 'filters: none'))) return NextResponse.json({ error: NOT_RECORDED }, { status: 500 });
 
-  const owed = await getRefundsOwed();
+  const fetched = await getRefundsOwed();
+  const owed = fetched ? withoutPaymentIds(who.user.staffRole, fetched) : fetched;
   if (!owed) return NextResponse.json({ error: 'Refunds owed need the server key, which this server does not have' }, { status: 409 });
   const hide = await getHideTestData();
   const kept = hide ? owed.filter((r) => !isTestRow({ id: r.taskId, posterId: r.posterId, title: r.title })) : owed;

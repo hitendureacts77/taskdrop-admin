@@ -10,6 +10,7 @@ export type Job = { job: string; how: string; path: string; who: string; need: N
 
 export const JOBS: Job[] = [
   { job: 'Refund a customer', how: 'Before work has started: the whole price goes back by itself.', path: 'Tasks > open one > Cancel and refund', who: 'Admin, Finance', need: 'money' },
+  { job: 'Send a worker their payout', how: 'Only one person sends payouts by hand. Agree who before you send any. Pay from the bank, then type the bank reference (UTR). Support and Viewer can look at the list, without bank details.', path: 'Payouts > Mark as sent', who: 'Admin, Finance', need: 'money' },
   { job: 'Decide a dispute', how: 'Read both sides, then pay the worker, give the money back or split it.', path: 'Disputes > open one > Your decision > Confirm decision', who: 'Admin, Finance', need: 'money' },
   { job: 'Stop a promotion', how: 'Ends it at once. Its money is not refunded.', path: 'Promotions > Stop on that row', who: 'Admin, Finance', need: 'money' },
   { job: 'Find a person by phone', how: 'Type the whole number or email.', path: 'People > Find by phone or email', who: 'Roles that may see contact details', need: 'all' },

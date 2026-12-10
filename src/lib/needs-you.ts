@@ -11,13 +11,14 @@ import type { StaffArea } from './staff-roles.ts';
  * section 3.1):
  *   refunds                   24 hours   (someone is waiting for their money)
  *   help requests             24 hours
- *   disputes                  48 hours   (the money stays frozen until you decide)
+ *   disputes                  48 hours   (the money stays frozen until you decide; owner confirmed 9 Dec (1.41 decision 3),
+ *                                         plus one team alert when one goes late: migration 382)
  *   copyright notices         24 hours   (a takedown has to be prompt to be of use; also the restore once the 14 days
  *                                         after a counter-notice are over, counted from that day: plan 1.41 P8)
- *   flagged content           24 hours   (a report sits unseen otherwise; plan 1.41 P9. Our own suggestion: the owner may
- *                                         change it)
+ *   flagged content           24 hours   (a report sits unseen otherwise; plan 1.41 P9. Owner confirmed 9 Dec
+ *                                         (1.41 decisions 3, 5, 9))
  *   worker payouts            24 hours   (the worker did the job and waits for their share; a failed one must be sent
- *                                         again; plan 1.41. The 24 hours is our own suggestion: the owner may change it)
+ *                                         again; plan 1.41. Owner confirmed 9 Dec (1.41 decisions 3, 5, 9))
  */
 
 export type NeedsKind = 'refund' | 'dispute' | 'payout' | 'help' | 'flag' | 'copyright';
