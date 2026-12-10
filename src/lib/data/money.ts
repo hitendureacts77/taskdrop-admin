@@ -152,6 +152,88 @@ async function readRefundsOwed(): Promise<RefundOwed[] | null> {
   }));
 }
 
+export type PlanBRefund = {
+  holdId: string;
+  taskId: string;
+  title: string;
+  posterId: string | null;
+  poster: string;
+  provider: string;
+  state: 'sent' | 'part' | 'sending' | 'failed';
+  chargedMinor: number;
+  refundMinor: number;
+  refundRef: string | null;
+  providerPaymentId: string | null;
+  at: string | null;
+};
+
+/** Pay per task refunds (task_holds): last 30 days, plus any still sending or failed. Null without the service key. */
+export const getPlanBRefunds = cache(readPlanBRefunds);
+
+// task_holds is newer than the generated types, so it is read untyped (as getTaskHold does).
+async function readPlanBRefunds(): Promise<PlanBRefund[] | null> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- table missing from database.types.ts
+  const service = serviceOrNull() as unknown as { from: (t: string) => any } | null;
+  if (!service) return null;
+  const { data, error } = await service
+    .from('task_holds')
+    .select('id, task_id, poster_id, provider, status, failed_from, charged_minor, refund_minor, refund_ref, provider_payment_id, settled_at, updated_at')
+    .or('status.in.(refunded,split,refund_asked,split_asked),and(status.eq.failed,failed_from.in.(refund_asked,split_asked))')
+    .gt('refund_minor', 0)
+    .order('updated_at', { ascending: false })
+    .limit(300);
+  if (error) throw new Error(`Could not read pay per task refunds: ${error.message}`);
+  type Row = {
+    id: string;
+    task_id: string;
+    poster_id: string | null;
+    provider: string | null;
+    status: string;
+    failed_from: string | null;
+    charged_minor: number | null;
+    refund_minor: number | null;
+    refund_ref: string | null;
+    provider_payment_id: string | null;
+    settled_at: string | null;
+    updated_at: string | null;
+  };
+  const cutoff = Date.now() - 30 * 24 * 3600 * 1000;
+  const stateOf = (r: Row): PlanBRefund['state'] =>
+    r.status === 'refunded' ? 'sent' : r.status === 'split' ? 'part' : r.status === 'failed' ? 'failed' : 'sending';
+  const atOf = (r: Row): string | null => r.settled_at ?? r.updated_at;
+  const rows = ((data ?? []) as Row[])
+    .filter((r) => {
+      const st = stateOf(r);
+      if (st === 'sending' || st === 'failed') return true;
+      const at = atOf(r);
+      return at !== null && new Date(at).getTime() >= cutoff;
+    })
+    .sort((a, b) => new Date(atOf(b) ?? 0).getTime() - new Date(atOf(a) ?? 0).getTime())
+    .slice(0, 100);
+  if (!rows.length) return [];
+  const ids = [...new Set(rows.map((r) => r.task_id))];
+  const [titles, names] = await Promise.all([
+    service.from('tasks').select('id, title').in('id', ids),
+    namesFor(rows.map((r) => r.poster_id ?? '')),
+  ]);
+  if (titles.error) throw new Error(`Could not read refund task titles: ${titles.error.message}`);
+  const titleOf = new Map(((titles.data ?? []) as { id: string; title: string | null }[]).map((t) => [t.id, t.title]));
+  return rows.map((r) => ({
+    holdId: r.id,
+    taskId: r.task_id,
+    title: titleOf.get(r.task_id) || 'Task',
+    posterId: r.poster_id,
+    poster: (r.poster_id && names.get(r.poster_id)) || 'Customer',
+    provider: r.provider ?? '',
+    state: stateOf(r),
+    chargedMinor: Number(r.charged_minor ?? 0),
+    refundMinor: Number(r.refund_minor ?? 0),
+    refundRef: r.refund_ref,
+    providerPaymentId: r.provider_payment_id,
+    at: atOf(r),
+  }));
+}
+
 // ------------------------------------------------- admin v2: Plan B money moves --
 
 export type V2Read<T> = { data: T; setup: boolean; error: string | null };
