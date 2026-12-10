@@ -17,6 +17,11 @@ export function withoutPaymentIds<T extends { providerPaymentId: string | null }
   return canSeePaymentIds(role) ? rows : rows.map((r) => ({ ...r, providerPaymentId: null }));
 }
 
+/** Pay per task refunds: both the refund id and the payment id are blanked for Viewer. */
+export function withoutRefundIds<T extends { refundRef: string | null; providerPaymentId: string | null }>(role: StaffRole, rows: T[]): T[] {
+  return canSeePaymentIds(role) ? rows : rows.map((r) => ({ ...r, refundRef: null, providerPaymentId: null }));
+}
+
 /** Plan B hold of one task. */
 export function withoutHoldPaymentId<T extends { paymentId: string | null }>(role: StaffRole, hold: T | null): T | null {
   return hold && !canSeePaymentIds(role) ? { ...hold, paymentId: null } : hold;

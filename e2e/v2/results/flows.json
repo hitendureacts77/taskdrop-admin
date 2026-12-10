@@ -574,5 +574,13 @@
   "direction": "role",
   "verdict": "PASS",
   "evidence": "Support: job page shows pay_UAI9lPb5FerSDP (refund id not shown there); Viewer: no pay_/order_/rfnd_ id on the job page or Refunds; Refunds page opens for both"
+ },
+ {
+  "area": "money",
+  "feature": "Pay per task refunds list on Refunds (Finance sees the id, Viewer does not)",
+  "fid": "R3",
+  "direction": "role",
+  "verdict": "PASS",
+  "evidence": "Finance sees rfnd_ in the task row; Viewer sees \"Hidden for your role\" and no id"
  }
 ]

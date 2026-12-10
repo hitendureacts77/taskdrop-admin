@@ -3,19 +3,40 @@ import * as v2 from '@/components/v2/ui';
 import { Confirm } from '@/components/v2/Confirm';
 import type { FormAction } from '@/components/ConfirmAction';
 import { CopyButton } from '@/components/CopyButton';
-import type { RefundOwed } from '@/lib/data/money';
+import type { PlanBRefund, RefundOwed } from '@/lib/data/money';
 import { HIDDEN_FOR_ROLE } from '@/lib/role-hiding';
 import { inr, istDateTime } from '@/lib/format';
 
 /** Refunds (design v2). Same data and the same sendRefund action as today; the box asks to type the amount (tier 3). */
-export function RefundsV2({ rows, all, sendRefund, idsHidden = false }: { rows: RefundOwed[] | null; all: number; sendRefund: FormAction; idsHidden?: boolean }) {
+const PLAN_B_STATE: Record<PlanBRefund['state'], { tone: 'ok' | 'wait' | 'danger'; label: string }> = {
+  sent: { tone: 'ok', label: 'Sent' },
+  part: { tone: 'ok', label: 'Part refund' },
+  sending: { tone: 'wait', label: 'Sending' },
+  failed: { tone: 'danger', label: 'Failed' },
+};
+
+export function RefundsV2({
+  rows,
+  all,
+  sendRefund,
+  idsHidden = false,
+  planB = null,
+  planBHidden = 0,
+}: {
+  rows: RefundOwed[] | null;
+  all: number;
+  sendRefund: FormAction;
+  idsHidden?: boolean;
+  planB?: PlanBRefund[] | null;
+  planBHidden?: number;
+}) {
   const owed = (rows ?? []).reduce((a, r) => a + r.dueMinor, 0);
   const hidden = rows ? all - rows.length : 0;
   return (
     <>
       <v2.PageHeader
         title="Refunds"
-        sub="Money from cancelled tasks paid by card before pay per task that still has to go back. Pay per task refunds go back by themselves."
+        sub="Card refunds that still have to be sent, and pay per task refunds, which go back by themselves."
         crumbs={[{ label: 'Money', href: '/money' }, { label: 'Refunds' }]}
         right={
           rows === null ? null : (
@@ -98,9 +119,60 @@ export function RefundsV2({ rows, all, sendRefund, idsHidden = false }: { rows: 
               }))}
             />
           </v2.Card>
-          <p className="v2-muted small">
-            <v2.NewTag /> Pay per task refunds that failed at Razorpay are retried on <Link href="/money#moves">Earnings &amp; held money</Link>.
-          </p>
+          {planB ? (
+            <v2.Card
+              title="Pay per task refunds"
+              sub="Sent by themselves when a task is cancelled. Last 30 days, newest first; any still sending or failed are shown whatever their age."
+            >
+              {planBHidden ? <p className="v2-muted small">{planBHidden} for test tasks hidden.</p> : null}
+              <v2.DataTable
+                columns={[
+                  { label: 'Task' },
+                  { label: 'Customer' },
+                  { label: 'Paid', right: true },
+                  { label: 'Refunded', right: true },
+                  { label: 'Status' },
+                  { label: 'When' },
+                  { label: 'Razorpay refund' },
+                ]}
+                empty="No pay per task refunds in the last 30 days."
+                rows={planB.map((r) => {
+                  const st = PLAN_B_STATE[r.state];
+                  return {
+                    key: r.holdId,
+                    cells: [
+                      <Link key="j" href={`/tasks/${r.taskId}`}>{r.title}</Link>,
+                      r.posterId ? <Link key="p" href={`/users/${r.posterId}`}>{r.poster}</Link> : r.poster,
+                      inr(r.chargedMinor),
+                      <b key="o">{inr(r.refundMinor)}</b>,
+                      <span key="s">
+                        <v2.Pill tone={st.tone}>{st.label}</v2.Pill>
+                        {r.state === 'failed' ? (
+                          <>
+                            {' '}
+                            <Link className="small" href="/money#moves">Retry on Earnings &amp; held money</Link>
+                          </>
+                        ) : null}
+                      </span>,
+                      r.at ? istDateTime(r.at) : '—',
+                      r.refundRef ? (
+                        <span key="r" className="small">
+                          <code className="v2-mono">{r.refundRef}</code> <CopyButton value={r.refundRef} label="refund id" compact />
+                          {r.provider === 'simulated' ? <span className="v2-muted"> test</span> : null}
+                        </span>
+                      ) : idsHidden ? (
+                        <span key="r" className="v2-muted small">{HIDDEN_FOR_ROLE}</span>
+                      ) : (
+                        <span key="r" className="v2-muted small">
+                          —{r.provider === 'simulated' ? ' test' : ''}
+                        </span>
+                      ),
+                    ],
+                  };
+                })}
+              />
+            </v2.Card>
+          ) : null}
         </>
       )}
     </>

@@ -145,4 +145,24 @@ test.describe('refund at Razorpay (TEST mode)', () => {
       return `Support: ${seen.support}; Viewer: ${seen.viewer}; Refunds page opens for both`;
     });
   });
+
+  test('R3: Refunds page lists the pay per task refund; Viewer sees no id', async ({ browser }) => {
+    await check({ area: 'money', feature: 'Pay per task refunds list on Refunds (Finance sees the id, Viewer does not)', fid: 'R3', direction: 'role' }, async () => {
+      for (const role of ['finance', 'viewer'] as const) {
+        const w = await adminAs(browser, role);
+        await w.page.goto('/refunds');
+        await settle(w.page);
+        const row = w.page.locator('tr', { has: w.page.locator(`a[href="/tasks/${TASK}"]`) }).first();
+        assert((await row.count()) > 0, `${role}: no pay per task refund row links to the task`);
+        const text = await row.innerText();
+        if (role === 'finance') assert(/rfnd_/.test(text), 'Finance does not see the refund id in the row');
+        else {
+          assert(/Hidden for your role/.test(text), 'Viewer row does not say the id is hidden');
+          assert(!/rfnd_/.test(text) && !/pay_/.test(text), 'Viewer sees a Razorpay id in the row');
+        }
+        await w.context.close();
+      }
+      return 'Finance sees rfnd_ in the task row; Viewer sees "Hidden for your role" and no id';
+    });
+  });
 });

@@ -8,6 +8,7 @@ import {
   withoutDiffPaymentIds,
   withoutHoldPaymentId,
   withoutPaymentIds,
+  withoutRefundIds,
   withoutTaskPaymentId,
 } from './role-hiding.ts';
 
@@ -45,4 +46,11 @@ test('bank details only for Admin and Finance', () => {
   }
   assert.equal(maskPayoutDestination('viewer', { ...row, upi: '••••@okbank', accountNumber: '••9012' }).accountNumber, '••9012');
   assert.deepEqual(maskPayoutDestination('viewer', { upi: null, accountNumber: null, ifsc: null, holderName: null }).upi, null);
+});
+
+test('pay per task refunds lose both the refund id and the payment id for Viewer only', () => {
+  const rows = [{ refundRef: 'rfnd_ABC123xyz789', providerPaymentId: 'pay_ABC123xyz789', n: 1 }];
+  assert.deepEqual(withoutRefundIds('viewer', rows), [{ refundRef: null, providerPaymentId: null, n: 1 }]);
+  for (const r of ['admin', 'finance', 'support', 'sales'] as const) assert.equal(withoutRefundIds(r, rows)[0]?.refundRef, 'rfnd_ABC123xyz789');
+  assert.equal(rows[0]?.refundRef, 'rfnd_ABC123xyz789', 'input is not changed');
 });
