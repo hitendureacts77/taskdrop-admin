@@ -86,7 +86,7 @@ export const PAGE_HELP: Record<string, PageHelp> = {
   },
   '/support/[id]': {
     what: 'One help request and everything said so far.',
-    todo: 'Write a reply (use a saved reply to go faster), add a private note for the team, then Resolve.',
+    todo: 'Write a reply (use a saved reply to go faster), add a private note for the team, then Mark as resolved.',
     who: PEOPLE,
   },
   '/support/replies': {

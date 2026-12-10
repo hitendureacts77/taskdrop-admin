@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { isAllowedIdentity } from './auth';
-import { classifyWho } from './find-person';
+import { classifyWho, likeExact } from './find-person';
 import { SWITCH_KEYS, type SwitchKey } from './admin-config';
 import { isUuid, requireAdmin } from './data';
 import { mfaState, moneyMfaGate } from './mfa';
@@ -83,7 +83,7 @@ async function findPerson(who: string): Promise<{ id: string; name: string } | n
   const q = supabase.from('profiles').select('id, display_name').is('deleted_at', null);
   let data: unknown;
   if (w.kind === 'uuid') ({ data } = await q.eq('id', w.value).maybeSingle());
-  else if (w.kind === 'username') ({ data } = await q.ilike('username', w.value.replace(/[%_\\]/g, '')).maybeSingle());
+  else if (w.kind === 'username') ({ data } = await q.ilike('username', likeExact(w.value)).maybeSingle());
   else {
     const id = await findIdByEmail(w.value);
     if (!id) return null;

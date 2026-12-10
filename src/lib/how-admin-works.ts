@@ -16,7 +16,7 @@ export const JOBS: Job[] = [
   { job: 'Find a person by phone', how: 'Type the whole number or email.', path: 'People > Find by phone or email', who: 'Roles that may see contact details', need: 'all' },
   { job: 'Suspend a person, or let them back in', how: 'The box says exactly what happens to their tasks first.', path: 'People > open the person > Suspend (or Let them back in)', who: 'Admin, Support, Sales', need: 'all' },
   { job: 'Fix a wrong birth date', how: 'For someone locked out by the age check. Needs a reason, and they must be 18 or older.', path: 'People > Fix a wrong birth date (top of the page, or on their page)', who: 'Admin, Support', need: 'all' },
-  { job: 'Answer a help request', how: 'Reply, add a private note, then Resolve.', path: 'Help requests > open one > Reply', who: 'Admin, Support, Sales', need: 'all' },
+  { job: 'Answer a help request', how: 'Reply, add a private note, then Mark as resolved.', path: 'Help requests > open one > Reply', who: 'Admin, Support, Sales', need: 'all' },
   { job: 'Hide a bad review or message', how: 'Look at what was flagged, then decide.', path: 'Flagged content > open the flag > Hide this message (or Remove this review)', who: 'Admin, Support, Sales', need: 'all' },
   { job: 'Take down a copyright photo', how: 'It is hidden and the person is told.', path: 'Copyright notices > Take down the photo', who: 'Admin, Support, Sales', need: 'all' },
   { job: 'Pause all money', how: 'Stops every payment until you resume. Use in a real emergency only.', path: 'Settings > App switches > Pause all money', who: 'Admin', need: 'settings' },

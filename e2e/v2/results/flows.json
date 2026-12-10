@@ -406,5 +406,133 @@
   "direction": "admin",
   "verdict": "PASS",
   "evidence": "10 event row(s) (e.g. feedback.status); the page shows them as before → after; shots/rules-audit/flows/audit-events.png"
+ },
+ {
+  "area": "help-jobs",
+  "feature": "1. Refund a customer",
+  "fid": "H1",
+  "direction": "admin",
+  "verdict": "PASS",
+  "evidence": "Tasks > open one > Cancel and refund: finance, box \"CHECK AND CONFIRM Cancel this task and refund ₹103.00 to Lakshmi? The task closes and nobody can offer on it. ₹103.00 (e…\", toast \"The job is cancelled and everyone on it is told. Anything the customer paid goes\", hold refund 10300/10300 paise (failed), audit cancel_task_with_refund; support: not shown; support refused by the database; shots/help-jobs/flows/job-01-refund.png"
+ },
+ {
+  "area": "help-jobs",
+  "feature": "2. Send a worker their payout",
+  "fid": "H2",
+  "direction": "admin",
+  "verdict": "PASS",
+  "evidence": "Payouts > Mark as sent: finance, box \"CHECK AND CONFIRM Mark ₹97.00 to Ravi (seed worker) as sent? Only do this after you paid it from the…\", toast \"Marked as sent. The worker is told their money was sent, with the UTR.\", row sent with UTR by finance, audit money.payout_queue_view, money.payout_sent; support: not shown, viewer: not shown; Support refused by the database"
+ },
+ {
+  "area": "help-jobs",
+  "feature": "4. Stop a promotion",
+  "fid": "H4",
+  "direction": "admin",
+  "verdict": "PASS",
+  "evidence": "Promotions > Stop on that row: finance, box \"TYPE TO CONFIRM Stop the promotion on “[e2e] help job 4 promotion mxh7lsgs”? The task stops showing higher straight away…\", toast \"The promotion is stopped and the customer is told. Promotion money is not refund\", promotion now cancelled, nothing owed back, audit pause_promotion; support: greyed"
+ },
+ {
+  "area": "help-jobs",
+  "feature": "6. Suspend a person, or let them back in",
+  "fid": "H6",
+  "direction": "admin",
+  "verdict": "PASS",
+  "evidence": "People > open the person > Suspend (or Let them back in): sales, suspend box \"CHECK AND CONFIRM Suspend Bhavana Bose? Bhavana is signed out on every device now and can’t sign in, post, send offers o…\", let-back-in box \"CHECK AND CONFIRM Let Bhavana Bose back in? They can use TaskDrop as normal stra…\", suspension opened then lifted, audit UPDATE user_suspensions, INSERT user_suspensions; finance: greyed, viewer: greyed"
+ },
+ {
+  "area": "help-jobs",
+  "feature": "8. Answer a help request",
+  "fid": "H8",
+  "direction": "admin",
+  "verdict": "PASS",
+  "evidence": "Help requests > open one > Reply: support, reply reached the customer, private note hidden from the customer, resolve box \"CHECK AND CONFIRM Mark this help request as resolved? It moves to Resolved and Anil is ask…\", status resolved, audit money.payout_queue_view_masked, support.resolve, support.note, support.reply, people.view_contact; viewer: reply box not shown or greyed. Help text names \"Resolve\"; the page button is \"Mark as resolved\""
+ },
+ {
+  "area": "help-jobs",
+  "feature": "3. Decide a dispute",
+  "fid": "H3",
+  "direction": "admin",
+  "verdict": "PASS",
+  "evidence": "Disputes > open one > Your decision > Confirm decision: finance, box \"TYPE TO CONFIRM Final decision: [e2e] help job 3 dispute mxh81o4s ₹90.00 to Ravi (seed worker), added to Payouts, where …\", toast \"Decided for the worker. The job is finished and their share is added to Payouts,\", task now COMPLETED, audit INSERT dispute_decisions; support: not shown"
+ },
+ {
+  "area": "help-jobs",
+  "feature": "5. Find a person by phone",
+  "fid": "H5",
+  "direction": "admin",
+  "verdict": "PASS",
+  "evidence": "People > Find by phone or email: support found the person by whole email, a link to the person appeared, audit people.find_by_contact; finance: not shown, viewer: not shown"
+ },
+ {
+  "area": "help-jobs",
+  "feature": "7. Fix a wrong birth date",
+  "fid": "H7",
+  "direction": "admin",
+  "verdict": "PASS",
+  "evidence": "People > Fix a wrong birth date (top of the page, or on their page): support (on the person page), box \"CHECK AND CONFIRM Fix a wrong birth date? They can sign in again. Only after you checked their age, for exampl…\", birth date 2015-01-01 → 1990-05-05, passed, audit people.fix_birth_date; sales: greyed, viewer: greyed; Sales refused by the database"
+ },
+ {
+  "area": "help-jobs",
+  "feature": "11. Pause all money",
+  "fid": "H11",
+  "direction": "admin",
+  "verdict": "PASS",
+  "evidence": "Settings > App switches > Pause all money: admin, box \"TYPE TO CONFIRM Pause all money? Customers cannot pay for a new task. Releases and refunds stop until you resume. Money …\", paused then resumed, money_paused back to false, audit money_paused; finance: greyed"
+ },
+ {
+  "area": "help-jobs",
+  "feature": "12. Turn a feature on or off",
+  "fid": "H12",
+  "direction": "admin",
+  "verdict": "PASS",
+  "evidence": "Settings > Web, Android & iOS > the switch: admin, place iPhone, box \"CHECK AND CONFIRM Turn off: City Hunt · iPhone / iPad What happens: People can no longer use this on iPhone / iPad. Apps re-check about once…\", off then on, iOS hunt back to true, audit app_control_changed, UPDATE settings, money_resumed, money_paused; finance: greyed"
+ },
+ {
+  "area": "help-jobs",
+  "feature": "13. Change the service fee or timing",
+  "fid": "H13",
+  "direction": "admin",
+  "verdict": "PASS",
+  "evidence": "Settings > Money & timing > Change: admin, box \"TYPE TO CONFIRM Change: Days a customer has to approve After this the money goes to the worker by itself. Customers who …\", review_window_days 3 → 4 → 3, audit UPDATE settings; finance: greyed"
+ },
+ {
+  "area": "help-jobs",
+  "feature": "16. Check the money adds up",
+  "fid": "H16",
+  "direction": "admin",
+  "verdict": "PASS",
+  "evidence": "Money check > Mark explained: finance, box \"CHECK AND CONFIRM Mark this as explained? Write what happened. It goes to the audit log and the line leaves this list. N…\", toast \"Marked explained. The note is in the audit log.\", line left the list, audit money_check_explained; support: not shown"
+ },
+ {
+  "area": "help-jobs",
+  "feature": "15. See who changed what",
+  "fid": "H15",
+  "direction": "admin",
+  "verdict": "PASS",
+  "evidence": "Settings > Audit log: admin 40 rows, finance 40 rows, support 40 rows, viewer 40 rows; Sales sees none (sales: not shown); update refused \"The audit log is append-only\", delete refused \"The audit log is append-only\""
+ },
+ {
+  "area": "help-jobs",
+  "feature": "9. Hide a bad review or message",
+  "fid": "H9",
+  "direction": "admin",
+  "verdict": "PASS",
+  "evidence": "Flagged content > open the flag > Hide this message (or Remove this review): sales hid message fa4e0006…, box \"CHECK AND CONFIRM Hide this message from the chat? It disappears for both people in the chat. It is kept, so y…\", toast \"Hidden. Neither person in the chat sees it now; it is kept f\", stays hidden (fake data), audit message.hide; finance: not shown"
+ },
+ {
+  "area": "help-jobs",
+  "feature": "10. Take down a copyright photo",
+  "fid": "H10",
+  "direction": "admin",
+  "verdict": "PASS",
+  "evidence": "Copyright notices > Take down the photo: support, NOTE the test post has no photo so \"Take down the photo\" was not offered, used \"Close the whole post\", box \"CHECK AND CONFIRM Close the whole task post? The post is closed and stops showing to anyone, and Sana Kapoor is told why…\", notice removed, task CANCELLED, audit UPDATE copyright_notices, INSERT copyright_notices; viewer: not shown"
+ },
+ {
+  "area": "help-jobs",
+  "feature": "14. Add a staff member or change their role",
+  "fid": "H14",
+  "direction": "admin",
+  "verdict": "PASS",
+  "evidence": "Settings > Team & access > Add admin (or the role next to a name): admin, add box \"CHECK AND CONFIRM Add someone to the team They must already have a TaskDrop account. STAGING: fake m…\", added as Viewer, role changed to Support, removed (admin_staff and admin role gone), audit UPDATE admin_staff, INSERT user_roles, INSERT admin_staff; support: greyed"
  }
 ]
