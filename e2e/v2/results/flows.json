@@ -558,5 +558,21 @@
   "direction": "admin",
   "verdict": "PASS",
   "evidence": "Settings > Money & timing > Change: admin, fee shown \"3%\" (stored 0.03) changed to 3.5% (stored 0.035), box \"TYPE TO CONFIRM Change: Service fee customers pay Added on top of the task price. Customers see it when they pay. This changes the…\" shown before the change, toast \"Saved. It applies from now on.\", saved in the database, audit UPDATE settings; finance: greyed, support: greyed, viewer: greyed, all refused by the database; shots/help-jobs/flows/gap-G3-fee.png; restored to exactly 0.03 and verified in the database"
+ },
+ {
+  "area": "money",
+  "feature": "Cancel and refund reaches Razorpay (test mode)",
+  "fid": "R1",
+  "direction": "admin→customer",
+  "verdict": "PASS",
+  "evidence": "job acea66a9-f164-44d2-abac-096f59e5573b: payment pay_UAI9lPb5FerSDP, charged 10300 paise; box named ₹103 and \"can't be undone\" before anything was sent; hold refund_ref rfnd_UAIGMug838bJL6, status refunded; Razorpay (test key) says pending, 10300 paise on that payment; 1 audit row(s); Support + Viewer locked in the panel and refused by the database; shots/money/flows/refund-razorpay.png"
+ },
+ {
+  "area": "money",
+  "feature": "Support sees Razorpay ids, Viewer none (job page + Refunds)",
+  "fid": "R2",
+  "direction": "role",
+  "verdict": "PASS",
+  "evidence": "Support: job page shows pay_UAI9lPb5FerSDP (refund id not shown there); Viewer: no pay_/order_/rfnd_ id on the job page or Refunds; Refunds page opens for both"
  }
 ]
