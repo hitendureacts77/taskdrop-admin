@@ -100,6 +100,10 @@ export function TaskPageV2({
   const taskdropWill = hold ? hold.commissionMinor + hold.feeMinor : t.lockedMinor !== null && walletNet !== null ? t.lockedMinor - walletNet + (walletFee ?? 0) : null;
   const paid = hold ? hold.status !== 'awaiting_payment' && hold.status !== 'expired' : Boolean(t.fundedAt);
   const holdHeld = hold?.status === 'held';
+  // Overdue: started and past the agreed date. A customer who paid late or moved the date gave the worker more time;
+  // the server then refuses and says until when.
+  const overdue = (t.status === 'OVERDUE' || t.status === 'TASK_STARTED') && t.dueAt !== null && Date.parse(t.dueAt) < Date.parse(now);
+  const overdueWords = `The customer gets back everything they paid${!hideMoney && paidTotal !== null ? ` (${inr(paidTotal)})` : ''}. The worker gets nothing. This cannot be undone.`;
 
   let where: { tone: v2.NoteTone; text: ReactNode };
   if (hold) where = holdWords(hold, t.poster, a?.worker ?? null);
@@ -348,7 +352,32 @@ export function TaskPageV2({
           </v2.Card>
           {moderation ? <HideTaskCardV2 taskId={t.id} state={moderation} /> : null}
           {moderation ? <TaskCategoryCardV2 taskId={t.id} category={t.category} /> : null}
-          {cancelTask && (t.status === 'OPEN' || t.status === 'LOCKED') ? (
+          {cancelTask && overdue ? (
+            // 381 (plan 1.41 decision 1): the worker is past the agreed date, so staff may do what the customer may.
+            // The server checks the same rule (worker_is_late) and refuses sent work or a dispute.
+            <v2.Card title="Cancel this Overdue task" sub="The worker is past the agreed date.">
+              <p className="small">{overdueWords}</p>
+              <Confirm
+                action={cancelTask}
+                hidden={{ taskId: t.id }}
+                label="Cancel and refund everything"
+                tier={2}
+                area="money"
+                tone="danger"
+                title={`Cancel this task and refund everything to ${t.poster}?`}
+                body={
+                  <ul>
+                    <li>{overdueWords}</li>
+                    <li>No 5% fine: the worker is late, so the customer gets the offer and the service fee back.</li>
+                    <li>{t.poster}{a ? ` and ${a.worker} are` : ' is'} told in the app, with your reason.</li>
+                  </ul>
+                }
+                reason={{ label: 'Why (the customer sees this)', placeholder: 'e.g. the worker did not come and stopped replying' }}
+                confirmLabel="Cancel and refund"
+              />
+            </v2.Card>
+          ) : null}
+          {cancelTask && canMoney && (t.status === 'OPEN' || t.status === 'LOCKED') ? (
             <v2.Card title="Cancel this task" sub="For a task where work has not started.">
               <Confirm
                 action={cancelTask}
