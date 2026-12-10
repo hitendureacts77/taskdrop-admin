@@ -1,0 +1,6 @@
+Contact: mailto:admin@taskdrop.in
+Contact: https://taskdrop.in/?page=support
+Expires: 2027-10-31T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://taskdrop.in/.well-known/security.txt
+Policy: https://taskdrop.in/?page=support
