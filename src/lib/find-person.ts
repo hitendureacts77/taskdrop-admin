@@ -17,3 +17,8 @@ export function classifyWho(raw: string): { kind: WhoKind; value: string } | nul
   const name = v.replace(/^@/, '').trim();
   return name ? { kind: 'username', value: name } : null;
 }
+
+/** A username as an exact (case-insensitive) ilike pattern: `_` and `%` are matched as themselves, not as wildcards. */
+export function likeExact(name: string): string {
+  return name.replace(/[\\%_]/g, '\\$&');
+}

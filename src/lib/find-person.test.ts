@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { classifyWho } from './find-person.ts';
+import { classifyWho, likeExact } from './find-person.ts';
 
 test('usernames, with or without @', () => {
   assert.deepEqual(classifyWho('@asha'), { kind: 'username', value: 'asha' });
@@ -19,4 +19,10 @@ test('person ids', () => {
 test('blank or bare @ is nothing', () => {
   assert.equal(classifyWho('  '), null);
   assert.equal(classifyWho('@'), null);
+});
+
+test('a username with an underscore is matched exactly, not stripped or used as a wildcard', () => {
+  assert.equal(likeExact('naveen_46'), 'naveen\\_46');
+  assert.equal(likeExact('a%b\\c'), 'a\\%b\\\\c');
+  assert.equal(likeExact('asha'), 'asha');
 });
