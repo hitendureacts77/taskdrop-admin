@@ -11,6 +11,7 @@ import { inr, istDateTime, pct } from '@/lib/format';
 import { disputeOutcome, ledgerKind, taskStatus, type Tone as OldTone } from '@/lib/labels';
 import type { TaskPhotos } from '@/lib/photos';
 import { moneyPlace } from '@/lib/money-calc';
+import { HIDDEN_FOR_ROLE } from '@/lib/role-hiding';
 import { buildTimeline } from '@/lib/task-timeline';
 import { isTestRow } from '@/lib/test-data';
 import { DecideDispute } from './DecideDispute';
@@ -61,6 +62,7 @@ export function TaskPageV2({
   moderation,
   photos,
   hideMoney,
+  idsHidden = false,
   canMoney,
   decide,
   cancelTask,
@@ -74,6 +76,8 @@ export function TaskPageV2({
   moderation: { hidden: boolean; reason: string | null; setup: boolean } | null;
   photos: TaskPhotos | null;
   hideMoney: boolean;
+  /** Razorpay payment ids are already removed from the data for this role (Viewer); say so. */
+  idsHidden?: boolean;
   canMoney: boolean;
   decide: FormAction;
   cancelTask?: FormAction;
@@ -227,9 +231,9 @@ export function TaskPageV2({
                   ...(a && !cancelled && workerGets !== null ? ([[`${a.worker} gets`, inr(hold?.releaseKey?.startsWith('dispute:') && hold.releaseMinor !== null ? hold.releaseMinor : workerGets)]] as [ReactNode, ReactNode][]) : []),
                   ...(taskdropWill !== null && !cancelled ? ([[finished ? 'TaskDrop earned' : 'TaskDrop will earn', inr(taskdropWill)]] as [ReactNode, ReactNode][]) : []),
                   ...(hold ? ([['Paid with', moneyPlace(hold.provider).paidWith]] as [ReactNode, ReactNode][]) : []),
-                  ...(hold?.paymentId ? ([['Razorpay payment', <span key="p" className="wp2-mono">{hold.paymentId}</span>]] as [ReactNode, ReactNode][]) : []),
+                  ...(hold?.paymentId || (idsHidden && hold) ? ([['Razorpay payment', idsHidden ? HIDDEN_FOR_ROLE : <span key="p" className="wp2-mono">{hold?.paymentId}</span>]] as [ReactNode, ReactNode][]) : []),
                   ...(!hold && t.payment
-                    ? ([['Razorpay payment', `${t.payment.providerPaymentId ?? '—'} · ${t.payment.status} · refunded ${inr(t.payment.refundedMinor)}`]] as [ReactNode, ReactNode][])
+                    ? ([['Razorpay payment', `${idsHidden ? HIDDEN_FOR_ROLE : (t.payment.providerPaymentId ?? '—')} · ${t.payment.status} · refunded ${inr(t.payment.refundedMinor)}`]] as [ReactNode, ReactNode][])
                     : []),
                 ]}
               />

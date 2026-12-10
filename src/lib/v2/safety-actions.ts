@@ -71,8 +71,8 @@ export async function recordCounterV2(prev: ActionResult, form: FormData): Promi
  * Marks team alerts read: `ids` (one alert, or a grouped set, comma separated,
  * at most 100) or `ids=all`. "All" covers only what this person's list shows:
  * Sales never marks money alerts it cannot see, and "Hide test data" is
- * respected. The read time is one value for the whole team, so Viewer may not
- * change it (same rule as today's action). The result carries the ids it
+ * respected. Each person has their own read marks (migration 364), so Viewer may
+ * mark their own (owner decision 6, plan 1.41). The result carries the ids it
  * changed, so Undo can mark exactly those unread again.
  */
 export async function markAlertsReadV2(_prev: ActionResult, form: FormData): Promise<ActionResult> {

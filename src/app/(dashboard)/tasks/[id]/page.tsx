@@ -3,6 +3,7 @@ import { TaskView } from '@/components/views/TaskView';
 import { TaskPageV2 } from '@/components/v2/jobs/TaskPageV2';
 import { cancelTaskWithRefund, resolveDispute } from '@/lib/actions';
 import { decideDisputeV2 } from '@/lib/v2/jobs-actions';
+import { canSeePaymentIds, withoutHoldPaymentId, withoutTaskPaymentId } from '@/lib/role-hiding';
 import { staffCan, staffCanSee } from '@/lib/staff-roles';
 import { getDisputeReasons, getMoneySettings, getTask, requireAdmin } from '@/lib/data';
 import { getTaskHold } from '@/lib/data/tasks';
@@ -19,7 +20,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
   const [fetched, settings, v2] = await Promise.all([getTask(id), getMoneySettings(), getV2()]);
   if (!fetched) notFound();
   // What TaskDrop earns from the job and the card payment are emptied before anything is drawn.
-  const task = hideMoney ? { ...fetched, ledger: [], payment: null } : fetched;
+  const task = hideMoney ? { ...fetched, ledger: [], payment: null } : { ...fetched, payment: withoutTaskPaymentId(me.staffRole, fetched.payment) };
   // Three independent reads, made together.
   // Pictures are a nicety: if they cannot be read (no service key, ImageKit down) the job page still opens.
   const [disputes, moderation, photos, hold] = await Promise.all([
@@ -38,7 +39,8 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
         t={task}
         settings={settings}
         now={new Date().toISOString()}
-        hold={hold}
+        hold={withoutHoldPaymentId(me.staffRole, hold)}
+        idsHidden={!canSeePaymentIds(me.staffRole)}
         dispute={dispute}
         moderation={moderation}
         photos={photos}

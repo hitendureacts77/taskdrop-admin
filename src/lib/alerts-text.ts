@@ -64,6 +64,7 @@ export const ALERT_KIND: Record<string, { label: string; tone: AlertTone; money?
   digest: { label: 'Morning brief', tone: 'mut', money: true },
   support: { label: 'Help request', tone: 'earn' },
   dispute: { label: 'Dispute', tone: 'bad' },
+  dispute_late: { label: 'Dispute more than 48 hours late', tone: 'danger', money: true },
   reconcile: { label: 'Money check', tone: 'wait', money: true },
   ai_cap_80: { label: 'AI free limit 80% used', tone: 'wait' },
   ai_cap_reached: { label: 'AI free limit used up', tone: 'bad' },
@@ -103,6 +104,7 @@ export function alertLink(kind: string, data: Record<string, unknown> | null | u
       const t = idOf(d.ticket_id);
       return t ? { href: `/support/${t}`, label: 'Open the help request' } : { href: '/support', label: 'Open Help requests' };
     }
+    case 'dispute_late':
     case 'dispute': {
       const t = idOf(d.task_id);
       return t ? { href: `/tasks/${t}`, label: 'Open the task' } : { href: '/disputes', label: 'Open Disputes' };

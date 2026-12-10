@@ -4,10 +4,11 @@ import { Confirm } from '@/components/v2/Confirm';
 import type { FormAction } from '@/components/ConfirmAction';
 import { CopyButton } from '@/components/CopyButton';
 import type { RefundOwed } from '@/lib/data/money';
+import { HIDDEN_FOR_ROLE } from '@/lib/role-hiding';
 import { inr, istDateTime } from '@/lib/format';
 
 /** Refunds (design v2). Same data and the same sendRefund action as today; the box asks to type the amount (tier 3). */
-export function RefundsV2({ rows, all, sendRefund }: { rows: RefundOwed[] | null; all: number; sendRefund: FormAction }) {
+export function RefundsV2({ rows, all, sendRefund, idsHidden = false }: { rows: RefundOwed[] | null; all: number; sendRefund: FormAction; idsHidden?: boolean }) {
   const owed = (rows ?? []).reduce((a, r) => a + r.dueMinor, 0);
   const hidden = rows ? all - rows.length : 0;
   return (
@@ -65,6 +66,8 @@ export function RefundsV2({ rows, all, sendRefund }: { rows: RefundOwed[] | null
                     <span key="r" className="small">
                       <code className="v2-mono">{r.providerPaymentId}</code> <CopyButton value={r.providerPaymentId} label="payment id" compact />
                     </span>
+                  ) : idsHidden ? (
+                    <span key="r" className="v2-muted small">{HIDDEN_FOR_ROLE}</span>
                   ) : (
                     '—'
                   ),
