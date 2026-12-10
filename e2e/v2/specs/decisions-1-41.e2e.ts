@@ -184,7 +184,10 @@ test.describe('1.41 decisions: task page and refunds', () => {
     await as(browser, 'support', async (page) => {
       const s = await open(page, '/refunds');
       expect(s.path).toBe('/refunds');
-      test.skip(refundIds.length === 0, 'staging has no refund that carries a Razorpay id, so there is nothing to show');
+      // This page lists the old escrow queue (view refunds_outstanding); Plan B refunds (task_holds) never appear on it,
+      // so a real Razorpay test refund does not feed it. Support's view of those ids is checked on the job page in
+      // refund-razorpay.e2e.ts (R2).
+      test.skip(refundIds.length === 0, 'the Refunds queue is the old escrow list with no Razorpay id; Plan B ids are checked on the job page (refund-razorpay.e2e.ts, R2)');
       for (const id of refundIds) expect(`${s.raw}\n${s.dom}`, 'Support sees the payment id on Refunds').toContain(id);
       expect(s.text).not.toContain('Hidden for your role');
     });
