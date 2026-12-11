@@ -206,6 +206,9 @@ export function LiveProvider({
     }
   }, []);
 
+  // One Realtime client for the page, made the first time the channel opens (see below).
+  const clientRef = useRef<SupabaseClient | null>(null);
+
   // The channel.
   useEffect(() => {
     let channel: RealtimeChannel | null = null;
@@ -219,9 +222,11 @@ export function LiveProvider({
       // The library is loaded here, after the page is up, so it is not part of every page's first load.
       const { createClient } = await import('@supabase/supabase-js');
       if (cancelled) return;
-      const client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-        accessToken: liveAccessToken,
-      });
+      const client =
+        clientRef.current ??
+        (clientRef.current = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          accessToken: liveAccessToken,
+        }));
       supabase = client;
       // Private channels authorise with the signed-in token (asked of the server, see liveAccessToken).
       await client.realtime.setAuth();
