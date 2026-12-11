@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { createClient, type RealtimeChannel } from '@supabase/supabase-js';
+import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
 import { alertFor, type LiveAlert } from '@/lib/live-alerts';
 import type { LiveCounters, LiveEvent, LiveNav, LiveSnapshot } from '@/lib/live-types';
 import { needsSummary, rankNeeds, type NeedsItem } from '@/lib/needs-you';
@@ -24,14 +24,6 @@ export function LiveProvider({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  // Realtime only: no auth client, no storage, no cookies. The token comes from the server.
-  const supabase = useMemo(
-    () =>
-      createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-        accessToken: liveAccessToken,
-      }),
-    [],
-  );
   const [status, setStatus] = useState<LiveStatus>('connecting');
   const [counters, setCounters] = useState<LiveCounters | null>(null);
   const [nav, setNav] = useState<LiveNav | null>(initialNav);
@@ -220,11 +212,21 @@ export function LiveProvider({
     let cancelled = false;
     let wasLive = false;
 
+    let supabase: SupabaseClient | null = null;
+
     (async () => {
-      // Private channels authorise with the signed-in token (asked of the server, see liveAccessToken).
-      await supabase.realtime.setAuth();
+      // Realtime only: no auth client, no storage, no cookies. The token comes from the server.
+      // The library is loaded here, after the page is up, so it is not part of every page's first load.
+      const { createClient } = await import('@supabase/supabase-js');
       if (cancelled) return;
-      channel = supabase
+      const client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        accessToken: liveAccessToken,
+      });
+      supabase = client;
+      // Private channels authorise with the signed-in token (asked of the server, see liveAccessToken).
+      await client.realtime.setAuth();
+      if (cancelled) return;
+      channel = client
         .channel('admin:live', { config: { private: true } })
         .on('broadcast', { event: 'event' }, ({ payload }) => onEvent(payload as LiveEvent))
         .subscribe((s) => {
@@ -243,9 +245,9 @@ export function LiveProvider({
 
     return () => {
       cancelled = true;
-      if (channel) void supabase.removeChannel(channel);
+      if (channel && supabase) void supabase.removeChannel(channel);
     };
-  }, [supabase, onEvent, resync]);
+  }, [onEvent, resync]);
 
   // First read, the minute tick, and one read on coming back to the tab. The tick pauses while the tab is hidden (G2).
   useVisibleInterval(() => void resync(), RESYNC_MS);
