@@ -33,13 +33,15 @@ export function CopyButton({ value, label, compact }: { value: string; label: st
     <button
       type="button"
       className={`btn btn-small btn-ghost${compact ? ' btn-icon' : ''}`}
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(value);
-          flash('done');
-        } catch {
-          flash(copyByHand(value) ? 'done' : 'failed');
-        }
+      onClick={() => {
+        void (async () => {
+          try {
+            await navigator.clipboard.writeText(value);
+            flash('done');
+          } catch {
+            flash(copyByHand(value) ? 'done' : 'failed');
+          }
+        })();
       }}
       aria-label={`Copy ${label}`}
       title={state === 'failed' ? 'Your browser blocked copying. Select the text and press Ctrl+C.' : `Copy ${label}`}

@@ -55,7 +55,8 @@ export function SearchTypeahead({ inputRef }: { inputRef: RefObject<HTMLInputEle
     }
     const ctrl = new AbortController();
     setBusy(true);
-    const t = window.setTimeout(async () => {
+    const t = window.setTimeout(() => {
+      void (async () => {
       try {
         const res = await fetch(`/api/search?q=${encodeURIComponent(term)}`, { signal: ctrl.signal, headers: { Accept: 'application/json' } });
         const out = (await res.json().catch(() => ({ ok: false }))) as TypeaheadResponse;
@@ -76,6 +77,7 @@ export function SearchTypeahead({ inputRef }: { inputRef: RefObject<HTMLInputEle
       } finally {
         if (!ctrl.signal.aborted) setBusy(false);
       }
+      })();
     }, WAIT_MS);
     return () => {
       ctrl.abort();

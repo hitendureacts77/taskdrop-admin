@@ -103,7 +103,7 @@ export function MfaPanel({ required, enrolled, verified }: Props) {
   }
 
   const codeForm = (
-    <form onSubmit={submit} style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginTop: 12 }}>
+    <form onSubmit={(e) => { void submit(e); }} style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginTop: 12 }}>
       <input
         type="text"
         inputMode="numeric"
@@ -134,7 +134,7 @@ export function MfaPanel({ required, enrolled, verified }: Props) {
         <>
           <p>Enter the 6-digit code from your authenticator app to unlock money actions for this session.</p>
           {factorId ? codeForm : (
-            <button type="button" className="btn" onClick={startVerify} disabled={busy}>
+            <button type="button" className="btn" onClick={() => { void startVerify(); }} disabled={busy}>
               Enter a code
             </button>
           )}
@@ -161,7 +161,7 @@ export function MfaPanel({ required, enrolled, verified }: Props) {
             authenticator app on your phone, on top of your sign-in. Set one up once; after that you enter a code each time you
             sign in.
           </p>
-          <button type="button" className="btn" onClick={startSetup} disabled={busy}>
+          <button type="button" className="btn" onClick={() => { void startSetup(); }} disabled={busy}>
             {busy ? 'One moment…' : 'Set up authenticator app'}
           </button>
         </>
