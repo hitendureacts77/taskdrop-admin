@@ -30,7 +30,7 @@ test('mapLimit fails loudly when one call fails', async () => {
 });
 
 test('the People export looks contacts up in parallel and stops on a read error', () => {
-  const crm = readFileSync(new URL('./crm.ts', import.meta.url), 'utf8');
+  const crm = ['./crm/audience.ts', './crm/members.ts'].map((p) => readFileSync(new URL(p, import.meta.url), 'utf8')).join('\n');
   const exp = crm.slice(crm.indexOf('export async function exportCsv'));
   assert.ok(exp.includes('mapLimit('), 'contacts are read with a bounded parallel map');
   assert.ok(!/for \(const r of rows\) \{[\s\S]{0,200}await service\.auth\.admin\.getUserById/.test(exp), 'not one await per person in turn');

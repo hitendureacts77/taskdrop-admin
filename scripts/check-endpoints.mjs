@@ -85,10 +85,10 @@ export const SRC_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
  * count a hit per staff member (actionLimit in src/lib/action-guard.ts) before they write.
  */
 export const LIMITED_ACTIONS = [
-  ['src/lib/crm-actions.ts', 'sendBroadcast'],
-  ['src/lib/crm-actions.ts', 'suspendUser'],
-  ['src/lib/crm-actions.ts', 'unsuspendUser'],
-  ['src/lib/crm-actions.ts', 'deleteAccount'],
+  ['src/lib/crm-actions/segments.ts', 'sendBroadcast'],
+  ['src/lib/crm-actions/accounts.ts', 'suspendUser'],
+  ['src/lib/crm-actions/accounts.ts', 'unsuspendUser'],
+  ['src/lib/crm-actions/accounts.ts', 'deleteAccount'],
   ['src/lib/growth-actions.ts', 'warnUser'],
 ];
 

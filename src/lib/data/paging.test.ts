@@ -87,7 +87,7 @@ test('readAll refuses to run forever', async () => {
 
 import { readFileSync } from 'node:fs';
 test('CRM audiences, tag counts and the People filters page through every row', () => {
-  const crm = readFileSync(new URL('../crm.ts', import.meta.url), 'utf8');
+  const crm = readFileSync(new URL('../crm/members.ts', import.meta.url), 'utf8');
   assert.ok(/readAll\([^)]*\n?[^;]*crm_segment_users/.test(crm) || /crm_segment_users[\s\S]{0,200}\.range\(from, to\)/.test(crm));
   assert.ok(!/crm_segment_users', \{ p_criteria: c \}\);/.test(crm), 'matchingIds must not read the RPC in one request');
   assert.ok(!crm.includes('.limit(20000)'), 'tag and suspension lists must be paged, not capped');
