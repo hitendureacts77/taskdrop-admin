@@ -33,7 +33,7 @@ test("a person's Audit tab asks for every row that names them", () => {
 });
 
 test('adding and removing a tag write an audit line (B108)', () => {
-  const src = readFileSync(new URL('./crm-actions.ts', import.meta.url), 'utf8');
+  const src = readFileSync(new URL('./crm-actions/tags.ts', import.meta.url), 'utf8');
   assert.match(src, /'crm\.tag_add'/);
   assert.match(src, /'crm\.tag_remove'/);
 });

@@ -56,9 +56,15 @@ test('a missing contact stays missing for every role', () => {
 });
 
 import { exportContactCells } from './contact-mask.ts';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
-const src = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
+// crm.ts is split into lib/crm/* (task 2.29), so './crm.ts' reads them all together.
+const src = (p: string) =>
+  p === './crm.ts'
+    ? readdirSync(new URL('./crm/', import.meta.url))
+        .map((f) => readFileSync(new URL(`./crm/${f}`, import.meta.url), 'utf8'))
+        .join('\n')
+    : readFileSync(new URL(p, import.meta.url), 'utf8');
 
 test('the People export gives full cells to Admin and Support and masked cells to the rest', () => {
   for (const r of ROLES) {
