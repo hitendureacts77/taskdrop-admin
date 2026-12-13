@@ -21,3 +21,6 @@ npm-debug.log*
 /e2e/v2/test-results*/
 /e2e/v2/*.log
 /e2e/v2/results/render-*.json
+
+# Claude Security scan results: kept outside git (task 2.25)
+CLAUDE-SECURITY-*/

@@ -27,8 +27,9 @@ test('only Viewer loses Razorpay payment ids', () => {
 });
 
 test('money check differences lose the payment id for Viewer only', () => {
-  const d = [{ kind: 'razorpay', payment: 'pay_ABC123xyz789' }, { kind: 'internal' }];
-  assert.deepEqual(withoutDiffPaymentIds('viewer', d), [{ kind: 'razorpay', payment: '' }, { kind: 'internal' }]);
+  const d = [{ kind: 'razorpay', payment: 'pay_ABC123xyz789', ref: 'plink_1' }, { kind: 'internal' }];
+  // The Razorpay reference is blanked too, not only the payment column (2.25 F7).
+  assert.deepEqual(withoutDiffPaymentIds('viewer', d), [{ kind: 'razorpay', payment: '', ref: '' }, { kind: 'internal' }]);
   assert.deepEqual(withoutDiffPaymentIds('admin', d), d);
 });
 

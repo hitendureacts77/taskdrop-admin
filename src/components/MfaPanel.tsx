@@ -27,7 +27,7 @@ async function callMfa(body: Record<string, string>): Promise<MfaReply> {
       cache: 'no-store',
     });
     const out = (await res.json().catch(() => ({}))) as MfaReply;
-    if (res.status === 401) {
+    if (res.status === 401 || (out as { signedOut?: boolean }).signedOut) {
       // Signed out (idle or 12 hours); the middleware's message, if any, is shown on the login page.
       window.location.assign(out.message ? `/login?error=${encodeURIComponent(out.message)}` : '/login');
       return { ok: false };

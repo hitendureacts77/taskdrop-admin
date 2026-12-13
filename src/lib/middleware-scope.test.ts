@@ -23,13 +23,17 @@ test('static files and Next internals never run auth', () => {
     '/fonts/plus-jakarta-sans-latin.woff2',
     '/favicon.ico',
     '/robots.txt',
-    '/icon.png',
-    '/logo.svg',
-    '/some/deep/picture.webp',
-    '/styles.css',
-    '/app.js.map',
+    '/.well-known/security.txt',
   ]) {
     assert.equal(middlewareRunsFor(p), false, p);
+  }
+});
+
+test('a page address ending in a file extension still runs it (2.25 F3)', () => {
+  // /tasks/[id], /users/[id] and /support/[id] take any id: skipping by extension let /tasks/x.js
+  // run the page and its server actions without the idle and 12-hour limits.
+  for (const p of ['/tasks/x.js', '/users/a.png', '/support/b.css', '/tasks/x.txt', '/money/y.map', '/some/deep/picture.webp', '/app.js.map']) {
+    assert.equal(middlewareRunsFor(p), true, p);
   }
 });
 

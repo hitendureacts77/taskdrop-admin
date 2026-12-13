@@ -5,11 +5,13 @@
  * `config.matcher` (Next reads that one statically, so it cannot be imported);
  * middleware-scope.test.ts checks the two match. Everything it skips is a file
  * that never needs a session: Next's build output, image optimizer, fonts,
- * favicon, robots.txt, and any request for a static file by extension. Pages,
- * server actions and /api routes all still run it.
+ * favicon, robots.txt and public/.well-known. Pages, server actions and /api
+ * routes all still run it -- also when the address ends in a file extension:
+ * /tasks/[id] takes any id, so skipping by extension let /tasks/x.js run a
+ * page and its server actions past the idle and 12-hour limits (2.25 F3).
  */
 export const MIDDLEWARE_MATCHER =
-  '/((?!_next/static|_next/image|_next/webpack-hmr|fonts/|favicon\\.ico$|robots\\.txt$|.*\\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico|woff2?|ttf|otf|css|js|map|txt)$).*)';
+  '/((?!_next/static|_next/image|_next/webpack-hmr|fonts/|\\.well-known/|favicon\\.ico$|robots\\.txt$).*)';
 
 /** Whether the middleware runs for this path (the matcher read as a regular expression). */
 export function middlewareRunsFor(pathname: string): boolean {

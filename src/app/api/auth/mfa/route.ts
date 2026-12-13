@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { checkAdmin } from '@/lib/auth';
+import { mayCheckCode, wrongCodeEndsSession } from '@/lib/mfa-limits';
 import { runMfa, type MfaApi } from '@/lib/mfa-route';
 import { TOO_FAST, withinRate } from '@/lib/rate-limit';
 import { securityEvent } from '@/lib/security-event';
@@ -21,7 +22,7 @@ const json = (body: Record<string, unknown>, status: number) =>
 export async function POST(req: Request) {
   const check = await checkAdmin();
   if (check.status !== 'ok') return json({ ok: false }, check.status === 'unauthenticated' ? 401 : 403);
-  // Ten a minute per staff member: enough for typos, too few to guess codes.
+  // Ten a minute per staff member: enough for typos. The hourly caps below keep codes from being guessed.
   if (!(await withinRate(check.user.id, 'admin-mfa', 10))) return json({ ok: false, message: TOO_FAST }, 429);
 
   let body: unknown;
@@ -31,11 +32,24 @@ export async function POST(req: Request) {
     return json({ ok: false, message: 'Expected a JSON body' }, 400);
   }
 
+  const verify = (body as { action?: unknown } | null)?.action === 'verify';
+  const hit = (bucket: string, limit: number, windowSeconds: number) => withinRate(check.user.id, bucket, limit, windowSeconds);
+  if (verify && !(await mayCheckCode(hit))) {
+    securityEvent('admin_mfa_code_failed', { reason: 'hourly_cap', status: 429, staff: check.user.id, role: check.user.staffRole });
+    return json({ ok: false, message: 'Too many codes this hour. Try again later.' }, 429);
+  }
+
   const supabase = await createClient();
   const out = await runMfa(body, supabase.auth.mfa as unknown as MfaApi);
   // A refused code is reported by reason only, never the code itself (B127).
-  if ((body as { action?: unknown } | null)?.action === 'verify' && out.status !== 200) {
+  if (verify && out.status !== 200) {
     securityEvent('admin_mfa_code_failed', { reason: 'wrong_code', status: out.status, staff: check.user.id, role: check.user.staffRole });
+    // Too many wrong codes this hour: end every session of this account, so the password is needed again (2.25 F1).
+    if (await wrongCodeEndsSession(hit)) {
+      await supabase.auth.signOut({ scope: 'global' }).catch(() => {});
+      securityEvent('admin_mfa_code_failed', { reason: 'signed_out', status: 429, staff: check.user.id, role: check.user.staffRole });
+      return json({ ok: false, signedOut: true, message: 'Too many wrong codes. You have been signed out. Sign in again later.' }, 429);
+    }
   }
   return json(out.body, out.status);
 }
