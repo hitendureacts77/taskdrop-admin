@@ -269,8 +269,8 @@ export const config = {
   matcher: [
     // Skip static assets and Next internals -- nothing there needs a
     // refreshed session, and running this on every asset request is wasted
-    // work (B180). Must equal MIDDLEWARE_MATCHER in lib/middleware-scope.ts;
+    // work (B180). Never skip by file extension: page ids can end in one (2.25 F3). Must equal MIDDLEWARE_MATCHER in lib/middleware-scope.ts;
     // Next reads this literal statically, so it cannot be imported.
-    '/((?!_next/static|_next/image|_next/webpack-hmr|fonts/|favicon\\.ico$|robots\\.txt$|.*\\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico|woff2?|ttf|otf|css|js|map|txt)$).*)',
+    '/((?!_next/static|_next/image|_next/webpack-hmr|fonts/|\\.well-known/|favicon\\.ico$|robots\\.txt$).*)',
   ],
 };

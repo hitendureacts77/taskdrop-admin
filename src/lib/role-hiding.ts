@@ -34,7 +34,7 @@ export function withoutTaskPaymentId<T extends { providerPaymentId: string | nul
 
 /** Razorpay differences of a money check run: the payment id column. */
 export function withoutDiffPaymentIds<T extends { kind: string }>(role: StaffRole, diffs: T[]): T[] {
-  return canSeePaymentIds(role) ? diffs : diffs.map((d) => (d.kind === 'razorpay' ? { ...d, payment: '' } : d));
+  return canSeePaymentIds(role) ? diffs : diffs.map((d) => (d.kind === 'razorpay' ? { ...d, payment: '', ...('ref' in d ? { ref: '' } : {}) } : d));
 }
 
 export type PayoutDestination = { upi: string | null; accountNumber: string | null; ifsc: string | null; holderName: string | null };

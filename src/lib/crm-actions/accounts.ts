@@ -8,6 +8,7 @@ import { staffGate } from '../staff';
 import { actionLimit } from '../action-guard';
 import type { ActionResult } from '@/components/ConfirmAction';
 import { call, str } from './shared';
+import { isAgeLock } from '../age-lock';
 
 export async function suspendUser(_prev: ActionResult, form: FormData): Promise<ActionResult> {
   const me = await requireAdmin();
@@ -38,6 +39,19 @@ export async function unsuspendUser(_prev: ActionResult, form: FormData): Promis
   const name = str(form, 'name').slice(0, 80) || 'They';
   const note = str(form, 'note');
   if (!isUuid(userId)) return { ok: false, message: 'That person id looks wrong. Refresh the page.' };
+  // An age lock is the legal 18+ check: only Admin and Support lift it, through "Fix a wrong birth date" (2.25 F4).
+  // The database refuses it too (user repo migration 402).
+  if (me.staffRole !== 'admin' && me.staffRole !== 'support') {
+    const { data: open } = await createServiceClient()
+      .from('user_suspensions')
+      .select('reason')
+      .eq('user_id', userId)
+      .is('lifted_at', null)
+      .maybeSingle();
+    if (isAgeLock((open as { reason?: string } | null)?.reason)) {
+      return { ok: false, message: 'This is an age lock. Only Admin and Support can lift it, with Fix a wrong birth date.' };
+    }
+  }
   const r = await call('crm_unsuspend_user', { p_user: userId, p_note: note ? note.slice(0, 500) : null });
   if (r.error) return { ok: false, message: r.error };
   revalidatePath(`/users/${userId}`);
