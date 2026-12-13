@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { crossSiteRefusal } from '@/lib/sameSiteRequest';
 import { checkAdmin } from '@/lib/auth';
 import { filterLeads, leadKindLabel, leadStageLabel, parseLeadFilter } from '@/lib/crm-calc';
 import { csvDay, csvResponse, toCsv } from '@/lib/csv';
@@ -19,6 +20,8 @@ export const dynamic = 'force-dynamic';
  * (same rule as api/crm/export).
  */
 export async function GET(req: Request) {
+  const crossSite = crossSiteRefusal(req);
+  if (crossSite) return crossSite;
   const who = await checkAdmin();
   if (who.status === 'unauthenticated') return NextResponse.json({ error: 'Sign in first' }, { status: 401 });
   if (who.status === 'forbidden') return NextResponse.json({ error: 'Admins only' }, { status: 403 });

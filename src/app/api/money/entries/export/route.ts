@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { crossSiteRefusal } from '@/lib/sameSiteRequest';
 import { checkAdmin } from '@/lib/auth';
 import { csvResponse, toCsv } from '@/lib/csv';
 import { getLedger } from '@/lib/data';
@@ -21,6 +22,8 @@ export const dynamic = 'force-dynamic';
  *   ?when=today|7d|month|lastmonth|all&kind=<ledger kind>
  */
 export async function GET(req: Request) {
+  const crossSite = crossSiteRefusal(req);
+  if (crossSite) return crossSite;
   if (!(await getV2())) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   const who = await checkAdmin();
   if (who.status === 'unauthenticated') return NextResponse.json({ error: 'Sign in first' }, { status: 401 });

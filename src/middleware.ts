@@ -193,6 +193,18 @@ export async function middleware(request: NextRequest) {
   const { data: verified, error: claimsError } = await supabase.auth.getClaims();
   if (claimsError || !verified?.claims) return response;
 
+  // H105: with no signing secret the idle sign-out cannot work. In production that must not mean
+  // "no limit": signed-in requests are refused until the secret is set. Development keeps running.
+  if (process.env.NODE_ENV === 'production' && !process.env.ADMIN_SESSION_SECRET) {
+    console.error('middleware: ADMIN_SESSION_SECRET is not set; refusing signed-in requests');
+    const path = request.nextUrl.pathname;
+    const body = path.startsWith('/api/')
+      ? NextResponse.json({ ok: false, message: 'Admin is not configured' }, { status: 503 })
+      : new NextResponse('Admin is not configured', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    body.headers.set('Content-Security-Policy', csp);
+    return withNoStore(body);
+  }
+
   const now = Date.now();
   const current = sessionFromClaims(verified.claims as Record<string, unknown>, now);
   if (!current) return response;

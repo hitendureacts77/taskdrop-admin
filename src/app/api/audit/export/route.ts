@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { crossSiteRefusal } from '@/lib/sameSiteRequest';
 import { EVENT_WORDS, type AuditRow } from '@/lib/admin-config';
 import { AUDIT_HEAD, auditExportRows } from '@/lib/audit-export';
 import { asAuditArea, getAuditLogV2 } from '@/lib/audit-log-v2';
@@ -26,6 +27,8 @@ const CAP = 4_500;
  *   ?table=<area>&who=staff|all&q=<words>
  */
 export async function GET(req: Request) {
+  const crossSite = crossSiteRefusal(req);
+  if (crossSite) return crossSite;
   if (!(await getV2())) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   const who = await checkAdmin();
   if (who.status === 'unauthenticated') return NextResponse.json({ error: 'Sign in first' }, { status: 401 });

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { crossSiteRefusal } from '@/lib/sameSiteRequest';
 import { checkAdmin } from '@/lib/auth';
 import { csvResponse, toCsv } from '@/lib/csv';
 import { getRefundsOwed } from '@/lib/data';
@@ -16,7 +17,9 @@ export const dynamic = 'force-dynamic';
  * Refunds owed to posters as a spreadsheet (admin v2, E14): the same list as the Refunds page. Staff who may see
  * money only, and the download is recorded before anything is read.
  */
-export async function GET() {
+export async function GET(req: Request) {
+  const crossSite = crossSiteRefusal(req);
+  if (crossSite) return crossSite;
   if (!(await getV2())) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   const who = await checkAdmin();
   if (who.status === 'unauthenticated') return NextResponse.json({ error: 'Sign in first' }, { status: 401 });

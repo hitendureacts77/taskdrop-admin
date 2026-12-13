@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { isAllowedIdentity } from './auth';
 import { classifyWho, likeExact } from './find-person';
 import { SWITCH_KEYS, type SwitchKey } from './admin-config';
@@ -8,7 +9,7 @@ import { isUuid, requireAdmin } from './data';
 import { mfaState, moneyMfaGate } from './mfa';
 import { mfaSwitchCheck } from './mfa-switch';
 import { staffGate } from './staff';
-import { STAFF_ROLES, roleLabel, type StaffRole } from './staff-roles';
+import { STAFF_ROLES, asStaffRole, roleLabel, type StaffRole } from './staff-roles';
 import { createClient } from './supabase/server';
 import { createClient as createServiceClient } from './supabase/service';
 import type { ActionResult } from '@/components/ConfirmAction';
@@ -44,6 +45,20 @@ async function setStaff(userId: string, role: StaffRole, notify: boolean | null)
     { p_user_id: userId, p_role: role, p_notify: notify },
   );
   return error ? friendly(error.message) : null;
+}
+
+/**
+ * A team member's role as it is stored right now (same tables as the Team page and checkAdmin).
+ * No admin_staff row means a full admin; no admin role at all, or a failed read, gives null.
+ */
+async function currentStaffRole(userId: string): Promise<StaffRole | null> {
+  const supabase = await createClient();
+  const [{ data: admin, error: adminError }, { data: staff, error: staffError }] = await Promise.all([
+    supabase.from('user_roles').select('role').eq('user_id', userId).eq('role', 'admin').maybeSingle(),
+    (supabase as unknown as SupabaseClient).from('admin_staff').select('staff_role').eq('user_id', userId).maybeSingle(),
+  ]);
+  if (adminError || staffError || !admin) return null;
+  return asStaffRole((staff as { staff_role?: unknown } | null)?.staff_role);
 }
 
 function revalidateTeam() {
@@ -170,16 +185,19 @@ export async function setStaffRole(_prev: ActionResult, form: FormData): Promise
 export async function setStaffNotify(_prev: ActionResult, form: FormData): Promise<ActionResult> {
   const me = await requireAdmin();
   const id = str(form, 'userId');
-  const role = str(form, 'role');
   const on = str(form, 'on') === 'true';
-  if (!isUuid(id) || !isStaffRole(role)) return { ok: false, message: 'Refresh the page and try again.' };
+  if (!isUuid(id)) return { ok: false, message: 'Refresh the page and try again.' };
   if (id !== me.id) {
     const denied = await staffGate('admin');
     if (denied) return { ok: false, message: denied };
     const mfa = await moneyMfaGate();
     if (mfa) return { ok: false, message: mfa };
   }
-  const err = await setStaff(id, role, on);
+  // H100: the role comes from the database now, never from the form. A Team page that has gone
+  // stale must not put an old role back on a colleague whose role was changed meanwhile.
+  const current = await currentStaffRole(id);
+  if (!current) return { ok: false, message: 'That person is no longer on the team. Refresh the page.' };
+  const err = await setStaff(id, current, on);
   if (err) return { ok: false, message: err };
   revalidateTeam();
   return { ok: true, message: on ? 'Alerts on.' : 'Alerts off.' };
