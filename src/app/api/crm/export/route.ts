@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { crossSiteRefusal } from '@/lib/sameSiteRequest';
 import { checkAdmin } from '@/lib/auth';
 import { csvResponse } from '@/lib/csv';
 import { parseOwnerFilter } from '@/lib/crm-calc';
@@ -24,6 +25,8 @@ export const dynamic = 'force-dynamic';
  *   ?filter=workers&tag=<id>&q=…   the People page's current view
  */
 export async function GET(req: Request) {
+  const crossSite = crossSiteRefusal(req);
+  if (crossSite) return crossSite;
   const who = await checkAdmin();
   if (who.status === 'unauthenticated') return NextResponse.json({ error: 'Sign in first' }, { status: 401 });
   if (who.status === 'forbidden') return NextResponse.json({ error: 'Admins only' }, { status: 403 });

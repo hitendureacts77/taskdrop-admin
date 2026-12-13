@@ -46,4 +46,6 @@ export default withSentryConfig(nextConfig, {
   project: 'taskdrop-admin',
   authToken: process.env.SENTRY_AUTH_TOKEN,
   silent: !process.env.CI,
+  // H106: the uploaded .map files are removed from the build so they are never served to visitors.
+  sourcemaps: { deleteSourcemapsAfterUpload: true },
 });
