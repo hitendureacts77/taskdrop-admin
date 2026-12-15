@@ -37,6 +37,13 @@ function watchErrors(page: Page): string[] {
 }
 
 test.describe('signed out', () => {
+  test('the admin favicon loads without signing in', async ({ request }) => {
+    const res = await request.get('/favicon.ico', { maxRedirects: 0 });
+    expect(res.status()).toBe(200);
+    expect(res.headers()['content-type']).toMatch(/^image\/(x-icon|vnd\.microsoft\.icon)/);
+    expect((await res.body()).subarray(0, 4)).toEqual(Buffer.from([0, 0, 1, 0]));
+  });
+
   test('the menu was read from the Sidebar', () => {
     expect(MENU.length).toBeGreaterThan(10);
     expect(MENU.map((i) => i.href)).toContain('/');
@@ -147,7 +154,14 @@ for (const { value: role } of STAFF_ROLES) {
       await expect(page.locator('body')).not.toContainText('Something went wrong');
 
       // Sign out, then a protected page sends us to /login.
-      await page.getByRole('button', { name: /Sign out/ }).click();
+      const account = page.getByRole('button', { name: 'Your account', exact: true });
+      if (await account.isVisible()) {
+        await account.click();
+        await page.getByRole('menuitem', { name: 'Sign out', exact: true }).click();
+      } else {
+        // The original shell keeps sign-out directly in the header.
+        await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+      }
       await page.waitForURL(/\/login/);
       await page.goto('/');
       await page.waitForURL(/\/login/);
