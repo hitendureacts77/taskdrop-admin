@@ -19,6 +19,10 @@ const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
  * storage, which SQL cannot do. Everything else goes through the admin's
  * own session so RLS still applies. Every call site MUST call requireAdmin()
  * first -- this client has no opinion about who's asking.
+ *
+ * Two callers run before anyone is signed in, so they cannot: rate-limit.ts (counts calls) and
+ * api/auth/password/route.ts (whether the typed username is on the staff, and the per-username
+ * lock). Neither returns what it read to the caller.
  */
 export function createClient() {
   if (!SERVICE_ROLE_KEY) {
