@@ -1,4 +1,5 @@
 import { withSentryConfig } from '@sentry/nextjs/config';
+import { sentryUpload } from './src/lib/sentry-upload.mjs';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -39,12 +40,11 @@ const nextConfig = {
 };
 
 // Uploading source maps (readable stack traces) needs SENTRY_AUTH_TOKEN in the
-// build environment (Vercel); without it the upload is skipped and the build
+// build environment (Vercel; staging: SENTRY_AUTH_TOKEN_TASKDROP_EU, see sentry-upload.mjs); without it the upload is skipped and the build
 // still succeeds.
 export default withSentryConfig(nextConfig, {
-  org: 'hitendu',
+  ...sentryUpload(process.env),
   project: 'taskdrop-admin',
-  authToken: process.env.SENTRY_AUTH_TOKEN,
   silent: !process.env.CI,
   // H106: the uploaded .map files are removed from the build so they are never served to visitors.
   sourcemaps: { deleteSourcemapsAfterUpload: true },
