@@ -17,7 +17,7 @@ export type AdminUser = {
  * Who may open this panel, on top of holding the admin role in the database.
  * ADMIN_EMAIL is the Google account, or several separated by commas.
  * ADMIN_PHONE is for an admin account that was created with a mobile number
- * (it sits on a placeholder email, p<number>@phone.taskdrop.app, and signs in
+ * (it sits on a placeholder email, phone-address.ts, and signs in
  * here with its @username and password -- the panel has no text-message
  * sign-in); it also takes a comma-separated list. When neither is set the
  * database role alone decides, as before. What each person may then change is

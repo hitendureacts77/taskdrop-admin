@@ -1,5 +1,6 @@
 import * as v2 from '@/components/v2/ui';
 import { MfaPanel } from '@/components/MfaPanel';
+import { isPhoneAddress } from '@/lib/phone-address';
 import type { AppEnvironment } from '@/lib/environment';
 import type { MfaState } from '@/lib/mfa';
 import { roleLabel, type StaffRole } from '@/lib/staff-roles';
@@ -25,7 +26,7 @@ export function SecurityV2({ email, role, state, idleMinutes, sessionHours, env 
           <v2.KV
             rows={[
               ['Signed in as', email ?? 'Your account'],
-              ['With', email?.endsWith('@phone.taskdrop.app') ? '@username and password' : email ? 'Google' : '@username and password'],
+              ['With', isPhoneAddress(email) ? '@username and password' : email ? 'Google' : '@username and password'],
               ['Role', roleLabel(role)],
               ['This session', `Lasts up to ${sessionHours} hours`],
               ['Idle sign-out', `After ${idleMinutes} minutes without activity`],

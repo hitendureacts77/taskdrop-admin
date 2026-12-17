@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { EVENT_WORDS } from './admin-config';
 import { auditWords, personAuditOr } from './audit-target';
 import { isUuid } from './data';
+import { isPhoneAddress } from './phone-address';
 import { createClient as createServiceClient } from './supabase/service';
 import { createClient as createSessionClient } from './supabase/server';
 
@@ -132,11 +133,11 @@ export async function getUserSignIn(userId: string, hasUsername: boolean): Promi
   if (error || !data.user) throw new Error(`Could not read their sign-in methods: ${error?.message ?? 'no such account'}`);
   const u = data.user;
   const methods = new Set<string>();
-  const phone = Boolean(u.phone) || (u.email ?? '').endsWith('@phone.taskdrop.app');
+  const phone = Boolean(u.phone) || isPhoneAddress(u.email);
   if (phone) methods.add(PROVIDER_LABEL.phone);
   for (const i of u.identities ?? []) {
     if (i.provider === 'google' || i.provider === 'apple') methods.add(PROVIDER_LABEL[i.provider]);
-    else if (i.provider === 'email' && !(u.email ?? '').endsWith('@phone.taskdrop.app')) methods.add(PROVIDER_LABEL.email);
+    else if (i.provider === 'email' && !isPhoneAddress(u.email)) methods.add(PROVIDER_LABEL.email);
   }
   if (hasUsername) methods.add('Username + password');
   return { methods: [...methods], phone, lastSignInAt: u.last_sign_in_at ?? null };
