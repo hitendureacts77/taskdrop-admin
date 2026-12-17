@@ -6,6 +6,7 @@ test('alert kinds read as plain words', () => {
   assert.equal(alertKind('self_dealing').label, 'Possible self-dealing');
   assert.equal(alertKind('outbox_stuck').label, 'Background jobs not receiving events');
   assert.equal(alertKind('something_new').label, 'Other alert');
+  assert.deepEqual(alertKind('hire_money_stuck'), { label: 'Hire with money needs a decision', tone: 'danger', money: true, grouped: false });
 });
 
 test('alerts link to the thing they are about', () => {
@@ -13,6 +14,8 @@ test('alerts link to the thing they are about', () => {
   assert.deepEqual(alertLink('support', { ticket_id: t }), { href: `/support/${t}`, label: 'Open the help request' });
   assert.deepEqual(alertLink('dispute', { task_id: t }), { href: `/tasks/${t}`, label: 'Open the task' });
   assert.deepEqual(alertLink('self_dealing', { taskId: t }), { href: `/tasks/${t}`, label: 'Open the task' });
+  assert.deepEqual(alertLink('hire_money_stuck', { task_id: t, ref: t }), { href: `/tasks/${t}`, label: 'Open the task' });
+  assert.equal(alertLink('hire_money_stuck', {}), null);
   assert.equal(alertLink('withdrawal', { payout_id: t }), null);
   assert.equal(alertLink('reconcile', {}, false), null);
   assert.equal(alertLink('self_dealing', { taskId: 'not-an-id' }), null);
