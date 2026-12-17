@@ -100,6 +100,7 @@ import { signInContacts } from './contact-mask.ts';
 
 test('a phone sign-up placeholder address becomes the phone, never the email', () => {
   assert.deepEqual(signInContacts('p9845012345@phone.taskdrop.app', null), { email: null, phone: '9845012345' });
+  assert.deepEqual(signInContacts('p9845012345@phone.taskdrop.invalid', null), { email: null, phone: '9845012345' });
   assert.deepEqual(signInContacts('P9845012345@Phone.TaskDrop.app', ''), { email: null, phone: '9845012345' });
   // A phone already on the account wins; the placeholder still never shows as an email.
   assert.deepEqual(signInContacts('p9845012345@phone.taskdrop.app', '919845012345'), { email: null, phone: '919845012345' });

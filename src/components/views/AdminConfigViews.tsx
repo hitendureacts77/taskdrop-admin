@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { isPhoneAddress } from '@/lib/phone-address';
 import type { AuditRow, Health, Integrations, Switch, SwitchKey, TeamMember } from '@/lib/admin-config';
 import { AUDIT_TABLES, EVENT_WORDS } from '@/lib/admin-config';
 import type { AuditScope } from '@/lib/audit-scope';
@@ -193,7 +194,7 @@ export function TeamView({
                           </span>
                         </span>
                       </td>
-                      <td className="td small">{m.email && !m.email.endsWith('@phone.taskdrop.app') ? m.email : m.phone ? prettyPhone(m.phone) : m.email ? 'Phone account' : <span className="muted">—</span>}</td>
+                      <td className="td small">{m.email && !isPhoneAddress(m.email) ? m.email : m.phone ? prettyPhone(m.phone) : m.email ? 'Phone account' : <span className="muted">—</span>}</td>
                       <td className="td">
                         {manage && !me ? (
                           <StaffRoleForm userId={m.id} role={m.staffRole} name={m.name} action={setRole} />

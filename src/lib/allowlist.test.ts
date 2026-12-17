@@ -31,6 +31,7 @@ test('phones keep the last 10 digits, drop short ones, and match the placeholder
   assert.deepEqual(parsePhoneList('+91 98765 43210, 12345, 9876543210, 91-80000-11111'), ['9876543210', '8000011111']);
   const a = parseAllowlist('', '+91 98765 43210');
   assert.equal(isEmailAllowed(a, 'p9876543210@phone.taskdrop.app'), true);
+  assert.equal(isEmailAllowed(a, 'p9876543210@phone.taskdrop.invalid'), true);
   assert.equal(isEmailAllowed(a, 'p9999999999@phone.taskdrop.app'), false);
 });
 

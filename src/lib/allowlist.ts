@@ -1,8 +1,8 @@
 /**
  * Pure parsing for the panel's sign-in allowlist (env ADMIN_EMAIL / ADMIN_PHONE).
- * Each accepts one value or a comma-separated list. No imports, so it can be
- * unit-tested on its own.
+ * Each accepts one value or a comma-separated list. Unit-tested on its own.
  */
+import { phoneInAddress } from './phone-address.ts';
 
 export type Allowlist = { emails: string[]; phones: string[] };
 
@@ -36,12 +36,10 @@ export const allowlistActive = (a: Allowlist) => a.emails.length + a.phones.leng
 /** How many accounts the allowlist names. */
 export const allowlistCount = (a: Allowlist) => a.emails.length + a.phones.length;
 
-/** The placeholder email an admin made with a mobile number sits on. */
-export const phoneEmail = (phone10: string) => `p${phone10}@phone.taskdrop.app`;
-
 export function isEmailAllowed(a: Allowlist, email: string | null | undefined): boolean {
   if (!allowlistActive(a)) return true;
   const e = (email ?? '').trim().toLowerCase();
   if (!e) return false;
-  return a.emails.includes(e) || a.phones.some((p) => e === phoneEmail(p));
+  // An admin made with a mobile number sits on a placeholder address that holds the number.
+  return a.emails.includes(e) || a.phones.includes(phoneInAddress(e) ?? '');
 }

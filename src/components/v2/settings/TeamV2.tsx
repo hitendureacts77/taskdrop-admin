@@ -5,10 +5,11 @@ import type { TeamMember } from '@/lib/admin-config';
 import { allowlistActive, allowlistCount, type Allowlist } from '@/lib/allowlist';
 import { istDateTime } from '@/lib/format';
 import { roleLabel, staffCan, STAFF_ROLES, type StaffRole } from '@/lib/staff-roles';
+import { isPhoneAddress } from '@/lib/phone-address';
 import { isTestUserId } from '@/lib/test-data';
 import { SettingsHead } from './SettingsHead';
 
-const SIGNS_IN: (m: TeamMember) => string = (m) => (m.email?.endsWith('@phone.taskdrop.app') ? '@username and password' : m.email ? 'Google' : m.username ? '@username' : 'Unknown');
+const SIGNS_IN: (m: TeamMember) => string = (m) => (isPhoneAddress(m.email) ? '@username and password' : m.email ? 'Google' : m.username ? '@username' : 'Unknown');
 
 const CAN: Record<StaffRole, ['Change' | 'View only' | 'Hidden', 'Change' | 'View only' | 'Hidden', 'Change' | 'View only' | 'Hidden']> = {
   admin: ['Change', 'Change', 'Change'],
