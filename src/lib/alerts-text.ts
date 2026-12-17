@@ -66,6 +66,8 @@ export const ALERT_KIND: Record<string, { label: string; tone: AlertTone; money?
   dispute: { label: 'Dispute', tone: 'bad' },
   dispute_late: { label: 'Dispute more than 48 hours late', tone: 'danger', money: true },
   reconcile: { label: 'Money check', tone: 'wait', money: true },
+  // Migration 408 (user repo): money was paid or held, but the hire is not moving. Nothing is reopened or cancelled by a job; a person decides.
+  hire_money_stuck: { label: 'Hire with money needs a decision', tone: 'danger', money: true },
   ai_cap_80: { label: 'AI free limit 80% used', tone: 'wait' },
   ai_cap_reached: { label: 'AI free limit used up', tone: 'bad' },
   ai_provider_refused: { label: 'AI provider refused calls', tone: 'bad' },
@@ -108,6 +110,10 @@ export function alertLink(kind: string, data: Record<string, unknown> | null | u
     case 'dispute': {
       const t = idOf(d.task_id);
       return t ? { href: `/tasks/${t}`, label: 'Open the task' } : { href: '/disputes', label: 'Open Disputes' };
+    }
+    case 'hire_money_stuck': {
+      const t = idOf(d.task_id);
+      return t ? { href: `/tasks/${t}`, label: 'Open the task' } : null;
     }
     case 'self_dealing': {
       const t = idOf(d.taskId) ?? idOf(d.task_id);
