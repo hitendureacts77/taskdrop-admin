@@ -359,6 +359,8 @@ export type PayoutRow = {
   note: string | null;
   createdAt: string;
   sentAt: string | null;
+  /** Null when the database does not say (before migration 432). */
+  suspended: boolean | null;
 };
 
 /** Worker payouts by status. The database shows the full UPI / account only on due and failed rows. */
@@ -386,6 +388,7 @@ export async function getPayoutQueue(status: PayoutStatus, masked = false): Prom
         note: sn(o.note),
         createdAt: s(o.created_at),
         sentAt: sn(o.sent_at),
+        suspended: typeof o.suspended === 'boolean' ? o.suspended : null,
       };
     }),
   );

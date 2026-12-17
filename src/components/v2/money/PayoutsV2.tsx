@@ -101,7 +101,10 @@ export function PayoutsV2({
                 key: r.id,
                 cells: [
                   <Link key="t" href={`/tasks/${r.taskId}`}>{r.title}</Link>,
-                  r.workerId ? <Link key="w" href={`/users/${r.workerId}`}>{r.worker}</Link> : r.worker,
+                  <span key="w">
+                    {r.workerId ? <Link href={`/users/${r.workerId}`}>{r.worker}</Link> : r.worker}
+                    {r.suspended ? <> <v2.Pill tone="danger" title="This worker is suspended now.">Suspended</v2.Pill></> : null}
+                  </span>,
                   <b key="a" className="v2-num" style={{ fontVariantNumeric: 'tabular-nums' }}>{inr(r.amountMinor)}</b>,
                   KIND[r.kind] ?? r.kind,
                   <span key="m">{r.method === 'upi' ? 'UPI' : r.method === 'bank' ? 'Bank' : '—'} · {RAIL[r.rail] ?? r.rail}</span>,
@@ -117,7 +120,12 @@ export function PayoutsV2({
                         area="money"
                         small
                         title={`Mark ${inr(r.amountMinor)} to ${r.worker} as sent?`}
-                        body={<p>Only do this after you paid it from the bank. Type the bank reference (UTR) so it can be found later. The worker is told it is on the way.</p>}
+                        body={
+                          <>
+                            {r.suspended ? <p><b>This worker is suspended.</b> Check why on their page before you send money.</p> : null}
+                            <p>Only do this after you paid it from the bank. Type the bank reference (UTR) so it can be found later. The worker is told it is on the way.</p>
+                          </>
+                        }
                         fields={
                           <>
                             <label htmlFor={`utr-${r.id}`}>UTR (6 to 40 letters or digits)</label>

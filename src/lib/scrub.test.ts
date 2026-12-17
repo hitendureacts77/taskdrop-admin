@@ -1,7 +1,7 @@
 // node --experimental-strip-types --test src/lib/scrub.test.ts
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { scrubEvent, scrubText } from './scrub.ts';
+import { SCRUB_MAX, scrubEvent, scrubText } from './scrub.ts';
 
 // Built at run time so this file holds no secret-shaped text.
 const jwt = ['{"alg":"HS256"}', '{"role":"anon"}'].map((p) => Buffer.from(p).toString('base64url')).join('.') + '.c2lnbmF0dXJl';
@@ -34,3 +34,15 @@ test('removes sensitive fields and the person\'s contact details from an event',
   assert.equal(out.extra.note, 'mail me at [email]');
 });
 
+test('hides a token that was cut short', () => {
+  const cut = jwt.split('.')[0];
+  assert.equal(scrubText(`token ${cut} end`), 'token [token] end');
+});
+
+test('a very long string is cut and handled quickly', () => {
+  const started = Date.now();
+  const out = scrubText('a'.repeat(2_000_000));
+  assert.ok(out.length < SCRUB_MAX + 20 && out.endsWith(' [cut]'));
+  scrubText('a.'.repeat(SCRUB_MAX));
+  assert.ok(Date.now() - started < 2_000, 'took too long');
+});
