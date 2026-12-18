@@ -29,6 +29,7 @@ export const ROUTES = {
   'api/audit/export': { kind: 'staff' },
   'api/money/entries/export': { kind: 'staff' },
   'api/refunds/export': { kind: 'staff' },
+  'api/payouts/export': { kind: 'staff' },
   'api/reports/export': { kind: 'staff' },
   'api/search': { kind: 'staff' },
   'auth/callback': { kind: 'public', why: 'Google sends people back here with a one-time code; Supabase Auth checks the code and limits the exchanges' },

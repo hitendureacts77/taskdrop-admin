@@ -6,6 +6,7 @@ import { CopyButton } from '@/components/CopyButton';
 import type { PayoutRow, PayoutStatus, PayoutTotals, V2Read } from '@/lib/data/money';
 import { HIDDEN_FOR_ROLE } from '@/lib/role-hiding';
 import { inr, istDateTime } from '@/lib/format';
+import { payoutFileRows } from '@/lib/money-export';
 
 const KIND: Record<string, string> = { release: 'Task payment', fine: 'Fine' };
 const RAIL: Record<string, string> = { manual_bank: 'By hand', razorpayx: 'RazorpayX' };
@@ -37,6 +38,20 @@ function Where({ r, canPay }: { r: PayoutRow; canPay: boolean }) {
     );
   }
   return <span className="v2-muted small">Details hidden</span>;
+}
+
+/** Every due payout in one file, for a bank's bulk payment upload or to pay from one list. */
+function DueDownload({ rows }: { rows: PayoutRow[] }) {
+  const file = payoutFileRows(rows);
+  if (!file.rows.length && !file.left) return null;
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', margin: '12px 0' }}>
+      {file.rows.length ? <a className="v2-btn" href="/api/payouts/export" download>Download due payouts ({file.rows.length})</a> : null}
+      <p className="v2-muted small" style={{ flexBasis: '100%', margin: 0 }}>
+        One file of every due payout, for your bank’s bulk payment upload or to pay from one list. Mark each one as sent here after it is paid. Left out: {file.left} (no saved details or worker suspended).
+      </p>
+    </div>
+  );
 }
 
 /** Payouts (current Plan B, paid by hand): workers' money to send from the bank, then mark as sent with the UTR. */
@@ -84,6 +99,7 @@ export function PayoutsV2({
             <v2.Tile label="Failed" value={<span className="v2-num">{t.failedCount}</span>} tone={t.failedCount ? 'red' : undefined} />
           </v2.Grid>
           <v2.Tabs items={tabs} label="Payout status" />
+          {tab === 'due' && canPay ? <DueDownload rows={rows.data} /> : null}
           <v2.Card title={`${rows.data.length} ${tab} payout${rows.data.length === 1 ? '' : 's'}`}>
             <v2.DataTable
               columns={[
