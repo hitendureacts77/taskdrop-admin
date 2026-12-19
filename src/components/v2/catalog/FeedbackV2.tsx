@@ -5,6 +5,7 @@ import { PhotoStrip } from '@/components/PhotoStrip';
 import { hideIdea, hideIdeaComment, replyToIdea, setIdeaStatus, showIdeaComment, unhideIdea } from '@/lib/feedback-actions';
 import { BOARD_KIND, BOARD_STATUS, NOTE_KIND, type BoardPost, type BoardStatus, type BoardTab, type FeedbackTab, type PrivateNote } from '@/lib/feedback';
 import type { Read } from '@/lib/growth';
+import type { AreaGroup } from '@/lib/area-requests-calc';
 import { timeAgo } from '@/lib/format';
 import { isTestRow, isTestTitle, isTestUserId } from '@/lib/test-data';
 
@@ -22,6 +23,7 @@ export function FeedbackV2({
   tab,
   posts,
   notes,
+  areas,
   counts,
   now,
   canAct,
@@ -30,6 +32,7 @@ export function FeedbackV2({
   tab: FeedbackTab;
   posts: Read<BoardPost[]>;
   notes: Read<PrivateNote[]>;
+  areas: Read<AreaGroup[]>;
   counts: Read<Record<BoardTab, number>>;
   now: string;
   canAct: boolean;
@@ -49,6 +52,7 @@ export function FeedbackV2({
         items={[
           ...TABS.map((t) => ({ href: tabHref(t), label: t === 'hidden' ? 'Hidden' : LABEL[t], active: tab === t, count: noCounts ? undefined : counts.data[t], hot: t === 'open' && !noCounts && counts.data.open > 0 })),
           { href: tabHref('notes'), label: 'Private notes', active: tab === 'notes', count: tab === 'notes' && !notes.setup && !notes.error ? notes.data.length : undefined },
+          { href: tabHref('areas'), label: 'Area requests', active: tab === 'areas', count: tab === 'areas' && !areas.setup && !areas.error ? areas.data.length : undefined },
         ]}
       />
       {canAct ? null : (
@@ -56,8 +60,34 @@ export function FeedbackV2({
           You can read the board, but only Admin, Support and Sales can change it.
         </v2.Note>
       )}
-      {tab === 'notes' ? <Notes notes={notes} at={at} hideTest={hideTest} /> : <Ideas tab={tab} posts={posts} at={at} hideTest={hideTest} />}
+      {tab === 'areas' ? <Areas areas={areas} at={at} /> : tab === 'notes' ? <Notes notes={notes} at={at} hideTest={hideTest} /> : <Ideas tab={tab} posts={posts} at={at} hideTest={hideTest} />}
     </>
+  );
+}
+
+function Areas({ areas, at }: { areas: Read<AreaGroup[]>; at: Date }) {
+  if (areas.setup) return <v2.SetupNotice what="Area requests" />;
+  if (areas.error) return <v2.ErrorState detail={areas.error} retryHref="/feedback?tab=areas" />;
+  return (
+    <v2.Card title="Area requests" sub="Places people asked for on the website. No names or contacts are collected.">
+      <v2.DataTable
+        caption="Area requests"
+        columns={[{ label: 'Area' }, { label: 'Requests' }, { label: 'Want to hire' }, { label: 'Want to earn' }, { label: 'Latest' }]}
+        empty="No area requests yet"
+        rows={areas.data.map((a) => ({
+          key: a.area.toLowerCase(),
+          cells: [
+            <span key="a">{a.area}</span>,
+            <b key="t">{a.total}</b>,
+            <span key="h">{a.hire}</span>,
+            <span key="e">{a.earn}</span>,
+            <span key="l" className="wp9-small">
+              {timeAgo(a.latest, at)}
+            </span>,
+          ],
+        }))}
+      />
+    </v2.Card>
   );
 }
 

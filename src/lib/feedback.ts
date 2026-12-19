@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { namesFor } from './data';
 import type { Read } from './growth';
 import { createClient } from './supabase/server';
+import { groupAreaRequests, type AreaGroup } from './area-requests-calc';
 import { tryReadAll } from './data/paging';
 import { type AdminPhoto, feedbackFilesOf, signFeedbackFiles } from './photos';
 import { isTestUserId, notTestIdFilter } from './test-data';
@@ -66,10 +67,10 @@ export type BoardPost = {
 };
 
 /** The page's tabs: the board's own, plus the private "Send feedback" notes. */
-export type FeedbackTab = BoardTab | 'notes';
+export type FeedbackTab = BoardTab | 'notes' | 'areas';
 
 export function asFeedbackTab(v: unknown): FeedbackTab {
-  return v === 'notes' ? 'notes' : asBoardTab(v);
+  return v === 'notes' || v === 'areas' ? v : asBoardTab(v);
 }
 
 /** A private "Send feedback" note (migration 048): only the sender and staff ever see it. */
@@ -219,4 +220,17 @@ export async function getPrivateNotes(opts: BoardReadOpts = {}): Promise<Read<Pr
     setup: false,
     error: null,
   };
+}
+
+/**
+ * "Area requests": places strangers asked for on the public website (no account; area, interest and date only).
+ * Read as the admin: the table's only policy is private.is_admin(). Grouped by area, most asked first.
+ */
+export async function getAreaRequests(): Promise<Read<AreaGroup[]>> {
+  const supabase = await db();
+  const { data, error } = await tryReadAll<{ id: string; area: string; interest: string; created_at: string }>((from, to) =>
+    supabase.from('area_requests').select('id, area, interest, created_at').order('created_at', { ascending: false }).order('id', { ascending: false }).range(from, to),
+  );
+  if (error) return failed([], error);
+  return { data: groupAreaRequests(data.map((r) => ({ area: str(r.area), interest: str(r.interest), createdAt: str(r.created_at) }))), setup: false, error: null };
 }
