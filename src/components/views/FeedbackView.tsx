@@ -2,6 +2,7 @@ import { ConfirmAction } from '../ConfirmAction';
 import { hideIdea, hideIdeaComment, replyToIdea, setIdeaStatus, showIdeaComment, unhideIdea } from '@/lib/feedback-actions';
 import { BOARD_KIND, BOARD_STATUS, NOTE_KIND, type BoardPost, type BoardStatus, type BoardTab, type FeedbackTab, type PrivateNote } from '@/lib/feedback';
 import type { Read } from '@/lib/growth';
+import type { AreaGroup } from '@/lib/area-requests-calc';
 import { timeAgo } from '@/lib/format';
 import type { Tone } from '@/lib/labels';
 import { PhotoStrip } from '../PhotoStrip';
@@ -49,11 +50,55 @@ function PrivateNotes({ notes, at }: { notes: Read<PrivateNote[]>; at: Date }) {
   );
 }
 
+/** Places strangers asked for on the public website: area, counts and latest date only. */
+function AreaRequests({ areas, at }: { areas: Read<AreaGroup[]>; at: Date }) {
+  if (areas.setup) return <SetupNotice what="Area requests" migration="area_requests" />;
+  if (areas.error) return <ReadError message={areas.error} />;
+  if (!areas.data.length) {
+    return (
+      <Empty title="No area requests yet" icon="inbox">
+        Places people ask for on the website show up here. No names or contacts are collected.
+      </Empty>
+    );
+  }
+  return (
+    <Card title="Area requests" sub="Places people asked for on the website. No names or contacts are collected.">
+      <div className="table-wrap">
+        <table className="table-compact">
+          <thead>
+            <tr>
+              <th className="th">Area</th>
+              <th className="th">Requests</th>
+              <th className="th">Want to hire</th>
+              <th className="th">Want to earn</th>
+              <th className="th">Latest</th>
+            </tr>
+          </thead>
+          <tbody>
+            {areas.data.map((a) => (
+              <tr key={a.area.toLowerCase()}>
+                <td className="td">{a.area}</td>
+                <td className="td">
+                  <strong>{a.total}</strong>
+                </td>
+                <td className="td">{a.hire}</td>
+                <td className="td">{a.earn}</td>
+                <td className="td small">{timeAgo(a.latest, at)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Card>
+  );
+}
+
 /** `canAct` is false for a role that may only look (B133): the board shows with no buttons. */
 export function FeedbackView({
   tab,
   posts,
   notes,
+  areas,
   counts,
   now,
   canAct,
@@ -61,6 +106,7 @@ export function FeedbackView({
   tab: FeedbackTab;
   posts: Read<BoardPost[]>;
   notes: Read<PrivateNote[]>;
+  areas: Read<AreaGroup[]>;
   counts: Read<Record<BoardTab, number>>;
   now: string;
   canAct: boolean;
@@ -82,12 +128,14 @@ export function FeedbackView({
             count: counts.setup || counts.error ? undefined : counts.data[t.tab],
           })),
           { href: '/feedback?tab=notes', label: 'Private notes', active: tab === 'notes', count: undefined },
+          { href: '/feedback?tab=areas', label: 'Area requests', active: tab === 'areas', count: undefined },
         ]}
       />
       {tab === 'notes' ? <PrivateNotes notes={notes} at={at} /> : null}
-      {tab !== 'notes' && posts.setup ? <SetupNotice what="The feedback board" migration="136_feedback_board" /> : null}
-      {tab !== 'notes' && posts.error ? <ReadError message={posts.error} /> : null}
-      {tab !== 'notes' && !posts.setup && !posts.error ? (
+      {tab === 'areas' ? <AreaRequests areas={areas} at={at} /> : null}
+      {tab !== 'notes' && tab !== 'areas' && posts.setup ? <SetupNotice what="The feedback board" migration="136_feedback_board" /> : null}
+      {tab !== 'notes' && tab !== 'areas' && posts.error ? <ReadError message={posts.error} /> : null}
+      {tab !== 'notes' && tab !== 'areas' && !posts.setup && !posts.error ? (
         posts.data.length ? (
           <div className="stack">
             {posts.data.map((p) => (
