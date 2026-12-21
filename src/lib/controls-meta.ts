@@ -37,7 +37,6 @@ export const UNDO_WORDS = 'Turn it back on to undo. Nothing is lost while it is 
  * Old switches still in the database that do nothing since pay per task (no wallet, top-up or withdrawal since
  * 9 Dec 2026, migration 339). Shown as one plain line, never as a live switch; kept, not deleted.
  */
-export const ENDED_SWITCHES = ['topups', 'withdrawals'] as const;
 export const ENDED_WORDS = 'Top-ups and withdrawals ended with pay per task (customers pay for each task; there is no wallet). Their old switches are kept but change nothing.';
 
 /** Yes/no features. `on` means people can use it. Maintenance is separate because on is the bad state. */

@@ -15,9 +15,8 @@ npm-debug.log*
 /playwright-report/
 /test-results/
 
-# Admin v2 two-way tests: bulk screenshots and run output (key shots live in e2e/v2/shots/key/)
+# Admin v2 two-way tests: bulk screenshots and run output (none are kept in git)
 /e2e/v2/shots/*
-!/e2e/v2/shots/key/
 /e2e/v2/test-results*/
 /e2e/v2/*.log
 /e2e/v2/results/render-*.json

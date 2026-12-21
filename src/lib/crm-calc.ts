@@ -29,9 +29,6 @@ export function matchesOwner(ownerId: string | null | undefined, filter: OwnerFi
   return Boolean(ownerId) && ownerId!.toLowerCase() === want.toLowerCase();
 }
 
-export const ownerFilterLabel = (filter: OwnerFilter, staff: { id: string; name: string }[]): string =>
-  filter === 'anyone' ? 'Anyone’s' : filter === 'me' ? 'My' : filter === 'nobody' ? 'Nobody’s' : `${staff.find((s) => s.id === filter)?.name ?? 'A staff member'}’s`;
-
 // ------------------------------------------------------- deleted accounts --
 
 /** People ids without the deleted accounts, in the same order (A1-1: the People list already leaves them out). */

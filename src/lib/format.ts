@@ -22,12 +22,6 @@ export function inr(minor: number): string {
   return (p.negative ? '−' : '') + p.rupees + p.paise;
 }
 
-/** "₹1,23,456" -- for chart axes, where paise are noise. */
-export function inrWhole(minor: number): string {
-  const p = rupeesParts(minor);
-  return (p.negative ? '−' : '') + p.rupees;
-}
-
 /** "₹850", "₹12.5K", "₹1.25 L", "₹1.2 Cr" -- short enough for a chart axis. */
 export function inrShort(minor: number): string {
   const sign = minor < 0 ? '−' : '';

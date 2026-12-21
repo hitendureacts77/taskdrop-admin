@@ -1,6 +1,6 @@
 # Admin panel redesign: design brief (28 Nov 2026)
 
-Status: **design only**. Nothing here is built. The clickable design is `design/admin-design.html` (open it in a browser).
+Status: **design only**. Nothing here is built. The clickable design is `design/admin-design.html` (removed 21 Dec 2026, in git history) (open it in a browser).
 Inputs: `01-current-admin-inventory.md` (today's 37 pages) and `02-user-app-features-inventory.md` (what the user app now does).
 
 ---
