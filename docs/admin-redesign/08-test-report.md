@@ -7,7 +7,7 @@ local export of `redesigned-2.0` (port 8131). Harness and how to run it: `e2e/v2
 - **(a) Pages per role:** every page of the area, for Admin (1280 and 375 px, light and dark), Viewer (1280 light, 375 dark)
   and Finance, Support, Sales (1280 light). Checked: no console error, no sideways scroll, v2 look on, Sales bounced from
   money and settings pages, Viewer has no enabled action button. Full screenshots are in `e2e/v2/shots/<area>/` on this
-  computer (not committed); a small key set is committed in `e2e/v2/shots/key/`.
+  computer (not committed); a small key set was committed in `e2e/v2/shots/key/` (removed 21 Dec 2026, in git history).
 - **(b) Admin → customer:** the admin action is clicked in the real admin page (signed in by an injected session), then
   the customer side is read through the user app's API Edge Function as the fake person, and, where useful, the
   customer web page is opened and screenshotted.
@@ -453,7 +453,7 @@ sees nothing. Also the customer status for "give back" is `failed`, not "returne
 
 ## Pass 2 per-area tables
 
-Final pass 2 run (plus the B8 audit-event check run after it). `(a)` rows: one per role. Screenshot paths are under `e2e/v2/` on this computer; key ones are in `e2e/v2/shots/key/`.
+Final pass 2 run (plus the B8 audit-event check run after it). `(a)` rows: one per role. Screenshot paths are under `e2e/v2/` on this computer; key ones were in `e2e/v2/shots/key/` (removed 21 Dec 2026, in git history).
 
 
 ### money

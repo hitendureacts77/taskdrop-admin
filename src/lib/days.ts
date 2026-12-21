@@ -33,12 +33,3 @@ export function istDayKey(at: Date | string): string {
   const d = typeof at === 'string' ? new Date(at) : at;
   return new Date(d.getTime() + IST_OFFSET_MS).toISOString().slice(0, 10);
 }
-
-export function daysInMonth(y: number, m: number): number {
-  return new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
-}
-
-/** Formats an instant as its Indian calendar date, e.g. fmt(x, { day: 'numeric', month: 'short' }) -> "27 Sep". */
-export function istFormat(at: Date, opts: Intl.DateTimeFormatOptions): string {
-  return new Date(at.getTime() + IST_OFFSET_MS).toLocaleDateString('en-IN', { ...opts, timeZone: 'UTC' });
-}

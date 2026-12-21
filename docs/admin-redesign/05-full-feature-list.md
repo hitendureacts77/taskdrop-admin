@@ -1,6 +1,6 @@
 # Today's admin: full feature list vs the new design (28 Nov 2026)
 
-Built from the code on branch `redesigned-2.0` (every page, view, component, server action, data read, API route and CSV export in `src/`). Each feature is checked against `docs/admin-redesign/design/admin-design.html`.
+Built from the code on branch `redesigned-2.0` (every page, view, component, server action, data read, API route and CSV export in `src/`). Each feature is checked against `docs/admin-redesign/design/admin-design.html` (removed 21 Dec 2026, in git history).
 
 **How the design was judged (strict):**
 - **Covered**: the design shows this feature. The design route is named, e.g. `#/money/payouts`.

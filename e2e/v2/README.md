@@ -75,6 +75,6 @@ checks use ids `fa4e0001-0000-4000-8000-0000b…` / `…-0000c…` and `@taskdro
 
 Each Razorpay test payment is ₹20 or ₹103 of test money and leaves a few unpaid `created` payment rows; nothing real moves.
 
-Output: `shots/<area>/` (page matrix, ignored by git except `shots/key/`), `shots/<area>/flows/` (two-way evidence),
+Output: `shots/<area>/` (page matrix, ignored by git; the old `shots/key/` set is gone (removed 21 Dec 2026, in git history)), `shots/<area>/flows/` (two-way evidence),
 `results/flows.json` (one row per check: feature, F-ID, direction, PASS/FAIL/BLOCKED, evidence) and
 `results/render-<area>.json` (one row per page look with its problems).

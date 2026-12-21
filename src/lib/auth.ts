@@ -23,8 +23,6 @@ export type AdminUser = {
  * database role alone decides, as before. What each person may then change is
  * still decided by their staff role in the database.
  */
-const digits10 = (s: string | undefined | null) => String(s ?? '').replace(/[^0-9]/g, '').slice(-10);
-
 export function adminAllowlist(): Allowlist {
   return parseAllowlist(process.env.ADMIN_EMAIL, process.env.ADMIN_PHONE);
 }
@@ -32,8 +30,6 @@ export function adminAllowlist(): Allowlist {
 export function isAllowedIdentity(email: string | null): boolean {
   return isEmailAllowed(adminAllowlist(), email);
 }
-
-export const normalisePhone = digits10;
 
 export type AdminCheck =
   | { status: 'ok'; user: AdminUser }
